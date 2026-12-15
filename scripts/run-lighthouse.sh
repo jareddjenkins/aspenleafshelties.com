@@ -22,7 +22,7 @@ if [ "${LIGHTHOUSE_LOCAL:-0}" != 1 ]; then
   exec "$runtime" run --rm -v "$PWD/scripts:/workspace/scripts:ro" \
     -v "$PWD/reports/lighthouse:/workspace/reports/lighthouse" \
     -w /workspace -e LIGHTHOUSE_CHROME_FLAGS=--no-sandbox -e LIGHTHOUSE_LOCAL=1 -e CHROME_PATH=/usr/bin/chromium \
-    docker.io/library/node:22-bookworm sh -ec '
+    docker.io/library/node:24-bookworm sh -ec '
       apt-get update >/dev/null
       DEBIAN_FRONTEND=noninteractive apt-get install -y chromium >/dev/null
       exec sh scripts/run-lighthouse.sh "$@"

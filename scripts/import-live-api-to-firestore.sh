@@ -16,5 +16,5 @@ docker run --rm \
   -w /workspace \
   -e GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-service-account.json \
   -e FIREBASE_PROJECT_ID="$PROJECT_ID" \
-  node:22 \
+  node:24 \
   sh -lc "npm install && node ./scripts/import-live-api-to-firestore.mjs $*"

@@ -13,5 +13,5 @@ docker run --rm \
   -v "$PWD":/workspace \
   -v /Users/jaredjenkins:/Users/jaredjenkins:ro \
   -w /workspace \
-  node:22 \
+  node:24 \
   sh -lc "node scripts/seed-prod-to-emulators.mjs \"$PROD_KEY_PATH\" ${DRY_RUN_FLAG:+$DRY_RUN_FLAG}"
