@@ -60,3 +60,7 @@ override.tf.json
 # System files
 .DS_Store
 Thumbs.db
+
+# Generated Lighthouse reports
+/reports/lighthouse/*.report.html
+/reports/lighthouse/*.report.json
