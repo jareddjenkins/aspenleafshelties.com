@@ -13,7 +13,6 @@ import {
   girlsPageResolver,
   showPuppiesResolver,
 } from './public-dog.resolvers';
-import { QuestionnaireComponent } from './questionnaire/questionnaire.component';
 
 const questionnaireEnabledRedirect = () =>
   environment.questionnaireEnabled || inject(Router).parseUrl('/contact');
@@ -69,7 +68,8 @@ export const DOGS_ROUTES: Routes = [
   },
   {
     path: 'questionnaire',
-    component: QuestionnaireComponent,
+    loadComponent: () =>
+      import('./questionnaire/questionnaire.component').then((m) => m.QuestionnaireComponent),
     canMatch: [questionnaireEnabledCanMatch],
     canActivate: [questionnaireEnabledCanActivate],
     data: {
