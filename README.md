@@ -121,3 +121,28 @@ The public read paths now use Firestore only. There is no runtime fallback to th
 
 [src/environments/environment.ts](/Users/jaredjenkins/repos/aspenleafshelties.com/src/environments/environment.ts) is for local emulator-backed development.
 [src/environments/environment.prod.ts](/Users/jaredjenkins/repos/aspenleafshelties.com/src/environments/environment.prod.ts) is for the live `aspenleafshelties` project.
+
+## Repeatable Lighthouse checks
+
+From the repository root, run a mobile audit of Our Shelties or specify a URL and device.
+
+```sh
+sh scripts/run-lighthouse.sh
+sh scripts/run-lighthouse.sh https://aspenleafshelties.com/our-shelties/ desktop
+sh scripts/run-lighthouse.sh https://aspenleafshelties.com/ mobile
+```
+
+The script prefers Podman and falls back to Docker. Set `CONTAINER_RUNTIME=docker`
+to select Docker explicitly. No Compose provider is needed. Each run installs
+Chromium in a disposable Node 22 container and uses Lighthouse 13.0.3.
+With Node 22.19+ and Chrome installed, set `LIGHTHOUSE_LOCAL=1` to skip the container.
+Use only trusted URLs because containerized Chromium runs without its browser sandbox.
+
+Open the timestamped HTML file in `reports/lighthouse/` and check that the screenshot
+shows the intended content. JSON is saved alongside it. A changed path or Angular
+NG04002 error fails the check. The historical /dogs/boys URL no longer renders
+the listing. Start a new baseline with /our-shelties/.
+
+For before-and-after comparisons, run three times per device on the same host
+and URL under similar load. Compare the median of each metric and record the
+browser version from the report. Git ignores new .report.html and .report.json files in reports/lighthouse/.
