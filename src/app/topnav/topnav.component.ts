@@ -1,7 +1,6 @@
 import { Component, ElementRef, HostListener } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatToolbarModule } from '@angular/material/toolbar';
 
@@ -9,7 +8,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
   selector: 'app-topnav',
   templateUrl: './topnav.component.html',
   styleUrls: ['./topnav.component.css'],
-  imports: [RouterLink, RouterLinkActive, MatButtonModule, MatIconModule, MatListModule, MatToolbarModule],
+  imports: [RouterLink, RouterLinkActive, MatButtonModule, MatListModule, MatToolbarModule],
   standalone: true,
 })
 export class TopnavComponent {
