@@ -134,8 +134,8 @@ sh scripts/run-lighthouse.sh https://aspenleafshelties.com/ mobile
 
 The script prefers Podman and falls back to Docker. Set `CONTAINER_RUNTIME=docker`
 to select Docker explicitly. No Compose provider is needed. Each run installs
-Chromium in a disposable Node 22 container and uses Lighthouse 13.0.3.
-With Node 22.19+ and Chrome installed, set `LIGHTHOUSE_LOCAL=1` to skip the container.
+Chromium in a disposable Node 24 container and uses Lighthouse 13.0.3.
+With Node 24 and Chrome installed, set `LIGHTHOUSE_LOCAL=1` to skip the container.
 Use only trusted URLs because containerized Chromium runs without its browser sandbox.
 
 Open the timestamped HTML file in `reports/lighthouse/` and check that the screenshot

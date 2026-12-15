@@ -30,7 +30,7 @@ if [ "$1" = "--adc" ]; then
     -e GOOGLE_APPLICATION_CREDENTIALS=/tmp/application_default_credentials.json \
     -e FIREBASE_PROJECT_ID="$PROJECT_ID" \
     -e FIREBASE_STORAGE_BUCKET="${FIREBASE_STORAGE_BUCKET:-}" \
-    node:22 \
+    node:24 \
     sh -lc "npm install && node ./scripts/migrate-dog-image-variants.mjs --project-id ${PROJECT_ID} $*"
 
   exit 0
@@ -52,5 +52,5 @@ docker run --rm \
   -e GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-service-account.json \
   -e FIREBASE_PROJECT_ID="$PROJECT_ID" \
   -e FIREBASE_STORAGE_BUCKET="${FIREBASE_STORAGE_BUCKET:-}" \
-  node:22 \
+  node:24 \
   sh -lc "npm install && node ./scripts/migrate-dog-image-variants.mjs --project-id ${PROJECT_ID} $*"

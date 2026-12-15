@@ -12,7 +12,7 @@ if [ "$1" = "--emulator" ]; then
     --add-host=host.docker.internal:host-gateway \
     -v "$PWD":/workspace \
     -w /workspace \
-    node:22 \
+    node:24 \
     sh -lc "npm install && node ./scripts/cleanup-dog-fields.mjs --project-id demo-aspenleafshelties --emulator-host host.docker.internal:8080 $*"
   exit 0
 fi
@@ -25,5 +25,5 @@ docker run --rm \
   -v "$SERVICE_ACCOUNT_PATH":/tmp/service-account.json:ro \
   -w /workspace \
   -e GOOGLE_APPLICATION_CREDENTIALS=/tmp/service-account.json \
-  node:22 \
+  node:24 \
   sh -lc "npm install && node ./scripts/cleanup-dog-fields.mjs --project-id aspenleafshelties $*"

@@ -10,5 +10,5 @@ docker run --rm \
   -w /workspace \
   -e FIREBASE_PROJECT_ID="$PROJECT_ID" \
   -e FIRESTORE_EMULATOR_HOST=host.docker.internal:8080 \
-  node:22 \
+  node:24 \
   sh -lc "npm install && node ./scripts/migrate-dog-doc-ids.mjs --project-id ${PROJECT_ID} --emulator-host host.docker.internal:8080 $*"

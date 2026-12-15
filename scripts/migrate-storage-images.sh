@@ -16,5 +16,5 @@ docker run --rm \
   -v "$PWD":/workspace \
   -v /Users/jaredjenkins:/Users/jaredjenkins:ro \
   -w /workspace \
-  node:22 \
+  node:24 \
   sh -lc "node scripts/migrate-storage-images.mjs \"$OLD_KEY_PATH\" \"$NEW_KEY_PATH\" \"$OLD_BUCKET\" \"$NEW_BUCKET\" ${DRY_RUN_FLAG:+$DRY_RUN_FLAG}"
