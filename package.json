@@ -74,5 +74,16 @@
     "prettier-eslint": "^16.1.2",
     "sharp": "^0.34.5",
     "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "sockjs": {
+      "websocket-driver": "^0.8.3"
+    },
+    "@angular-devkit/build-angular": {
+      "http-proxy-middleware": "3.0.11"
+    },
+    "prettier-eslint": {
+      "minimatch@9.0.3": "9.0.9"
+    }
   }
 }
