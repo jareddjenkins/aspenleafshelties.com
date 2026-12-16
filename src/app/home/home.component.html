@@ -1,115 +1,50 @@
-<section class="section section--tight">
-  <div class="container split hero-layout">
-    <div class="hero-image" aria-hidden="true"></div>
-
-    <mat-card>
-      <mat-card-content class="stack prose">
-          <h1>Purposefully Bred, Beautifully Raised</h1>
-
-          <p>
-            Aspenleaf Shelties is located in Dewy Rose, Georgia. We compete in AKC conformation and performance events,
-            and our dogs are first and foremost part of our family. Every litter is planned with care for temperament,
-            structure, health, and the kind of Shelties we love living with every day.
-          </p>
-
-        <!-- <mat-chip-set aria-label="Aspenleaf highlights" class="hero-highlights">
-          <mat-chip highlighted>AKC conformation</mat-chip>
-          <mat-chip highlighted>Performance events</mat-chip>
-          <mat-chip highlighted>Family raised</mat-chip>
-        </mat-chip-set> -->
-      </mat-card-content>
-
-      <mat-card-actions class="cluster">
-        <a matButton="filled" routerLink="/available">View Available Shelties</a>
-        <a matButton="outlined" routerLink="/contact">Start an Inquiry</a>
-      </mat-card-actions>
-    </mat-card>
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="container">
-    <mat-card>
-      <mat-card-content class="stack prose">
-          <p class="eyebrow">About Aspenleaf</p>
-          <h2>Shetland Sheepdogs in Dewy Rose, Georgia</h2>
-          <p>
-            Aspenleaf Shelties is a small Shetland Sheepdog breeder in Dewy Rose, Georgia. Since 2008, our program has
-            been rooted in deep respect for the breed, careful planning, and dogs raised as part of the family.
-          </p>
-          <p>
-            We care deeply about breed type, sound structure, stable temperament, and the kind of Shelties that thrive
-            both in the ring and in everyday life.
-          </p>
-      </mat-card-content>
-    </mat-card>
-  </div>
-</section>
-
-<section class="section section--tight">
-  <div class="container">
-    <mat-card>
-      <div class="split spotlight-layout">
-        <div class="stack prose">
-          <p class="eyebrow">Raised With Care</p>
-          <h2>Shelties raised with attention to temperament, structure, and everyday life.</h2>
-          <p>
-            Our puppies are handled thoughtfully from the beginning and grow up as part of the rhythm of our home. We
-            care deeply about confidence, soundness, and the kind of Sheltie that is both beautiful to live with and
-            true to the breed.
-          </p>
-          <p>
-            That balance matters to us, whether a puppy grows into a cherished companion, a performance dog, or a
-            promising show prospect.
-          </p>
-        </div>
-
-        <figure class="spotlight-image">
-          <img
-            src="assets/images/ace.webp"
-            width="1600"
-            height="1600"
-            sizes="(max-width: 900px) 100vw, 40vw"
-            alt="Ace, an Aspenleaf Sheltie puppy, standing alert outdoors"
-            loading="lazy"
-            decoding="async"
-          >
-        </figure>
+<div class="container section public-page stack">
+  <section class="split story">
+    <img class="hero-image" src="assets/images/conway.webp" alt="Conway, an Aspenleaf Sheltie"
+      width="1448" height="974" fetchpriority="high">
+    <div class="stack prose">
+      <p class="eyebrow">Dewy Rose, Georgia</p>
+      <h1>Purposefully Bred, Beautifully Raised</h1>
+      <p>
+        We’ve raised Shetland Sheepdogs in our home since 2008. Our dogs share our everyday lives
+        and compete with us in AKC conformation and performance events.
+      </p>
+      <div class="cluster page-actions">
+        <a matButton="filled" routerLink="/available">View available Shelties</a>
+        <a class="text-link" routerLink="/getting-a-sheltie">How placement works</a>
       </div>
-    </mat-card>
-  </div>
-</section>
+    </div>
+  </section>
 
-<section class="section" aria-label="Featured wins">
-  <div class="container feature-grid">
-    <mat-card>
-      <div class="card-media card-media--5x4">
-        <img
-          mat-card-image
-          src="assets/images/sheltie-dog-show-award.webp"
-          width="600"
-          height="420"
-          sizes="(max-width: 900px) 100vw, 50vw"
-          alt="Aspenleaf Shelties dog Jewels winning Best of Breed at an AKC show"
-          loading="lazy"
-          decoding="async"
-        >
-      </div>
-    </mat-card>
+  <section class="split story">
+    <div class="stack prose">
+      <p class="eyebrow">About Aspenleaf</p>
+      <h2>How we raise our puppies</h2>
+      <p>
+        We get to know each puppy through daily handling and play. Watching how they respond to new
+        sounds, people and routines helps us match each one with a family.
+      </p>
+      <p>As AKC Breeders of Merit, we plan each litter around health, temperament and structure.</p>
+      <p><a class="text-link" routerLink="/about">Our breeding program and health testing</a></p>
+    </div>
+    <img class="puppy-image" src="assets/images/ace.webp" width="1600" height="1600"
+      alt="Ace, an Aspenleaf Sheltie puppy, standing alert outdoors" loading="lazy" decoding="async">
+  </section>
 
-    <mat-card>
-      <div class="card-media card-media--5x4">
-        <img
-          mat-card-image
-          src="assets/images/ConwayBestinBreed2022.webp"
-          width="1080"
-          height="864"
-          sizes="(max-width: 900px) 100vw, 50vw"
-          alt="Aspenleaf Shelties dog Conway in the ring after a Best of Breed win"
-          loading="lazy"
-          decoding="async"
-        >
-      </div>
-    </mat-card>
-  </div>
-</section>
+  <section class="stack divided">
+    <h2>In the show ring</h2>
+    <div class="split wins">
+      <figure>
+        <img src="assets/images/sheltie-dog-show-award.webp" width="600" height="420"
+          alt="Jewels with her handler and ribbons at an AKC show" loading="lazy" decoding="async">
+        <figcaption>Jewels</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/images/ConwayBestinBreed2022.webp" width="1080" height="864"
+          alt="Conway in the ring after a Best of Breed win" loading="lazy" decoding="async">
+        <figcaption>Conway</figcaption>
+      </figure>
+    </div>
+    <p><a class="text-link" routerLink="/our-shelties">Meet our Shelties</a></p>
+  </section>
+</div>

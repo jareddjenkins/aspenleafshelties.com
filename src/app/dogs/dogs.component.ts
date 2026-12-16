@@ -1,16 +1,19 @@
 import { Component, Input, OnChanges } from '@angular/core';
-import { Router } from '@angular/router';
-import { CurrencyPipe, DatePipe, Location } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
+import { RouterLink } from '@angular/router';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 
 import { Dog } from './model/dog';
-import { DEFAULT_DOG_IMAGE_URL, getPreferredDogImage, isUsableDogImageUrl } from './shared/dog-image';
+import {
+  DEFAULT_DOG_IMAGE_URL,
+  getPreferredDogImage,
+  isUsableDogImageUrl,
+} from './shared/dog-image';
 
 @Component({
   selector: 'app-dogs',
   templateUrl: './dogs.component.html',
   styleUrls: ['./dogs.component.css'],
-  imports: [DatePipe, CurrencyPipe, MatCardModule],
+  imports: [DatePipe, CurrencyPipe, RouterLink],
   standalone: true,
 })
 export class DogsComponent implements OnChanges {
@@ -28,27 +31,12 @@ export class DogsComponent implements OnChanges {
 
   private imageLoadFailed = false;
 
-  lgImgUrl: string;
-
-  constructor(
-    private router: Router,
-    private location: Location,
-  ) {}
-
-  handleCardClick(): void {
+  get profileLink(): string | null {
     if (!this.dog?.id || this.clickTarget === 'none') {
-      return;
+      return null;
     }
-
-    if (this.clickTarget === 'edit') {
-      this.router.navigate([`/admin/editdog/${this.dog.id}`]);
-      return;
-    }
-
-    this.router.navigate([`/detail/${this.dog.id}`]);
-  }
-  goBack(): void {
-    this.location.back();
+    const path = this.clickTarget === 'edit' ? '/admin/editdog' : '/detail';
+    return `${path}/${this.dog.id}`;
   }
 
   ngOnChanges(): void {
@@ -78,11 +66,15 @@ export class DogsComponent implements OnChanges {
   }
 
   get imageLoading(): 'eager' | 'lazy' {
-    return this.prioritizeImage || this.imageVariant === 'detail' ? 'eager' : 'lazy';
+    return this.prioritizeImage || this.imageVariant === 'detail'
+      ? 'eager'
+      : 'lazy';
   }
 
   get imageDecoding(): 'sync' | 'async' {
-    return this.prioritizeImage || this.imageVariant === 'detail' ? 'sync' : 'async';
+    return this.prioritizeImage || this.imageVariant === 'detail'
+      ? 'sync'
+      : 'async';
   }
 
   get imageFetchPriority(): 'high' | null {
@@ -90,19 +82,24 @@ export class DogsComponent implements OnChanges {
   }
 
   get hasPrice(): boolean {
-    return this.showPrice && typeof this.dog?.price === 'number' && Number.isFinite(this.dog.price);
+    return (
+      this.showPrice &&
+      typeof this.dog?.price === 'number' &&
+      Number.isFinite(this.dog.price)
+    );
   }
 
   get displayName(): string {
-    return this.normalizedText(this.dog?.rname) || this.normalizedText(this.dog?.cname);
+    return (
+      this.normalizedText(this.dog?.rname) ||
+      this.normalizedText(this.dog?.cname)
+    );
   }
 
   get imageAltText(): string {
-    return this.displayName ? `Picture of ${this.displayName}` : 'Picture of dog';
-  }
-
-  get isCardInteractive(): boolean {
-    return this.clickTarget !== 'none' && Boolean(this.dog?.id);
+    return this.displayName
+      ? `Picture of ${this.displayName}`
+      : 'Picture of dog';
   }
 
   get callName(): string {
@@ -126,7 +123,8 @@ export class DogsComponent implements OnChanges {
       return false;
     }
 
-    const date = this.dog.dob instanceof Date ? this.dog.dob : new Date(this.dog.dob);
+    const date =
+      this.dog.dob instanceof Date ? this.dog.dob : new Date(this.dog.dob);
     return !Number.isNaN(date.getTime());
   }
 

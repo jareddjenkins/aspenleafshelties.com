@@ -1,54 +1,28 @@
-import { CommonModule } from '@angular/common';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { ActivatedRoute } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { MatTabsModule } from '@angular/material/tabs';
-
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { AvailableComponent } from './available.component';
-import { DogsComponent } from '../dogs.component';
 
 describe('AvailableComponent', () => {
-  let component: AvailableComponent;
-  let fixture: ComponentFixture<AvailableComponent>;
-
-  beforeEach(waitForAsync(() => {
+  it('keeps each set of resolved dogs with its matching category', () => {
+    const data = {
+      companionPuppies: [{ id: 'companion' }],
+      showPuppies: [{ id: 'show' }],
+      adults: [{ id: 'adult' }],
+    };
     TestBed.configureTestingModule({
-      declarations: [AvailableComponent, DogsComponent],
-      imports: [CommonModule, RouterTestingModule, MatTabsModule, NoopAnimationsModule],
+      imports: [AvailableComponent],
       providers: [
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            snapshot: {
-              data: {
-                showPuppies: [],
-                companionPuppies: [],
-                adults: [],
-              },
-            },
-          },
-        },
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { data } } },
       ],
-    }).compileComponents();
-  }));
+    });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AvailableComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('should default to the first tab and create three tab groups', () => {
-    expect(component.selectedIndex).toBe(0);
-    expect(component.tabs.map((tab) => tab.status)).toEqual([
-      'showavailable',
-      'available',
-      'adultavailable',
+    const { tabs } =
+      TestBed.createComponent(AvailableComponent).componentInstance;
+    expect(tabs.map(({ label, dogs }) => [label, dogs[0].id])).toEqual([
+      ['Companions', 'companion'],
+      ['Show', 'show'],
+      ['Adults', 'adult'],
     ]);
   });
 });

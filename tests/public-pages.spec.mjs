@@ -60,9 +60,47 @@ test('mobile menu opens, closes with Escape and navigates to the FAQ', async ({ 
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('home leads to one shared questionnaire invitation on Available', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await loadPage(page, '/');
+  const main = page.getByRole('main');
+  await main.getByRole('link', { name: 'View available Shelties' }).click();
+  await expect(main.getByRole('heading', { name: 'Available Shelties' })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const invitation = main.getByRole('link', { name: 'Start questionnaire' });
+  for (const name of ['Companions', 'Show', 'Adults']) {
+    const tab = main.getByRole('tab', { name, exact: true });
+    await expect(tab).toBeInViewport({ ratio: 0.99 });
+    await tab.click();
+    await expect(invitation).toHaveCount(1);
+    await expect(main.locator('a[href="/contact"], a[href^="tel:"]')).toHaveCount(0);
+  }
+  await invitation.click();
+  await expect(main.locator('app-questionnaire')).toBeVisible();
+  const hint = main.locator('mat-hint');
+  const heading = main.getByRole('heading', { name: 'Before you submit' });
+  await expect(hint).toBeVisible();
+  const hintBox = await hint.boundingBox();
+  expect(hintBox.y + hintBox.height).toBeLessThan((await heading.boundingBox()).y);
+  await expect(main.getByRole('link', { name: 'Contact Aspenleaf' })).toHaveAttribute('href', '/contact');
+});
+
+test('the puppy process and FAQ guide families to the questionnaire', async ({ page }) => {
+  await loadPage(page, '/home/');
+  const main = page.getByRole('main');
+  await main.getByRole('link', { name: 'How placement works' }).click();
+  await expect(main.getByRole('link', { name: 'Start questionnaire' })).toHaveAttribute('href', '/questionnaire');
+  await main.getByRole('link', { name: 'Pricing and common questions' }).click();
+  const question = main.locator('summary').filter({ hasText: 'How do I join the waiting list?' });
+  await question.focus();
+  await page.keyboard.press('Enter');
+  await main.getByRole('link', { name: 'Start the questionnaire' }).click();
+  await expect(main.locator('app-questionnaire')).toBeVisible();
+});
+
 test('contact links work and the questionnaire rejects an invalid email', async ({ page }) => {
   await loadPage(page, '/home/');
-  await page.getByRole('main').locator('a[href="/contact"]').first().click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Contact' }).click();
   await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
   await expect(page.locator('main a[href^="tel:"]').first()).toBeVisible();
   await page.locator('main a[href="/questionnaire"]').first().click();
@@ -75,7 +113,7 @@ test('contact links work and the questionnaire rejects an invalid email', async 
 
 for (const [path, labels] of [
   ['/our-shelties/', ['Boys', 'Girls']],
-  ['/available/', ['Companion Puppies', 'Show Puppies', 'Adults']],
+  ['/available/', ['Companions', 'Show', 'Adults']],
 ]) {
   test(`listing tabs show dogs or an empty state on ${path}`, async ({ page }) => {
     await loadPage(page, path);

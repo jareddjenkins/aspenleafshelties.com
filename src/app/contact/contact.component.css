@@ -2,13 +2,11 @@
   display: block;
 }
 
-h1 {
-  font: var(--mat-sys-display-small);
-  line-height: 1.08;
-}
 
 @media (min-width: 900px) {
   .contact-layout {
+    align-items: start;
+    gap: var(--story-gap);
     grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
   }
 }

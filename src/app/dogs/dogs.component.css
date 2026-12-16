@@ -1,13 +1,29 @@
-.dog-card {
-  cursor: pointer;
-  overflow: hidden;
+:host {
+  display: block;
 }
 
-.dog-card--static {
-  cursor: default;
+.dog-card {
+  display: grid;
+  align-items: center;
+  gap: var(--layout-gap);
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.dog-card a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.dog-card a:hover,
+.dog-card a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .dog-card__image-wrap {
+  border-radius: 1rem;
   overflow: hidden;
   position: relative;
 }
@@ -15,7 +31,7 @@
 .dog-card__image-wrap img {
   aspect-ratio: 4 / 3;
   display: block;
-  height: 100%;
+  height: auto;
   object-fit: cover;
   width: 100%;
 }
@@ -30,7 +46,7 @@
   position: absolute;
   text-transform: uppercase;
   top: 1rem;
-  z-index: 1;
+  pointer-events: none;
 }
 
 .dog-card__status-banner.is-sold {
@@ -44,13 +60,12 @@
 }
 
 .dog-card__content h2 {
-  font: var(--mat-sys-headline-small);
-  margin: 0;
+  font: var(--mat-sys-headline-medium);
 }
 
 .dog-card__price {
   color: var(--mat-sys-primary);
-  font: var(--mat-sys-headline-small);
+  font: var(--mat-sys-title-medium);
   margin: 0;
 }
 
@@ -83,16 +98,12 @@
 
 @media (min-width: 800px) {
   .dog-card {
-    display: grid;
-    grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.3fr);
-  }
-
-  .dog-card__content {
-    align-content: start;
+    grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr);
+    gap: var(--story-gap, var(--layout-gap));
   }
 
   .dog-card__image-wrap img {
-    aspect-ratio: auto;
+    aspect-ratio: 1;
   }
 
   .dog-card__facts {
@@ -101,7 +112,13 @@
 }
 
 @media (max-width: 799px) {
-    .dog-card__facts {
-      grid-template-columns: 1fr;
-    }
+  .dog-card__facts {
+    gap: 0.5rem;
+  }
+
+  .dog-card__facts dl {
+    display: grid;
+    grid-template-columns: 6.75rem 1fr;
+    align-items: baseline;
+  }
 }
