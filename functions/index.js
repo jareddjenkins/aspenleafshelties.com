@@ -1,10 +1,11 @@
-const admin = require('firebase-admin');
+const { initializeApp } = require('firebase-admin/app');
+const { FieldValue } = require('firebase-admin/firestore');
 const logger = require('firebase-functions/logger');
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { defineSecret } = require('firebase-functions/params');
 const nodemailer = require('nodemailer');
 
-admin.initializeApp();
+initializeApp();
 
 const inquiryEmailConfig = defineSecret('INQUIRY_EMAIL_CONFIG');
 
@@ -40,7 +41,7 @@ exports.sendInquiryNotification = onDocumentCreated(
         {
           notification: {
             status: 'sent',
-            sentAt: admin.firestore.FieldValue.serverTimestamp(),
+            sentAt: FieldValue.serverTimestamp(),
             recipient: config.to,
           },
         },
@@ -55,7 +56,7 @@ exports.sendInquiryNotification = onDocumentCreated(
         {
           notification: {
             status: 'failed',
-            attemptedAt: admin.firestore.FieldValue.serverTimestamp(),
+            attemptedAt: FieldValue.serverTimestamp(),
             recipient: config.to,
             errorMessage: toErrorMessage(error),
           },
