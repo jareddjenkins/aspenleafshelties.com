@@ -146,3 +146,26 @@ legacy `/dogs/boys` and `/dogs/girls` links redirect there.
 For before-and-after comparisons, run three times per device on the same host
 and URL under similar load. Compare the median of each metric and record the
 browser version from the report. Git ignores new .report.html and .report.json files in reports/lighthouse/.
+
+## Public page smoke tests
+
+Use Node 24 and run the following from the repository root.
+
+```sh
+npm ci
+npx playwright install --with-deps --only-shell chromium
+NG_BUILD_MAX_WORKERS=2 npm run build:hosting
+npm run test:smoke
+```
+
+The last command starts the Firebase Hosting emulator on 127.0.0.1:5000
+and tests the existing production build. Rebuild after changing application code.
+To use an existing Chrome installation, set `CHROME_PATH` to its executable
+and skip the browser install. The emulator serves the local files. The build
+and browser still need network access to read public listing data from Firestore.
+
+The Public pages workflow runs on pull requests. It checks prerendered HTML,
+browser navigation, dog listing tabs, contact links, invalid email handling
+and legacy redirects. It never submits the questionnaire or deploys the site.
+To investigate a local failure, open its trace with
+`npx playwright show-trace path/to/trace.zip` from the test output.

@@ -1,0 +1,124 @@
+import { test, expect } from '@playwright/test';
+
+// Test the document returned by Hosting as well as the running app. Angular
+// can recover from an empty prerender, hiding an incomplete deployment.
+const pages = [
+  ['/', 'home'],
+  ['/home/', 'home'],
+  ['/about/', 'about'],
+  ['/contact/', 'contact'],
+  ['/resources/', 'resources'],
+  ['/our-shelties/', 'our-shelties'],
+  ['/available/', 'available'],
+  ['/getting-a-sheltie/', 'getting-a-sheltie'],
+  ['/faq/', 'faq'],
+  ['/questionnaire/', 'questionnaire'],
+];
+
+test.beforeEach(async ({ page }) => {
+  page.on('pageerror', error => expect.soft(error.message, 'Uncaught browser error').toBe(''));
+  page.on('console', message => {
+    if (message.type() === 'error') {
+      expect.soft(message.text()).not.toMatch(/NG\d{4,5}/);
+    }
+  });
+});
+
+// Prerendered controls are visible before Angular attaches their handlers.
+// Angular removes the ngh marker as it hydrates each component.
+async function loadPage(page, path, component) {
+  const response = await page.goto(path);
+  expect(response.status()).toBe(200);
+  if (component) {
+    const html = await response.text();
+    expect(new RegExp(`<app-${component}[ >]`).test(html), `Missing prerender for ${path}`).toBe(true);
+  }
+  await expect(page.locator('app-root:not([ngh]) main > router-outlet + :not([ngh])')).toBeAttached();
+}
+
+for (const [path, component] of pages) {
+  test(`loads ${path} with prerendered content`, async ({ page }) => {
+    await loadPage(page, path, component);
+    const main = page.getByRole('main');
+    await expect(main.locator(`app-${component}`)).toBeVisible();
+    await expect(main).toContainText(/\S/);
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
+  });
+}
+
+test('mobile menu opens, closes with Escape and navigates to the FAQ', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loadPage(page, '/');
+  const menu = page.getByRole('button', { name: 'Toggle navigation menu' });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'FAQ' }).click();
+  await expect(page.locator('main app-faq')).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('contact links work and the questionnaire rejects an invalid email', async ({ page }) => {
+  await loadPage(page, '/home/');
+  await page.getByRole('main').locator('a[href="/contact"]').first().click();
+  await expect(page.locator('main a[href^="mailto:"]').first()).toBeVisible();
+  await expect(page.locator('main a[href^="tel:"]').first()).toBeVisible();
+  await page.locator('main a[href="/questionnaire"]').first().click();
+  const email = page.locator('main input[type="email"]');
+  await email.fill('invalid');
+  await email.blur();
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('mat-error').first()).toBeVisible();
+});
+
+for (const [path, labels] of [
+  ['/our-shelties/', ['Boys', 'Girls']],
+  ['/available/', ['Companion Puppies', 'Show Puppies', 'Adults']],
+]) {
+  test(`listing tabs show dogs or an empty state on ${path}`, async ({ page }) => {
+    await loadPage(page, path);
+    for (const name of labels) {
+      const tab = page.getByRole('tab', { name, exact: true });
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const panel = page.getByRole('tabpanel', { name, exact: true });
+      await expect(panel.getByRole('heading').first()).toHaveText(/\S/);
+    }
+  });
+}
+
+test('a listed dog opens its own profile', async ({ page }) => {
+  await loadPage(page, '/our-shelties/');
+  const card = page.locator('main app-dogs').first();
+  if (!(await card.isVisible())) {
+    await page.getByRole('tab', { name: 'Girls' }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Girls' }).getByRole('heading').first()).toBeVisible();
+    test.skip(!(await card.isVisible()), 'No dogs are currently listed on either tab.');
+  }
+  const name = await card.getByRole('heading').innerText();
+  await card.click();
+  await expect(page).toHaveURL(/\/detail\/[^/]+$/);
+  await expect(page.locator('app-dog-detail').getByRole('heading')).toHaveText(name);
+});
+
+for (const [old, destination] of [
+  ['boys', '/our-shelties/'],
+  ['girls', '/our-shelties/'],
+  ['available', '/available/'],
+  ['faq', '/faq/'],
+]) {
+  test(`legacy /dogs/${old} redirects permanently`, async ({ request, page }) => {
+    for (const suffix of ['', '/']) {
+      const response = await request.get(`/dogs/${old}${suffix}`, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      const target = new URL(response.headers().location, response.url());
+      expect(target.pathname).toBe(destination);
+    }
+    if (old === 'girls') {
+      await loadPage(page, '/dogs/girls');
+      await expect(page.getByRole('tab', { name: 'Girls' })).toHaveAttribute('aria-selected', 'true');
+    }
+  });
+}
