@@ -32,7 +32,20 @@ jobs:
       - name: Build prerendered hosting bundle
         env:
           NG_BUILD_MAX_WORKERS: "2"
-        run: npm run build:hosting
+        run: |
+          # Angular can exit successfully after a Firestore resolver fails.
+          # Check the route component so a legitimate empty listing still passes.
+          output=dist/aspenleafshelties/browser
+          for attempt in 1 2; do
+            npm run build:hosting
+            if grep -q '<app-our-shelties[ >]' "$output/our-shelties/index.html" &&
+               grep -q '<app-available[ >]' "$output/available/index.html"; then
+              exit 0
+            fi
+            echo "Listing prerender incomplete on attempt $attempt."
+          done
+          echo "::error::Listing pages failed to prerender. Skipping deployment."
+          exit 1
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
