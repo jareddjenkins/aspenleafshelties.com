@@ -139,9 +139,9 @@
               "/about",
               "/contact",
               "/resources",
-              "/dogs/boys",
-              "/dogs/girls",
-              "/dogs/available"
+              "/our-shelties",
+              "/available",
+              "/faq"
             ]
           },
           "configurations": {

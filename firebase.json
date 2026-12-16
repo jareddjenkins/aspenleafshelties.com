@@ -59,6 +59,12 @@
         ]
       }
     ],
+    "redirects": [
+      { "regex": "^/dogs/boys/?$", "destination": "/our-shelties/", "type": 301 },
+      { "regex": "^/dogs/girls/?$", "destination": "/our-shelties/?tab=girls", "type": 301 },
+      { "regex": "^/dogs/available/?$", "destination": "/available/", "type": 301 },
+      { "regex": "^/dogs/faq/?$", "destination": "/faq/", "type": 301 }
+    ],
     "rewrites": [
       {
         "source": "**",
