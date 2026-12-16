@@ -64,3 +64,7 @@ Thumbs.db
 # Generated Lighthouse reports
 /reports/lighthouse/*.report.html
 /reports/lighthouse/*.report.json
+
+# Browser tests
+/test-results/
+/playwright-report/
