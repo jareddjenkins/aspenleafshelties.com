@@ -3,15 +3,78 @@
 }
 
 .faq-shell {
-  max-width: 72rem;
+  --page-max-width: 62.5rem;
 }
 
-h1 {
-  font: var(--mat-sys-display-small);
-  line-height: 1.08;
+.overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--layout-gap);
+  margin: var(--layout-gap) 0 0;
+  padding: var(--layout-gap);
+  list-style: none;
+  background: var(--mat-sys-surface-container);
+  border-radius: 0.75rem;
+  font: var(--mat-sys-body-medium);
 }
 
-h2 {
+.overview strong {
+  display: block;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-title-medium);
+}
+
+section,
+.page-actions {
+  margin-top: var(--section-space);
+}
+
+details {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.125rem;
+  cursor: pointer;
+  list-style: none;
   font: var(--mat-sys-headline-small);
-  line-height: 1.15;
+  font-size: clamp(1.0625rem, 2vw, 1.375rem);
+  line-height: 1.35;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: '';
+  flex: 0 0 1rem;
+  height: 1rem;
+  color: var(--mat-sys-primary);
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+
+details[open] summary::after {
+  background-size: 100% 2px, 0 0;
+}
+
+details .prose {
+  max-width: 66ch;
+  padding-bottom: 1.5rem;
+}
+
+@media (min-width: 800px) {
+  .overview {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    font: var(--mat-sys-body-large);
+  }
+
+  .overview strong {
+    font: var(--mat-sys-title-large);
+  }
 }

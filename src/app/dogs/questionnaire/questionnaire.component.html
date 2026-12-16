@@ -1,16 +1,10 @@
-<section class="section">
-  <div class="container stack questionnaire-container">
-    <mat-card>
-      <mat-card-content class="stack prose">
-        <p class="eyebrow">Aspenleaf Questionnaire</p>
+<section class="container section stack public-page questionnaire-container">
+  <div class="stack prose">
+    <h1>Aspenleaf questionnaire</h1>
+    <p>We review each inquiry personally and generally get back to you within 24–72 hours.</p>
+  </div>
 
-        <p>
-          We review each inquiry personally and generally get back to you within 24-72 hours.
-        </p>
-      </mat-card-content>
-    </mat-card>
-
-    @if (submissionState === 'success') {
+  @if (submissionState === 'success') {
     <mat-card>
       <mat-card-content class="stack prose">
         <p class="eyebrow">Received</p>
@@ -21,154 +15,135 @@
         </p>
       </mat-card-content>
     </mat-card>
-    } @else {
+  } @else {
     <form class="stack" [formGroup]="questionnaireForm" (ngSubmit)="submitQuestionnaire()">
-      <mat-card>
-        <mat-card-content class="stack">
-          <h2>Contact</h2>
+      <section class="stack">
+        <h2>Contact</h2>
 
-          <div class="questionnaire-grid">
-            <mat-form-field>
-              <mat-label>Name</mat-label>
-              <input matInput type="text" formControlName="primaryName" />
-              @if (showError('primaryName')) {
+        <div class="questionnaire-grid">
+          <mat-form-field>
+            <mat-label>Name</mat-label>
+            <input matInput type="text" formControlName="primaryName" />
+            @if (showError('primaryName')) {
               <mat-error>Please enter your name.</mat-error>
-              }
-            </mat-form-field>
+            }
+          </mat-form-field>
 
-            <mat-form-field>
-              <mat-label>Email</mat-label>
-              <input matInput type="email" formControlName="email" />
-              @if (showError('email')) {
+          <mat-form-field>
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" />
+            @if (showError('email')) {
               <mat-error>Please enter a valid email address.</mat-error>
-              }
-            </mat-form-field>
+            }
+          </mat-form-field>
 
-            <mat-form-field>
-              <mat-label>Phone</mat-label>
-              <input matInput type="tel" formControlName="phone" />
-              @if (showError('phone')) {
+          <mat-form-field>
+            <mat-label>Phone</mat-label>
+            <input matInput type="tel" formControlName="phone" />
+            @if (showError('phone')) {
               <mat-error>Please enter a phone number.</mat-error>
-              }
-            </mat-form-field>
+            }
+          </mat-form-field>
 
-            <mat-form-field>
-              <mat-label>City and State</mat-label>
-              <input matInput type="text" formControlName="location" />
-              @if (showError('location')) {
+          <mat-form-field>
+            <mat-label>City and State</mat-label>
+            <input matInput type="text" formControlName="location" />
+            @if (showError('location')) {
               <mat-error>Please enter your city and state.</mat-error>
-              }
-            </mat-form-field>
-          </div>
-        </mat-card-content>
-      </mat-card>
+            }
+          </mat-form-field>
+        </div>
+      </section>
 
-      <mat-card>
-        <mat-card-content class="stack">
-          <h2>Basics</h2>
+      <section class="stack">
+        <h2>Basics</h2>
 
-          <div class="questionnaire-grid">
-            <mat-form-field>
-              <mat-label>Interested In</mat-label>
-              <mat-select formControlName="interest">
-                <mat-option value="puppy">Puppy</mat-option>
-                <mat-option value="adult">Adult</mat-option>
-                <mat-option value="either">Open to either</mat-option>
-              </mat-select>
-            </mat-form-field>
+        <div class="questionnaire-grid">
+          <mat-form-field>
+            <mat-label>Interested In</mat-label>
+            <mat-select formControlName="interest">
+              <mat-option value="puppy">Puppy</mat-option>
+              <mat-option value="adult">Adult</mat-option>
+              <mat-option value="either">Open to either</mat-option>
+            </mat-select>
+          </mat-form-field>
 
-            <mat-form-field>
-              <mat-label>Sex Preference</mat-label>
-              <mat-select formControlName="sexPreference">
-                <mat-option value="no-preference">No preference</mat-option>
-                <mat-option value="male">Male</mat-option>
-                <mat-option value="female">Female</mat-option>
-              </mat-select>
-            </mat-form-field>
+          <mat-form-field>
+            <mat-label>Sex Preference</mat-label>
+            <mat-select formControlName="sexPreference">
+              <mat-option value="no-preference">No preference</mat-option>
+              <mat-option value="male">Male</mat-option>
+              <mat-option value="female">Female</mat-option>
+            </mat-select>
+          </mat-form-field>
 
-            <mat-form-field>
-              <mat-label>Color Preference</mat-label>
-              <mat-select formControlName="colorPreference">
-                <mat-option value="no-preference">No preference</mat-option>
-                <mat-option value="sable">Sable</mat-option>
-                <mat-option value="blue-merle">Blue merle</mat-option>
-                <mat-option value="tri-color-black">Tri-color / black</mat-option>
-              </mat-select>
-            </mat-form-field>
+          <mat-form-field>
+            <mat-label>Color Preference</mat-label>
+            <mat-select formControlName="colorPreference">
+              <mat-option value="no-preference">No preference</mat-option>
+              <mat-option value="sable">Sable</mat-option>
+              <mat-option value="blue-merle">Blue merle</mat-option>
+              <mat-option value="tri-color-black">Tri-color / black</mat-option>
+            </mat-select>
+          </mat-form-field>
 
-            <mat-form-field>
-              <mat-label>Have You Owned a Sheltie Before?</mat-label>
-              <mat-select formControlName="previousSheltieOwnership">
-                <mat-option value="no">No</mat-option>
-                <mat-option value="yes">Yes</mat-option>
-              </mat-select>
-            </mat-form-field>
+          <mat-form-field>
+            <mat-label>Previous Sheltie owner?</mat-label>
+            <mat-select formControlName="previousSheltieOwnership">
+              <mat-option value="no">No</mat-option>
+              <mat-option value="yes">Yes</mat-option>
+            </mat-select>
+          </mat-form-field>
 
-            <mat-form-field class="questionnaire-field--full">
-              <mat-label>Tell us a little about your home, household, and what you are hoping for.</mat-label>
-              <textarea matInput rows="4" formControlName="homeSummary"
-                placeholder="Share a little about your home and what you are hoping for"></textarea>
-              <mat-hint>
-                You might share who lives in your home, your setup, how much time a dog may be alone, temperament or
-                activity hopes, and anything else you'd like us to know.
-              </mat-hint>
-              @if (showError('homeSummary')) {
+          <mat-form-field class="questionnaire-field--full" subscriptSizing="dynamic">
+            <mat-label>About your home</mat-label>
+            <textarea matInput rows="4" formControlName="homeSummary"
+              placeholder="Share a little about your home and what you are hoping for"></textarea>
+            <mat-hint>
+              You might share who lives in your home, your setup, how much time a dog may be alone, temperament or
+              activity hopes, and anything else you'd like us to know.
+            </mat-hint>
+            @if (showError('homeSummary')) {
               <mat-error>Please keep this response under 600 characters.</mat-error>
-              }
-            </mat-form-field>
-          </div>
-        </mat-card-content>
-      </mat-card>
+            }
+          </mat-form-field>
+        </div>
+      </section>
 
-      <mat-card>
-        <mat-card-content class="stack">
-          <h3>Before submitting, please acknowledge the following:</h3>
+      <section class="stack">
+        <h2>Before you submit</h2>
 
-          <div class="stack">
-            <mat-checkbox formControlName="returnToBreederAgreement">
-              I understand that if I am ever unable to keep the dog, Aspenleaf asks that the dog be returned rather
-              than rehomed elsewhere.
-            </mat-checkbox>
-            @if (showError('returnToBreederAgreement')) {
+        <div class="stack">
+          <mat-checkbox formControlName="returnToBreederAgreement">
+            I understand that if I am ever unable to keep the dog, Aspenleaf asks that the dog be returned rather
+            than rehomed elsewhere.
+          </mat-checkbox>
+          @if (showError('returnToBreederAgreement')) {
             <mat-error>Please acknowledge the return policy.</mat-error>
-            }
-
-            <mat-checkbox formControlName="breedingContractAcknowledgement">
-              I understand that breeding is only considered under an agreed written contract.
-            </mat-checkbox>
-            @if (showError('breedingContractAcknowledgement')) {
-            <mat-error>Please acknowledge the breeding policy.</mat-error>
-            }
-
-            <label class="spam-trap" for="website">
-              <span>Leave this field empty</span>
-              <input id="website" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
-            </label>
-          </div>
-          <div class="cluster">
-            <button matButton="filled" type="submit" [disabled]="submissionState === 'submitting'">
-              {{ submissionState === "submitting" ? "Sending..." : "Send Questionnaire" }}
-            </button>
-          </div>
-          @if (submissionError) {
-          <p class="questionnaire-feedback">{{ submissionError }}</p>
           }
 
+          <mat-checkbox formControlName="breedingContractAcknowledgement">
+            I understand that breeding is only considered under an agreed written contract.
+          </mat-checkbox>
+          @if (showError('breedingContractAcknowledgement')) {
+            <mat-error>Please acknowledge the breeding policy.</mat-error>
+          }
 
-        </mat-card-content>
-
-        <mat-card-actions class="cluster">
-
-
-        </mat-card-actions>
-      </mat-card>
-      <mat-card-content>
-        <p>
-          If you have any issues with this form or would rather reach out directly, please see
-          <a routerLink="/contact">Contact</a>.
-        </p>
-      </mat-card-content>
+          <label class="spam-trap" for="website">
+            <span>Leave this field empty</span>
+            <input id="website" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        <div class="cluster">
+          <button matButton="filled" type="submit" [disabled]="submissionState === 'submitting'">
+            {{ submissionState === "submitting" ? "Sending..." : "Send Questionnaire" }}
+          </button>
+        </div>
+        @if (submissionError) {
+          <p class="questionnaire-feedback">{{ submissionError }}</p>
+        }
+      </section>
+      <p>Need help with the form? <a class="text-link" routerLink="/contact">Contact Aspenleaf</a>.</p>
     </form>
-    }
-  </div>
+  }
 </section>

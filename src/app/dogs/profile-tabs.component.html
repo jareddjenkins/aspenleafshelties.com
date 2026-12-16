@@ -1,0 +1,20 @@
+<mat-tab-group class="profiles" [selectedIndex]="initialIndex" animationDuration="0ms"
+  mat-align-tabs="start" mat-stretch-tabs="false">
+  @for (tab of tabs; track tab.label) {
+    <mat-tab [label]="tab.label" labelClass="profile-tab">
+      <ng-template matTabContent>
+        <div class="profile-list">
+          @for (dog of tab.dogs; track dog.id; let isFirst = $first) {
+            <app-dogs [dog]="dog" [showStatusBanner]="showPlacement" [showPrice]="showPlacement"
+              [prioritizeImage]="isFirst"></app-dogs>
+          } @empty {
+            <div class="stack prose">
+              <h2>{{ tab.emptyTitle }}</h2>
+              <p>{{ tab.emptyMessage }}</p>
+            </div>
+          }
+        </div>
+      </ng-template>
+    </mat-tab>
+  }
+</mat-tab-group>

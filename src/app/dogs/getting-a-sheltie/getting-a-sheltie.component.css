@@ -2,43 +2,13 @@
   display: block;
 }
 
-.getting-image {
+ol {
+  max-width: 66ch;
   margin: 0;
+  padding-inline-start: 1.5rem;
 }
 
-.getting-image img {
-  border-radius: 1rem;
-  height: 100%;
-  object-fit: cover;
-  width: 100%;
-}
-
-h1 {
-  font: var(--mat-sys-display-small);
-  line-height: 1.08;
-}
-
-h2 {
-  font: var(--mat-sys-headline-small);
-  line-height: 1.15;
-}
-
-@media (min-width: 900px) {
-  .getting-layout {
-    grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.95fr);
-  }
-
-  .info-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .info-grid > :first-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 899px) {
-  .getting-image img {
-    height: auto;
-  }
+li::marker {
+  color: var(--mat-sys-primary);
+  font-weight: 600;
 }

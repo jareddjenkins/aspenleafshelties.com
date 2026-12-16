@@ -1,11 +1,5 @@
 @if (dog) {
-  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
-  <mat-card
-    class="dog-card"
-    [class.dog-card--static]="!isCardInteractive"
-    (click)="handleCardClick()"
-    (keypress)="handleCardClick()"
-  >
+  <article class="dog-card">
     <div class="dog-card__image-wrap">
       @if (showStatusBanner && statusLabel) {
         <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
@@ -25,17 +19,21 @@
       />
     </div>
 
-    <mat-card-content class="dog-card__content">
-      @if (displayName) {
-        <h2>{{ displayName }}</h2>
-      }
+    <div class="dog-card__content">
+      <h2>
+        @if (profileLink; as link) {
+          <a [routerLink]="link">{{ displayName || 'View profile' }}</a>
+        } @else {
+          {{ displayName }}
+        }
+      </h2>
 
       @if (hasPrice) {
         <p class="dog-card__price">{{ dog.price | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
       }
 
       <div class="dog-card__facts">
-        @if (callName) {
+        @if (callName && callName !== displayName) {
           <dl>
             <dt>Call Name</dt>
             <dd>{{ callName }}</dd>
@@ -64,8 +62,6 @@
       @if (comments) {
         <p class="dog-card__comment">{{ comments }}</p>
       }
-    </mat-card-content>
-  </mat-card>
+    </div>
+  </article>
 }
-<!-- <a *ngIf="!showInput" (click)="toggleInput()">Edit</a>
-<input *ngIf="showInput" type="text" value="{{dog.rname}}"> -->
