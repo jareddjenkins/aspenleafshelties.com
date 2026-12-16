@@ -22,10 +22,12 @@ interface SheltiesTab {
 })
 export class OurSheltiesComponent implements OnInit {
   tabs: SheltiesTab[] = [];
+  initialTabIndex = 0;
 
   constructor(private route: ActivatedRoute) {}
 
   ngOnInit(): void {
+    this.initialTabIndex = this.route.snapshot.queryParamMap.get('tab') === 'girls' ? 1 : 0;
     const boys = this.route.snapshot.data['boys'] ?? [];
     const girls = this.route.snapshot.data['girls'] ?? [];
 

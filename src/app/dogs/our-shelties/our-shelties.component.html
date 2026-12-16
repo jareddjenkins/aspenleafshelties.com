@@ -7,7 +7,7 @@
       </mat-card-content>
     </mat-card>
 
-    <mat-tab-group animationDuration="0ms" mat-align-tabs="start" mat-stretch-tabs="false">
+    <mat-tab-group [selectedIndex]="initialTabIndex" animationDuration="0ms" mat-align-tabs="start" mat-stretch-tabs="false">
       @for (tab of tabs; track tab.label; let tabIndex = $index) {
         <mat-tab [label]="tab.label">
           <ng-template matTabContent>

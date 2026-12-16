@@ -140,8 +140,8 @@ Use only trusted URLs because containerized Chromium runs without its browser sa
 
 Open the timestamped HTML file in `reports/lighthouse/` and check that the screenshot
 shows the intended content. JSON is saved alongside it. A changed path or Angular
-NG04002 error fails the check. The historical /dogs/boys URL no longer renders
-the listing. Start a new baseline with /our-shelties/.
+NG04002 error fails the check. Use `/our-shelties/` for the listing because
+legacy `/dogs/boys` and `/dogs/girls` links redirect there.
 
 For before-and-after comparisons, run three times per device on the same host
 and URL under similar load. Compare the median of each metric and record the
