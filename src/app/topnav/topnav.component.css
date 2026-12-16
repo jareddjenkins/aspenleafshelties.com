@@ -83,6 +83,7 @@
 }
 
 .mobile-nav-panel {
+  padding-block: 0.5rem;
   background: var(--mat-sys-surface-container);
   border: 1px solid var(--mat-sys-outline-variant);
   border-radius: 1rem;
@@ -106,8 +107,21 @@
 }
 
 .mobile-nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding-inline: 1rem;
+  text-decoration: none;
+  color: inherit;
+  font: var(--mat-sys-body-large);
+  letter-spacing: var(--mat-sys-body-large-tracking);
   border-radius: 0.875rem;
   margin: 0.25rem;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link:focus-visible {
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .mobile-nav-link--active {

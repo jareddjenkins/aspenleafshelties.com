@@ -1,14 +1,13 @@
 import { Component, ElementRef, HostListener } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatListModule } from '@angular/material/list';
 import { MatToolbarModule } from '@angular/material/toolbar';
 
 @Component({
   selector: 'app-topnav',
   templateUrl: './topnav.component.html',
   styleUrls: ['./topnav.component.css'],
-  imports: [RouterLink, RouterLinkActive, MatButtonModule, MatListModule, MatToolbarModule],
+  imports: [RouterLink, RouterLinkActive, MatButtonModule, MatToolbarModule],
   standalone: true,
 })
 export class TopnavComponent {
