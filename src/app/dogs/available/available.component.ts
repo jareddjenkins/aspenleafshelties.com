@@ -1,13 +1,13 @@
 import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { PlacementActionsComponent } from '../../placement-actions.component';
+import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { ProfileTab, ProfileTabsComponent } from '../profile-tabs.component';
 
 @Component({
   selector: 'app-available',
   templateUrl: './available.component.html',
-  imports: [ProfileTabsComponent, MatButtonModule, RouterLink],
+  imports: [ProfileTabsComponent, PlacementActionsComponent],
   standalone: true,
 })
 export class AvailableComponent {

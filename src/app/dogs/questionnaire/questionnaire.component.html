@@ -5,16 +5,14 @@
   </div>
 
   @if (submissionState === 'success') {
-    <mat-card>
-      <mat-card-content class="stack prose">
-        <p class="eyebrow">Received</p>
-        <h2>Thank you for reaching out.</h2>
-        <p>
-          Aspenleaf has received your questionnaire and will review it carefully before following up about fit, timing,
-          and next steps.
-        </p>
-      </mat-card-content>
-    </mat-card>
+    <section class="stack prose divided" role="status">
+      <p class="eyebrow">Received</p>
+      <h2>Thank you for reaching out.</h2>
+      <p>
+        Aspenleaf has received your questionnaire and will review it carefully before following up about fit, timing,
+        and next steps.
+      </p>
+    </section>
   } @else {
     <form class="stack" [formGroup]="questionnaireForm" (ngSubmit)="submitQuestionnaire()">
       <section class="stack">
@@ -134,7 +132,7 @@
             <input id="website" type="text" formControlName="website" tabindex="-1" autocomplete="off" />
           </label>
         </div>
-        <div class="cluster">
+        <div class="cluster page-actions">
           <button matButton="filled" type="submit" [disabled]="submissionState === 'submitting'">
             {{ submissionState === "submitting" ? "Sending..." : "Send Questionnaire" }}
           </button>

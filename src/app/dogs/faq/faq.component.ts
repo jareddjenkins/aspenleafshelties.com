@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { PlacementActionsComponent } from '../../placement-actions.component';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 
@@ -7,7 +7,7 @@ import { environment } from '../../../environments/environment';
   selector: 'app-faq',
   templateUrl: './faq.component.html',
   styleUrls: ['./faq.component.css'],
-  imports: [MatButtonModule, RouterLink],
+  imports: [PlacementActionsComponent, RouterLink],
   standalone: true,
 })
 export class FaqComponent {

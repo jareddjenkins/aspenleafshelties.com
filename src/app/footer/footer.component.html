@@ -1,13 +1,10 @@
 <footer class="section section--tight site-footer">
   <div class="container cluster footer-links">
     <a routerLink="/home">Home</a>
-    <a routerLink="/available">Available</a>
-    <a routerLink="/our-shelties">Our Shelties</a>
-    <a routerLink="/getting-a-sheltie">Puppy Process</a>
-    <a routerLink="/faq">FAQ</a>
-    <a routerLink="/about">About</a>
+    @for (route of navRoutes; track route.path) {
+      <a [routerLink]="route.path">{{ route.label }}</a>
+    }
     <a routerLink="/contact">Contact</a>
-    <a routerLink="/resources">Resources</a>
     <a
       class="social-icon-link"
       href="https://www.facebook.com/aspenleafshelties"

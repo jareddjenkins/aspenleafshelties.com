@@ -23,7 +23,7 @@
 }
 
 .dog-card__image-wrap {
-  border-radius: 1rem;
+  border-radius: var(--photo-radius);
   overflow: hidden;
   position: relative;
 }

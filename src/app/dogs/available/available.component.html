@@ -10,11 +10,6 @@
         We read each questionnaire personally and use it to help find a good match.
       </p>
     }
-    <div class="cluster page-actions">
-      @if (questionnaireEnabled) {
-        <a matButton="filled" routerLink="/questionnaire">Start questionnaire</a>
-      }
-      <a class="text-link" routerLink="/getting-a-sheltie">How placement works</a>
-    </div>
+    <app-placement-actions />
   </div>
 </section>

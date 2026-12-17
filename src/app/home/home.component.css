@@ -10,14 +10,13 @@
   object-position: center 35%;
 }
 
-figure {
-  margin: 0;
+.wins {
+  display: grid;
+  gap: var(--layout-gap);
 }
 
-.wins img {
-  border-radius: 1rem;
-  width: 100%;
-  height: auto;
+figure {
+  margin: 0;
 }
 
 figcaption {
@@ -32,6 +31,5 @@ figcaption {
 
   .wins img {
     aspect-ratio: 5 / 4;
-    object-fit: cover;
   }
 }

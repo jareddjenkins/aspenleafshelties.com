@@ -29,6 +29,9 @@ html {
 
 :root {
   --page-max-width: 1200px;
+  --tap-target: 44px;
+  --photo-radius: 1rem;
+  --reading-width: 66ch;
   --page-gutter: clamp(1rem, 2vw, 1.5rem);
   --section-space: clamp(1.5rem, 4vw, 3rem);
   --layout-gap: clamp(1rem, 2vw, 1.5rem);
@@ -157,7 +160,7 @@ h6 {
 }
 
 .public-page .prose p {
-  max-width: 66ch;
+  max-width: var(--reading-width);
 }
 
 .text-link {
@@ -173,10 +176,14 @@ h6 {
   margin-top: 0.5rem;
 }
 
-.page-actions a {
+.page-actions :is(a, button) {
   font-size: 1rem;
+}
+
+.page-actions :is(a, button),
+.standalone-link {
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--tap-target);
   align-items: center;
 }
 
@@ -190,21 +197,22 @@ h6 {
   padding-top: var(--story-gap);
 }
 
-.story img {
+.story img,
+img.photo {
   width: 100%;
   height: auto;
-  border-radius: 1rem;
+  border-radius: var(--photo-radius);
   object-fit: cover;
 }
 
 @media (min-width: 900px) {
-  .story {
-    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  .split {
+    grid-template-columns: var(--split-columns, minmax(0, 1.16fr) minmax(0, 1fr));
     gap: var(--story-gap);
   }
 
   .story img {
-    aspect-ratio: 1.38;
+    aspect-ratio: var(--story-ratio, 1.38);
   }
 
   .story .prose {
@@ -218,14 +226,8 @@ h6 {
     row-gap: 0.25rem;
   }
 
-  .page-actions a[matButton] {
+  .page-actions [matButton] {
     width: 100%;
-  }
-}
-
-@media (max-width: 700px) {
-  .hide-mobile {
-    display: none !important;
   }
 }
 
