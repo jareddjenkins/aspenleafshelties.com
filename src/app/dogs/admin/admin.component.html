@@ -1,227 +1,118 @@
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
 
 @if (sessionState$ | async; as session) {
   <section class="admin-page">
-    <div class="admin-page__container">
-      @if (!session.isReady) {
-        <mat-card class="admin-state">
-          <mat-card-header>
-            <mat-card-subtitle>Admin</mat-card-subtitle>
-            <mat-card-title>Checking access...</mat-card-title>
-          </mat-card-header>
-          <mat-card-content class="admin-state__loading">
-            <mat-progress-spinner diameter="36" mode="indeterminate"></mat-progress-spinner>
-            <p>Loading your sign-in state.</p>
-          </mat-card-content>
-        </mat-card>
-      } @else if (!session.isSignedIn) {
-        <mat-card class="admin-state">
-          <mat-card-header>
-            <mat-card-subtitle>Admin</mat-card-subtitle>
-            <mat-card-title>Sign in to edit Aspenleaf Shelties.</mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <p>
-              Use the Google account that is approved for site administration. Visitors can continue browsing the
-              public site without signing in.
-            </p>
-          </mat-card-content>
-          <mat-card-actions class="admin-state__actions">
-            <button mat-flat-button color="primary" type="button" (click)="signIn()">Sign In With Google</button>
-          </mat-card-actions>
-        </mat-card>
-      } @else if (!session.isEditor) {
-        <mat-card class="admin-state">
-          <mat-card-header>
-            <mat-card-subtitle>Admin</mat-card-subtitle>
-            <mat-card-title>This account is view only.</mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <p>
-              You are signed in as <strong>{{ session.user?.email }}</strong>, but that account is not on the editor
-              allowlist for this site.
-            </p>
-          </mat-card-content>
-          <mat-card-actions class="admin-state__actions">
-            <button mat-stroked-button type="button" (click)="signOut()">Sign Out</button>
-          </mat-card-actions>
-        </mat-card>
-      } @else {
-        @if ((headerState$ | async) ?? { actions: [], banners: [] }; as headerState) {
-          <div
-            class="admin-page__workspace"
-            [class.admin-page__workspace--child-route]="hasActiveChildRoute && (headerState.actions.length > 0 || headerState.banners.length > 0)"
-            [class.admin-page__workspace--with-banners]="hasActiveChildRoute && headerState.banners.length > 0"
+    @if (!session.isReady) {
+      <mat-card class="admin-state">
+        <mat-card-header>
+          <mat-card-subtitle>Admin</mat-card-subtitle>
+          <mat-card-title>Checking access...</mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="cluster">
+          <mat-progress-spinner diameter="36" mode="indeterminate"></mat-progress-spinner>
+          <p>Loading your sign-in state.</p>
+        </mat-card-content>
+      </mat-card>
+    } @else if (!session.isSignedIn) {
+      <mat-card class="admin-state">
+        <mat-card-header>
+          <mat-card-subtitle>Admin</mat-card-subtitle>
+          <mat-card-title>Sign in to edit Aspenleaf Shelties.</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>
+            Use the Google account that is approved for site administration. Visitors can continue browsing
+            the public site without signing in.
+          </p>
+        </mat-card-content>
+        <mat-card-actions class="cluster">
+          <button mat-flat-button color="primary" type="button" (click)="signIn()">
+            Sign In With Google
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    } @else if (!session.isEditor) {
+      <mat-card class="admin-state">
+        <mat-card-header>
+          <mat-card-subtitle>Admin</mat-card-subtitle>
+          <mat-card-title>This account is view only.</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>
+            You are signed in as <strong>{{ session.user?.email }}</strong
+            >, but that account is not on the editor allowlist for this site.
+          </p>
+        </mat-card-content>
+        <mat-card-actions class="cluster">
+          <button mat-stroked-button type="button" (click)="signOut()">Sign Out</button>
+        </mat-card-actions>
+      </mat-card>
+    } @else {
+      @if ((headerState$ | async) ?? { actions: [], banners: [] }; as headerState) {
+        <header class="masthead">
+          <div class="container cluster">
+            <img src="assets/images/aspenleaf-logo-on-primary.webp" alt="Aspenleaf" width="112" height="41" />
+            <span>Admin</span>
+            <a routerLink="/home">View site ↗</a>
+            <details>
+              <summary>Account</summary>
+              <div class="account">
+                <p>{{ session.user?.email }}</p>
+                <button mat-button type="button" (click)="signOut()">Sign out</button>
+              </div>
+            </details>
+          </div>
+        </header>
+        <nav class="container cluster" aria-label="Admin sections">
+          <a routerLink="/admin" [attr.aria-current]="isNavItemActive('dogs') ? 'page' : null">Dogs</a>
+          <a routerLink="/admin/pages" [attr.aria-current]="isNavItemActive('pages') ? 'page' : null"
+            >Pages</a
           >
-            <div
-              class="admin-page__sticky-header"
-              [class.admin-page__sticky-header--floating]="hasActiveChildRoute && (headerState.actions.length > 0 || headerState.banners.length > 0)"
-            >
-              <mat-toolbar class="admin-utility" role="region" aria-label="Admin navigation">
-                <div class="admin-utility__main">
-                  <div class="admin-utility__context">
-                    <span class="admin-utility__label">Admin</span>
-                    <span class="admin-utility__section">{{ currentSectionLabel }}</span>
-                  </div>
-
-                  <nav class="admin-utility__nav" aria-label="Admin sections">
-                    <a
-                      mat-button
-                      routerLink="/admin"
-                      class="admin-utility__nav-link"
-                      [class.admin-utility__nav-link--active]="isNavItemActive('dogs')"
-                    >
-                      Dog List
-                    </a>
-                    <a
-                      mat-button
-                      routerLink="/admin/pages"
-                      class="admin-utility__nav-link"
-                      [class.admin-utility__nav-link--active]="isNavItemActive('pages')"
-                    >
-                      Edit Pages
-                    </a>
-                    <a
-                      mat-button
-                      routerLink="/admin/editdog/new"
-                      class="admin-utility__nav-link"
-                      [class.admin-utility__nav-link--active]="isNavItemActive('create')"
-                    >
-                      Create Dog Record
-                    </a>
-                  </nav>
-                </div>
-
-                <div class="admin-utility__desktop-actions">
-                  <a mat-stroked-button routerLink="/home">View Full Site</a>
-                  <div class="admin-utility__account">
-                    <button mat-button type="button" (click)="signOut()">Sign Out</button>
-                    <span class="admin-utility__session">{{ session.user?.email }}</span>
-                  </div>
-                </div>
-
-                <div class="admin-utility__mobile-actions">
-                  <button
-                    mat-icon-button
-                    type="button"
-                    (click)="toggleMobileNavPanel()"
-                    [attr.aria-expanded]="showMobileNavPanel"
-                    aria-label="Toggle admin navigation"
-                  >
-                    <mat-icon>{{ showMobileNavPanel ? "close" : "menu" }}</mat-icon>
-                  </button>
-                </div>
-              </mat-toolbar>
-
-              @if (showMobileNavPanel) {
-                <mat-card class="admin-mobile-nav">
-                  <div class="admin-mobile-nav__section">
-                    <p class="admin-mobile-nav__label">Quick actions</p>
-                    <div class="admin-mobile-nav__actions">
-                      <a
-                        mat-flat-button
-                        color="primary"
-                        routerLink="/admin/editdog/new"
-                        (click)="closeMobileNavPanel()"
-                      >
-                        Create Dog Record
-                      </a>
-                      <a
-                        mat-stroked-button
-                        routerLink="/admin"
-                        [class.admin-mobile-nav__button--active]="isNavItemActive('dogs')"
-                      >
-                        Dog List
-                      </a>
-                      <a
-                        mat-stroked-button
-                        routerLink="/admin/pages"
-                        (click)="closeMobileNavPanel()"
-                        [class.admin-mobile-nav__button--active]="isNavItemActive('pages')"
-                      >
-                        Edit Pages
-                      </a>
-                    </div>
-                  </div>
-
-                  <div class="admin-mobile-nav__meta">
-                    <div class="admin-mobile-nav__secondary-actions">
-                      <a mat-button routerLink="/home">View Full Site</a>
-                      <div class="admin-mobile-nav__account">
-                        <button mat-button type="button" (click)="signOut()">Sign Out</button>
-                        <p class="admin-mobile-nav__session">{{ session.user?.email }}</p>
-                      </div>
-                    </div>
-                  </div>
-                </mat-card>
-              }
-
-              @if (hasActiveChildRoute && (headerState.actions.length > 0 || headerState.banners.length > 0)) {
-                <mat-card class="admin-route-header">
-                  @if (headerState.actions.length > 0) {
-                    <div class="admin-route-header__content">
-                      <div class="admin-route-header__actions">
-                        @for (action of headerState.actions; track action.label) {
-                          <button
-                            mat-flat-button
-                            color="primary"
-                            type="button"
-                            (click)="action.handler()"
-                            [disabled]="action.disabled"
-                          >
-                            {{
-                              action.busy && action.pendingLabel
-                                ? action.pendingLabel
-                                : action.label
-                            }}
-                          </button>
-                        }
-                      </div>
-                    </div>
-                  }
-
-                  @if (headerState.banners.length > 0) {
-                    <div class="admin-route-header__banners">
-                      @for (banner of headerState.banners; track banner.label + banner.message) {
-                        <p
-                          class="admin-route-header__banner"
-                          [class.admin-route-header__banner--success]="banner.tone === 'success'"
-                          [class.admin-route-header__banner--warning]="banner.tone === 'warning'"
-                          [class.admin-route-header__banner--error]="banner.tone === 'error'"
-                        >
-                          <strong>{{ banner.label }}:</strong> {{ banner.message }}
-                        </p>
-                      }
-                    </div>
-                  }
-                </mat-card>
-              }
-            </div>
-
-            <div class="admin-page__content">
-              @if (showDogList) {
-                <app-listdogs></app-listdogs>
-              }
-
-              @if (showChildOutlet) {
-                <router-outlet></router-outlet>
+          <a
+            mat-flat-button
+            routerLink="/admin/editdog/new"
+            [attr.aria-current]="isNavItemActive('create') ? 'page' : null"
+            >+ New dog</a
+          >
+        </nav>
+        @if (!showDogList && (headerState.actions.length || headerState.banners.length)) {
+          <div class="save-bar">
+            <div class="container cluster">
+              <div class="messages" role="status">
+                @for (banner of headerState.banners; track banner.label) {
+                  <p [class.error]="banner.tone === 'error'">
+                    <strong>{{ banner.label }}</strong> · {{ banner.message }}
+                  </p>
+                }
+              </div>
+              @for (action of headerState.actions; track action.label) {
+                <button mat-flat-button type="button" (click)="action.handler()" [disabled]="action.disabled">
+                  {{ action.busy && action.pendingLabel ? action.pendingLabel : action.label }}
+                </button>
               }
             </div>
           </div>
         }
+        <div class="container section">
+          @if (showDogList) {
+            <app-listdogs></app-listdogs>
+          } @else {
+            <router-outlet></router-outlet>
+          }
+        </div>
       }
+    }
 
-      @if (errorMessage) {
-        <mat-card class="admin-state admin-state--error">
-          <mat-card-header>
-            <mat-card-subtitle>Admin</mat-card-subtitle>
-            <mat-card-title>Something went wrong</mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <p>{{ errorMessage }}</p>
-          </mat-card-content>
-        </mat-card>
-      }
-    </div>
+    @if (errorMessage) {
+      <mat-card class="admin-state admin-state--error">
+        <mat-card-header>
+          <mat-card-subtitle>Admin</mat-card-subtitle>
+          <mat-card-title>Something went wrong</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ errorMessage }}</p>
+        </mat-card-content>
+      </mat-card>
+    }
   </section>
 }

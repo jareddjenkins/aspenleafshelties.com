@@ -1,11 +1,10 @@
+import { DOG_PAGES } from '../dog-pages';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
@@ -20,9 +19,12 @@ import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
 import { FirestoreAdminDataService } from '../../../firebase/firestore-admin-data.service';
 import { AdminHeaderAction, AdminHeaderBanner, AdminHeaderService } from '../admin-header.service';
+import {
+  DEFAULT_DOG_IMAGE_URL,
+  getPreferredDogImage,
+} from '../../shared/dog-image';
 import { DogsComponent } from '../../dogs.component';
 
-type EditDogSection = 'details' | 'image' | 'preview' | 'delete';
 
 @Component({
   selector: 'app-editdog',
@@ -34,10 +36,8 @@ type EditDogSection = 'details' | 'image' | 'preview' | 'delete';
     FormsModule,
     ImageCropperComponent,
     MatButtonModule,
-    MatCardModule,
     MatCheckboxModule,
     MatFormFieldModule,
-    MatIconModule,
     MatInputModule,
     MatSelectModule,
   ],
@@ -47,22 +47,15 @@ export class EditdogComponent implements OnInit, OnDestroy {
   private static readonly CARD_IMAGE_SIZE = 640;
   private static readonly DETAIL_IMAGE_SIZE = 1400;
   private static readonly WEBP_QUALITY = 0.84;
-  readonly pageOptions = [
-    { value: 'boys', label: 'Boys' },
-    { value: 'girls', label: 'Girls' },
-    { value: 'showavailable', label: 'Show Puppies' },
-    { value: 'available', label: 'Companion Puppies' },
-    { value: 'adultavailable', label: 'Adults' },
-  ] as const;
-  private readonly mobileMediaQueryString = '(max-width: 700px)';
+  readonly pageOptions = DOG_PAGES;
   private formBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private imageBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private mobileMediaQuery: MediaQueryList | null = null;
-  private readonly mobileMediaQueryListener = (event: MediaQueryListEvent) => this.applyMobileSectionState(event.matches);
   private savedSnapshot = '';
   private savedSireName = '';
   private savedDamName = '';
 
+  readonly imageFor = getPreferredDogImage;
+  readonly fallbackImage = DEFAULT_DOG_IMAGE_URL;
   dog: Dog;
   isDraft = false;
   //imagecropper
@@ -80,18 +73,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
   isSaving = false;
   isDeleting = false;
   isUploading = false;
-  isMobileViewport = false;
   formStatusMessage = '';
   formStatusTone: 'info' | 'success' | 'warning' | 'error' = 'info';
   imageStatusMessage = '';
   imageStatusTone: 'info' | 'success' | 'warning' | 'error' = 'info';
-  sectionExpanded: Record<EditDogSection, boolean> = {
-    details: true,
-    image: true,
-    preview: true,
-    delete: true,
-  };
-
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -102,27 +87,20 @@ export class EditdogComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.initializeMobileSectionState();
     this.getDog();
   }
 
   ngOnDestroy(): void {
     this.clearFormBannerTimeout();
     this.clearImageBannerTimeout();
-    this.destroyMobileSectionState();
     this.adminHeaderService.clear();
   }
 
   getDog() {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
-      return;
-    }
-
-    if (id === 'new') {
       this.isDraft = true;
       this.dog = this.createDraftDog();
-      this.resetMobileSectionExpansion();
       this.dogDob = '';
       this.dogPrice = '';
       this.selectedPageNames = [];
@@ -353,21 +331,6 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
   isPageSelectionDisabled(pageName: string): boolean {
     return this.isPageSelectionBlocked(pageName) && !this.isPageSelected(pageName);
-  }
-
-  isSectionCollapsed(section: EditDogSection): boolean {
-    return this.isMobileViewport && !this.sectionExpanded[section];
-  }
-
-  toggleSection(section: EditDogSection): void {
-    if (!this.isMobileViewport) {
-      return;
-    }
-
-    this.sectionExpanded = {
-      ...this.sectionExpanded,
-      [section]: !this.sectionExpanded[section],
-    };
   }
 
   onPageSelectionChange(pageName: string, checked: boolean): void {
@@ -792,59 +755,6 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
   private normalizePageName(value: string): string {
     return (value ?? '').replace(/\s+/g, '').toLowerCase();
-  }
-
-  private initializeMobileSectionState(): void {
-    if (typeof window === 'undefined') {
-      return;
-    }
-
-    this.mobileMediaQuery = window.matchMedia(this.mobileMediaQueryString);
-    this.applyMobileSectionState(this.mobileMediaQuery.matches);
-
-    if (typeof this.mobileMediaQuery.addEventListener === 'function') {
-      this.mobileMediaQuery.addEventListener('change', this.mobileMediaQueryListener);
-      return;
-    }
-
-    this.mobileMediaQuery.addListener(this.mobileMediaQueryListener);
-  }
-
-  private destroyMobileSectionState(): void {
-    if (!this.mobileMediaQuery) {
-      return;
-    }
-
-    if (typeof this.mobileMediaQuery.removeEventListener === 'function') {
-      this.mobileMediaQuery.removeEventListener('change', this.mobileMediaQueryListener);
-      return;
-    }
-
-    this.mobileMediaQuery.removeListener(this.mobileMediaQueryListener);
-  }
-
-  private applyMobileSectionState(isMobileViewport: boolean): void {
-    const wasMobileViewport = this.isMobileViewport;
-    this.isMobileViewport = isMobileViewport;
-
-    if (!isMobileViewport || wasMobileViewport) {
-      return;
-    }
-
-    this.resetMobileSectionExpansion();
-  }
-
-  private resetMobileSectionExpansion(): void {
-    if (!this.isMobileViewport) {
-      return;
-    }
-
-    this.sectionExpanded = {
-      details: this.isDraft,
-      image: false,
-      preview: true,
-      delete: true,
-    };
   }
 
   private getAllowedSelectedPageNames(allowUnknownGender = false): string[] {

@@ -235,3 +235,47 @@ h6 {
     padding-inline: 0.625rem;
   }
 }
+
+/* Shared admin layout, including routed editors. */
+.admin-route {
+  --page-max-width: 70rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-route .workspace-title {
+  font: var(--mat-sys-headline-large);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  color: var(--mat-sys-primary);
+}
+
+.admin-route .hint {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.admin-route .field-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.admin-route .field-row mat-form-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.admin-route .panel {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  padding-block: 1rem;
+}
+
+.admin-route .panel > summary {
+  cursor: pointer;
+  font: var(--mat-sys-headline-small);
+  padding-block: 0.5rem;
+}
+
+.admin-route .panel[open] > summary {
+  margin-bottom: 1rem;
+}

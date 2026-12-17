@@ -7,12 +7,15 @@ import { DogPageDocument, PageAssignment } from '../pages';
 import { FirebasePublicClientService } from './firebase-public-client.service';
 import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
 
+type DogDate = { toDate?: () => Date } | string | null;
+
 type FirestoreDogDocument = {
   rname?: string | null;
   cname?: string | null;
   comments?: string | null;
   accomplishments?: Dog['accomplishments'];
-  dob?: { toDate?: () => Date } | string | null;
+  dob?: DogDate;
+  createdAt?: DogDate;
   gender?: number | null;
   sireId?: string | null;
   sireName?: string | null;
@@ -143,17 +146,6 @@ export class FirestorePublicDataService {
   }
 
   private toDog(id: string, data: FirestoreDogDocument): Dog {
-    const dobValue = data.dob;
-    let normalizedDobValue: Date | string | null;
-    if (dobValue && typeof dobValue === 'object') {
-      normalizedDobValue = typeof dobValue.toDate === 'function' ? dobValue.toDate() : null;
-    } else if (typeof dobValue === 'string') {
-      normalizedDobValue = dobValue;
-    } else {
-      normalizedDobValue = null;
-    }
-    const dob = this.normalizeDate(normalizedDobValue);
-
     return {
       id,
       rname: this.normalizeText(data.rname),
@@ -168,7 +160,8 @@ export class FirestorePublicDataService {
             }))
             .filter((entry) => entry.title)
         : [],
-      dob,
+      dob: this.normalizeDate(data.dob),
+      createdAt: this.normalizeDate(data.createdAt),
       damId: data.damId ?? null,
       damName: this.normalizeText(data.damName),
       sireId: data.sireId ?? null,
@@ -229,12 +222,13 @@ export class FirestorePublicDataService {
     return normalizedValue ? normalizeFirebaseEmulatorUrl(normalizedValue) : '';
   }
 
-  private normalizeDate(value: Date | string | null | undefined): Date | null {
+  private normalizeDate(value: DogDate | undefined): Date | null {
     if (!value) {
       return null;
     }
 
-    const date = value instanceof Date ? value : new Date(value);
+    const date = typeof value === 'string' ? new Date(value) : value.toDate?.();
+    if (!date) return null;
     return Number.isNaN(date.getTime()) ? null : date;
   }
 }
