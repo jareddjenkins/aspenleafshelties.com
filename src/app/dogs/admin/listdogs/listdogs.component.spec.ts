@@ -5,7 +5,7 @@ import { DogpagesService } from '../../../dogpages.service';
 import { ListdogsComponent } from './listdogs.component';
 
 describe('Admin dog ordering', () => {
-  it('defaults and resets to newest first with undated dogs last', async () => {
+  it('starts newest first and preserves sorting when clearing filters', async () => {
     const dogs = [
       { rname: 'Alpha' },
       { rname: 'Bravo', createdAt: new Date(1000) },
@@ -35,9 +35,10 @@ describe('Admin dog ordering', () => {
     expect(await names()).toEqual(['Alpha']);
     list.onStatusFilterChange('sold', true);
     list.onGenderFilterChange('male', true);
-    list.clearAllFilters();
+    list.clearRestrictions();
     expect(list.filterCount).toBe(0);
-    expect(await names()).toEqual(['Zulu', 'Bravo', 'Alpha']);
-    expect(list.hasCustomSorting()).toBeFalse();
+    expect(await names()).toEqual(['Alpha']);
+    list.clearQuery();
+    expect(await names()).toEqual(['Alpha', 'Bravo', 'Zulu']);
   });
 });

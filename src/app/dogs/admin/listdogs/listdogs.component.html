@@ -1,15 +1,5 @@
 <section class="stack">
-  <div class="cluster list-heading">
-    <h1 class="workspace-title">Dogs</h1>
-    <button
-      mat-stroked-button
-      type="button"
-      (click)="clearAllFilters()"
-      [disabled]="!query && !filterCount && !hasCustomSorting()"
-    >
-      Show all dogs
-    </button>
-  </div>
+  <h1 class="workspace-title">Dogs</h1>
   <div class="field-row">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Search dogs</mat-label>
@@ -179,7 +169,7 @@
           </details>
         </article>
       } @empty {
-        <p>No dogs match. Try another name or select Show all dogs.</p>
+        <p>No dogs match. Try another name or clear any active filters.</p>
       }
     </div>
   } @else {

@@ -208,17 +208,6 @@ export class ListdogsComponent implements OnInit {
     this.onPageFilterChange(pageName, false);
   }
 
-  resetSorting(): void {
-    this.onSortFieldChange(DEFAULT_SORT.field);
-    this.onSortDirectionChange(DEFAULT_SORT.direction);
-  }
-
-  clearAllFilters(): void {
-    this.clearQuery();
-    this.resetSorting();
-    this.clearRestrictions();
-  }
-
   clearRestrictions(): void {
     this.clearGenderFilters();
     this.clearStatusFilters();
@@ -230,13 +219,6 @@ export class ListdogsComponent implements OnInit {
       this.selectedGenderFilters.length +
       this.selectedStatusFilters.length +
       this.selectedPageFilters.length
-    );
-  }
-
-  hasCustomSorting(): boolean {
-    return (
-      this.sortField !== DEFAULT_SORT.field ||
-      this.sortDirection !== DEFAULT_SORT.direction
     );
   }
 
