@@ -10,9 +10,11 @@
 }
 
 .footer-links a {
+  min-width: var(--tap-target);
+  justify-content: center;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--tap-target);
   color: var(--mat-sys-primary);
 }
 

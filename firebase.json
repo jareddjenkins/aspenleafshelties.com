@@ -60,6 +60,7 @@
       }
     ],
     "redirects": [
+      { "regex": "^/resources/?$", "destination": "/", "type": 301 },
       { "regex": "^/dogs/boys/?$", "destination": "/our-shelties/", "type": 301 },
       { "regex": "^/dogs/girls/?$", "destination": "/our-shelties/?tab=girls", "type": 301 },
       { "regex": "^/dogs/available/?$", "destination": "/available/", "type": 301 },

@@ -3,7 +3,7 @@
 }
 
 ol {
-  max-width: 66ch;
+  max-width: var(--reading-width);
   margin: 0;
   padding-inline-start: 1.5rem;
 }

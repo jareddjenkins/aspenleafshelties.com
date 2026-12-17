@@ -7,7 +7,6 @@ const pages = [
   ['/home/', 'home'],
   ['/about/', 'about'],
   ['/contact/', 'contact'],
-  ['/resources/', 'resources'],
   ['/our-shelties/', 'our-shelties'],
   ['/available/', 'available'],
   ['/getting-a-sheltie/', 'getting-a-sheltie'],
@@ -45,6 +44,40 @@ for (const [path, component] of pages) {
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
   });
 }
+
+test('retired resource links lead home', async ({ request, page }) => {
+  for (const path of ['/resources', '/resources/']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    expect(new URL(response.headers().location, response.url()).pathname).toBe('/');
+  }
+  await loadPage(page, '/');
+  await expect(page.locator('a[href^="/resources"]')).toHaveCount(0);
+});
+
+test('primary links match the footer across the menu breakpoint', async ({ page }) => {
+  await loadPage(page, '/');
+  const menu = page.getByRole('button', { name: 'Toggle navigation menu' });
+  const links = page.locator('nav a:not(.brand)');
+  const footer = page.locator('footer a[href^="/"]:not([href="/home"], [href="/contact"])');
+  const destinations = items => items.evaluateAll(anchors =>
+    anchors.map(a => [a.textContent.trim(), a.pathname])
+  );
+  const expected = await destinations(footer);
+  expect(expected.length).toBeGreaterThan(0);
+  for (const width of [899, 900]) {
+    await page.setViewportSize({ width, height: 844 });
+    if (width < 900) {
+      await expect(links.first()).toBeHidden();
+      await menu.click();
+    } else {
+      await expect(menu).toBeHidden();
+    }
+    await expect(links.first()).toBeVisible();
+    expect(await destinations(links)).toEqual(expected);
+    expect(await links.evaluateAll(items => items.every(a => a.offsetHeight >= 44))).toBe(true);
+  }
+});
 
 test('mobile menu opens, closes with Escape and navigates to the FAQ', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

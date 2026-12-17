@@ -1,13 +1,12 @@
 import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { PlacementActionsComponent } from '../placement-actions.component';
 import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-contact',
   templateUrl: './contact.component.html',
   styleUrls: ['./contact.component.css'],
-  imports: [MatButtonModule, RouterLink],
+  imports: [PlacementActionsComponent],
   standalone: true,
 })
 export class ContactComponent {

@@ -38,7 +38,7 @@ form.stack {
     width: 0;
 }
 
-@media (max-width: 900px) {
+@media (width < 900px) {
     .questionnaire-grid {
         grid-template-columns: minmax(0, 1fr);
     }

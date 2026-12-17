@@ -64,7 +64,7 @@ details[open] summary::after {
 }
 
 details .prose {
-  max-width: 66ch;
+  max-width: var(--reading-width);
   padding-bottom: 1.5rem;
 }
 

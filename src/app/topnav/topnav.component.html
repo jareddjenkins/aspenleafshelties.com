@@ -3,6 +3,7 @@
     <a
       class="brand"
       routerLink="/home"
+      (click)="closeMobileMenu()"
       routerLinkActive="active-link"
       [routerLinkActiveOptions]="{ exact: true }"
       aria-label="Aspenleaf Shelties"
@@ -18,30 +19,6 @@
     </a>
 
     <span class="toolbar-spacer"></span>
-
-    <div class="site-links">
-      <a
-        class="site-link"
-        [routerLink]="primaryRoute.path"
-        routerLinkActive="active-link"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        {{ primaryRoute.label }}
-      </a>
-      <a class="site-link" routerLink="/our-shelties" routerLinkActive="active-link" [routerLinkActiveOptions]="{ exact: true }">
-        Our Shelties
-      </a>
-      @for (route of secondaryRoutes; track route.path) {
-        <a
-          class="site-link"
-          [routerLink]="route.path"
-          routerLinkActive="active-link"
-          [routerLinkActiveOptions]="{ exact: true }"
-        >
-          {{ route.label }}
-        </a>
-      }
-    </div>
 
     <button
       mat-icon-button
@@ -60,19 +37,20 @@
         }
       </svg>
     </button>
-  </mat-toolbar>
 
-  <div class="mobile-nav-panel" id="mobile-nav-panel" [class.is-open]="isMobileMenuOpen">
-    @for (route of navRoutes; track route.path) {
-      <a
-        class="mobile-nav-link"
-        [routerLink]="route.path"
-        routerLinkActive="mobile-nav-link--active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        (click)="closeMobileMenu()"
-      >
-        {{ route.label }}
-      </a>
-    }
-  </div>
+    <div class="site-links" id="mobile-nav-panel" [class.is-open]="isMobileMenuOpen">
+      @for (route of navRoutes; track route.path) {
+        <a
+          class="site-link"
+          [routerLink]="route.path"
+          routerLinkActive="active-link"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMobileMenu()"
+        >
+          {{ route.label }}
+        </a>
+      }
+    </div>
+  </mat-toolbar>
 </nav>

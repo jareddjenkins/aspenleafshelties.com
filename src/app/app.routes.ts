@@ -5,7 +5,6 @@ import { ContactComponent } from './contact/contact.component';
 import { DogDetailComponent } from './dogs/shared/dog-detail/dog-detail.component';
 import { dogDetailResolver } from './dogs/public-dog.resolvers';
 import { HomeComponent } from './home/home.component';
-import { ResourcesComponent } from './resources/resources.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' },
@@ -48,15 +47,6 @@ export const routes: Routes = [
       title: 'About Aspenleaf Shelties | Georgia Sheltie Breeder',
       description:
         'Learn about Aspenleaf Shelties, a Dewy Rose, Georgia Shetland Sheepdog breeder focused on pedigree, health, temperament, AKC shows, and carefully matched homes.',
-    },
-  },
-  {
-    path: 'resources',
-    component: ResourcesComponent,
-    data: {
-      title: 'Resources | Aspenleaf Shelties',
-      description:
-        'Resources recommended by Aspenleaf Shelties, including nutrition and care information for Shetland Sheepdogs and family companions.',
     },
   },
   {

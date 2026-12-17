@@ -2,11 +2,7 @@
   display: block;
 }
 
-
-@media (min-width: 900px) {
-  .contact-layout {
-    align-items: start;
-    gap: var(--story-gap);
-    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
-  }
+.contact-layout {
+  --split-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
+  align-items: start;
 }

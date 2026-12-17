@@ -1,7 +1,8 @@
-import { Component, ElementRef, HostListener } from '@angular/core';
+import { Component, ElementRef, HostListener, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { PUBLIC_NAVIGATION } from '../navigation';
 
 @Component({
   selector: 'app-topnav',
@@ -11,22 +12,15 @@ import { MatToolbarModule } from '@angular/material/toolbar';
   standalone: true,
 })
 export class TopnavComponent {
-  readonly primaryRoute = { label: 'Available', path: '/available' };
-  readonly ourSheltiesRoute = { label: 'Our Shelties', path: '/our-shelties' };
-  readonly secondaryRoutes = [
-    { label: 'Puppy Process', path: '/getting-a-sheltie' },
-    { label: 'FAQ', path: '/faq' },
-    { label: 'About', path: '/about' },
-  ];
-  readonly navRoutes = [this.primaryRoute, this.ourSheltiesRoute, ...this.secondaryRoutes];
+  readonly navRoutes = PUBLIC_NAVIGATION;
 
   isMobileMenuOpen = false;
 
-  constructor(private elementRef: ElementRef<HTMLElement>) {}
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
 
   @HostListener('window:resize')
   onWindowResize(): void {
-    if (typeof window !== 'undefined' && window.innerWidth > 900) {
+    if (typeof window !== 'undefined' && window.innerWidth >= 900) {
       this.closeMobileMenu();
     }
   }
