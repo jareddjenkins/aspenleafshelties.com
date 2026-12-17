@@ -1,9 +1,14 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { DOG_PAGES } from '../dog-pages';
+import { Component, OnInit } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { RouterLink } from '@angular/router';
+import {
+  DEFAULT_DOG_IMAGE_URL,
+  getPreferredDogImage,
+} from '../../shared/dog-image';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDialogModule } from '@angular/material/dialog';
@@ -39,7 +44,7 @@ type DogStatusFilter = 'none' | 'reserved' | 'sold';
     FormsModule,
     MatBadgeModule,
     MatButtonModule,
-    MatCardModule,
+    RouterLink,
     MatChipsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -49,7 +54,7 @@ type DogStatusFilter = 'none' | 'reserved' | 'sold';
   standalone: true,
 })
 export class ListdogsComponent implements OnInit {
-  readonly pageFilterOptions = ['None', 'Boys', 'Girls', 'Show Puppies', 'Companion Puppies', 'Adults'] as const;
+  readonly pageFilterOptions = ['None', ...DOG_PAGES.map((page) => page.label)];
 
   dogs: Observable<Dog[]>;
   filteredDogs: Observable<Dog[]>;
@@ -60,7 +65,8 @@ export class ListdogsComponent implements OnInit {
   selectedGenderFilters: DogGenderFilter[] = [];
   selectedStatusFilters: DogStatusFilter[] = [];
   selectedPageFilters: string[] = [];
-  isMobileView = false;
+  readonly imageFor = getPreferredDogImage;
+  readonly fallbackImage = DEFAULT_DOG_IMAGE_URL;
 
   private query$ = new BehaviorSubject<string>('');
   private sortField$ = new BehaviorSubject<DogSortField>('rname');
@@ -77,14 +83,8 @@ export class ListdogsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.syncViewportDefaults();
     this.getDogs();
     this.getDogPages();
-  }
-
-  @HostListener('window:resize')
-  onWindowResize(): void {
-    this.syncViewportDefaults();
   }
 
   getDogs(): void {
@@ -174,7 +174,7 @@ export class ListdogsComponent implements OnInit {
         pageFilterOptions: this.pageFilterOptions,
       },
       maxWidth: '100vw',
-      width: this.isMobileView ? '100vw' : '28rem',
+      width: '28rem',
     });
 
     dialogRef.afterClosed().subscribe((result?: ListdogsFiltersDialogResult) => {
@@ -271,15 +271,6 @@ export class ListdogsComponent implements OnInit {
     }
 
     return count;
-  }
-
-  shouldShowResults(): boolean {
-    return (
-      Boolean(this.query.trim()) ||
-      this.selectedGenderFilters.length > 0 ||
-      this.selectedStatusFilters.length > 0 ||
-      this.selectedPageFilters.length > 0
-    );
   }
 
   getSortSummary(): string {
@@ -485,7 +476,5 @@ export class ListdogsComponent implements OnInit {
     return '';
   }
 
-  private syncViewportDefaults(): void {
-    this.isMobileView = typeof window !== 'undefined' && window.innerWidth <= 700;
-  }
+
 }

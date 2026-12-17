@@ -1,266 +1,67 @@
-<section class="pages-shell">
-  <div class="pages-header">
-    <div>
-      <p class="pages-eyebrow">Admin</p>
-      <h1>Edit Pages</h1>
-      <p class="pages-subcopy">Choose a dog for each page, then drag the list into the order you want visitors to see.</p>
-    </div>
-  </div>
-
+<section class="stack">
+  <h1 class="workspace-title">Pages</h1>
+  <p>Choose a registered name to add a dog. Drag the handle to change the order. Changes save immediately.</p>
   <div class="pages-grid">
-    <mat-card class="page-column">
-      <mat-card-header>
-        <mat-card-title>Boys</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="page-column__add">
-          <mat-form-field appearance="outline">
-            <mat-label>Add dog to Boys</mat-label>
-            <input
-              matInput
-              type="text"
-              [(ngModel)]="dogSearch[boysPageName]"
-              name="boys-select"
-              list="boys-dogs"
-              placeholder="Filter dogs by registered name"
-            />
-            <datalist id="boys-dogs">
-              @for (dog of filteredDogs(boysPageName); track dog.id) {
-                <option [value]="dog.rname"></option>
-              }
-            </datalist>
-          </mat-form-field>
-          <button mat-flat-button color="primary" type="button" (click)="addnewdog(boysPageName)" [disabled]="!dogSearch[boysPageName]?.trim()">Add</button>
-        </div>
-
-        <div cdkDropList class="page-list" (cdkDropListDropped)="drop(boypages, $event)">
-          @for (item of boypages; track item.dogId; let i = $index) {
-            <div class="page-list__item" cdkDrag [cdkDragStartDelay]="180">
-              <span>{{ item.dog.rname }}</span>
-              <span class="page-list__item-actions">
+    @for (section of sections; track section.value) {
+      @if (pages[section.value]; as page) {
+        <section class="panel stack">
+          <h2>{{ section.label }}</h2>
+          <div class="field-row">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Add dog to {{ section.label }}</mat-label>
+              <input
+                matInput
+                [(ngModel)]="dogSearch[section.value]"
+                [name]="section.value + '-select'"
+                [attr.list]="section.value + '-dogs'"
+                placeholder="Registered name"
+              />
+              <datalist [id]="section.value + '-dogs'">
+                @for (dog of filteredDogs(section.value); track dog.id) {
+                  <option [value]="dog.rname"></option>
+                }
+              </datalist>
+            </mat-form-field>
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="addnewdog(section.value)"
+              [disabled]="!dogSearch[section.value]?.trim()"
+            >
+              Add
+            </button>
+          </div>
+          <div cdkDropList class="page-list" (cdkDropListDropped)="drop(section.value, page, $event)">
+            @for (item of page; track item.dogId; let i = $index) {
+              <div class="page-list__item" cdkDrag [cdkDragStartDelay]="180">
                 <button
                   mat-icon-button
                   type="button"
-                  (click)="goToEditDog(item.dogId)"
-                  aria-label="Edit dog record"
+                  cdkDragHandle
+                  class="drag"
+                  [attr.aria-label]="'Reorder ' + item.dog?.cname + ' on ' + section.label"
                 >
-                  <mat-icon>edit</mat-icon>
+                  <mat-icon>drag_handle</mat-icon>
                 </button>
-                <button mat-icon-button type="button" (click)="removedog(boysPageName, boypages, i)" aria-label="Remove dog from boys page">
-                  <mat-icon>remove_circle</mat-icon>
+                <button class="dog-name" type="button" (click)="goToEditDog(item.dogId)">
+                  <strong>{{ item.dog?.cname || 'Edit dog' }}</strong>
+                  {{ item.dog?.rname }}
                 </button>
-                <button type="button" cdkDragHandle class="page-list__drag-button" aria-label="Reorder dog on boys page">
-                  <mat-icon class="page-list__drag-handle">drag_handle</mat-icon>
-                </button>
-              </span>
-            </div>
-          }
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="page-column">
-      <mat-card-header>
-        <mat-card-title>Girls</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="page-column__add">
-          <mat-form-field appearance="outline">
-            <mat-label>Add dog to Girls</mat-label>
-            <input
-              matInput
-              type="text"
-              [(ngModel)]="dogSearch[girlsPageName]"
-              name="girls-select"
-              list="girls-dogs"
-              placeholder="Filter dogs by registered name"
-            />
-            <datalist id="girls-dogs">
-              @for (dog of filteredDogs(girlsPageName); track dog.id) {
-                <option [value]="dog.rname"></option>
-              }
-            </datalist>
-          </mat-form-field>
-          <button mat-flat-button color="primary" type="button" (click)="addnewdog(girlsPageName)" [disabled]="!dogSearch[girlsPageName]?.trim()">Add</button>
-        </div>
-
-        <div cdkDropList class="page-list" (cdkDropListDropped)="drop(girlpages, $event)">
-          @for (item of girlpages; track item.dogId; let i = $index) {
-            <div class="page-list__item" cdkDrag [cdkDragStartDelay]="180">
-              <span>{{ item.dog.rname }}</span>
-              <span class="page-list__item-actions">
                 <button
                   mat-icon-button
                   type="button"
-                  (click)="goToEditDog(item.dogId)"
-                  aria-label="Edit dog record"
+                  (click)="removedog(section.value, page, i)"
+                  [attr.aria-label]="'Remove ' + item.dog?.cname + ' from ' + section.label"
                 >
-                  <mat-icon>edit</mat-icon>
+                  <mat-icon>remove_circle_outline</mat-icon>
                 </button>
-                <button mat-icon-button type="button" (click)="removedog(girlsPageName, girlpages, i)" aria-label="Remove dog from girls page">
-                  <mat-icon>remove_circle</mat-icon>
-                </button>
-                <button type="button" cdkDragHandle class="page-list__drag-button" aria-label="Reorder dog on girls page">
-                  <mat-icon class="page-list__drag-handle">drag_handle</mat-icon>
-                </button>
-              </span>
-            </div>
-          }
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="page-column">
-      <mat-card-header>
-        <mat-card-title>Show Puppies</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="page-column__add">
-          <mat-form-field appearance="outline">
-            <mat-label>Add dog to Show Puppies</mat-label>
-            <input
-              matInput
-              type="text"
-              [(ngModel)]="dogSearch[showAvailablePageName]"
-              name="showavailable-select"
-              list="showavailable-dogs"
-              placeholder="Filter dogs by registered name"
-            />
-            <datalist id="showavailable-dogs">
-              @for (dog of filteredDogs(showAvailablePageName); track dog.id) {
-                <option [value]="dog.rname"></option>
-              }
-            </datalist>
-          </mat-form-field>
-          <button mat-flat-button color="primary" type="button" (click)="addnewdog(showAvailablePageName)" [disabled]="!dogSearch[showAvailablePageName]?.trim()">Add</button>
-        </div>
-
-        <div cdkDropList class="page-list" (cdkDropListDropped)="drop(showavailablepages, $event)">
-          @for (item of showavailablepages; track item.dogId; let i = $index) {
-            <div class="page-list__item" cdkDrag [cdkDragStartDelay]="180">
-              <span>{{ item.dog.rname }}</span>
-              <span class="page-list__item-actions">
-                <button
-                  mat-icon-button
-                  type="button"
-                  (click)="goToEditDog(item.dogId)"
-                  aria-label="Edit dog record"
-                >
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button type="button" (click)="removedog(showAvailablePageName, showavailablepages, i)" aria-label="Remove dog from show puppies page">
-                  <mat-icon>remove_circle</mat-icon>
-                </button>
-                <button type="button" cdkDragHandle class="page-list__drag-button" aria-label="Reorder dog on show puppies page">
-                  <mat-icon class="page-list__drag-handle">drag_handle</mat-icon>
-                </button>
-              </span>
-            </div>
-          }
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="page-column">
-      <mat-card-header>
-        <mat-card-title>Companion Puppies</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="page-column__add">
-          <mat-form-field appearance="outline">
-            <mat-label>Add dog to Companion Puppies</mat-label>
-            <input
-              matInput
-              type="text"
-              [(ngModel)]="dogSearch[availablePageName]"
-              name="available-select"
-              list="available-dogs"
-              placeholder="Filter dogs by registered name"
-            />
-            <datalist id="available-dogs">
-              @for (dog of filteredDogs(availablePageName); track dog.id) {
-                <option [value]="dog.rname"></option>
-              }
-            </datalist>
-          </mat-form-field>
-          <button mat-flat-button color="primary" type="button" (click)="addnewdog(availablePageName)" [disabled]="!dogSearch[availablePageName]?.trim()">Add</button>
-        </div>
-
-        <div cdkDropList class="page-list" (cdkDropListDropped)="drop(availablepages, $event)">
-          @for (item of availablepages; track item.dogId; let i = $index) {
-            <div class="page-list__item" cdkDrag [cdkDragStartDelay]="180">
-              <span>{{ item.dog.rname }}</span>
-              <span class="page-list__item-actions">
-                <button
-                  mat-icon-button
-                  type="button"
-                  (click)="goToEditDog(item.dogId)"
-                  aria-label="Edit dog record"
-                >
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button type="button" (click)="removedog(availablePageName, availablepages, i)" aria-label="Remove dog from companion puppies page">
-                  <mat-icon>remove_circle</mat-icon>
-                </button>
-                <button type="button" cdkDragHandle class="page-list__drag-button" aria-label="Reorder dog on companion puppies page">
-                  <mat-icon class="page-list__drag-handle">drag_handle</mat-icon>
-                </button>
-              </span>
-            </div>
-          }
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="page-column">
-      <mat-card-header>
-        <mat-card-title>Adults</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="page-column__add">
-          <mat-form-field appearance="outline">
-            <mat-label>Add dog to Adults</mat-label>
-            <input
-              matInput
-              type="text"
-              [(ngModel)]="dogSearch[adultAvailablePageName]"
-              name="adultavailable-select"
-              list="adultavailable-dogs"
-              placeholder="Filter dogs by registered name"
-            />
-            <datalist id="adultavailable-dogs">
-              @for (dog of filteredDogs(adultAvailablePageName); track dog.id) {
-                <option [value]="dog.rname"></option>
-              }
-            </datalist>
-          </mat-form-field>
-          <button mat-flat-button color="primary" type="button" (click)="addnewdog(adultAvailablePageName)" [disabled]="!dogSearch[adultAvailablePageName]?.trim()">Add</button>
-        </div>
-
-        <div cdkDropList class="page-list" (cdkDropListDropped)="drop(adultavailablepages, $event)">
-          @for (item of adultavailablepages; track item.dogId; let i = $index) {
-            <div class="page-list__item" cdkDrag [cdkDragStartDelay]="180">
-              <span>{{ item.dog.rname }}</span>
-              <span class="page-list__item-actions">
-                <button
-                  mat-icon-button
-                  type="button"
-                  (click)="goToEditDog(item.dogId)"
-                  aria-label="Edit dog record"
-                >
-                  <mat-icon>edit</mat-icon>
-                </button>
-                <button mat-icon-button type="button" (click)="removedog(adultAvailablePageName, adultavailablepages, i)" aria-label="Remove dog from adults page">
-                  <mat-icon>remove_circle</mat-icon>
-                </button>
-                <button type="button" cdkDragHandle class="page-list__drag-button" aria-label="Reorder dog on adults page">
-                  <mat-icon class="page-list__drag-handle">drag_handle</mat-icon>
-                </button>
-              </span>
-            </div>
-          }
-        </div>
-      </mat-card-content>
-    </mat-card>
+              </div>
+            } @empty {
+              <p class="hint">No dogs on this page.</p>
+            }
+          </div>
+        </section>
+      }
+    }
   </div>
 </section>

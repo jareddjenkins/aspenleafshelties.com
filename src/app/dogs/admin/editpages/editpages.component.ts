@@ -1,8 +1,8 @@
+import { DOG_PAGES } from '../dog-pages';
 import { Component, OnInit } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -25,7 +25,6 @@ import { Router } from '@angular/router';
     CdkDropList,
     FormsModule,
     MatButtonModule,
-    MatCardModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -33,25 +32,10 @@ import { Router } from '@angular/router';
   standalone: true,
 })
 export class EditpagesComponent implements OnInit {
-  readonly boysPageName = 'boys';
-  readonly girlsPageName = 'girls';
-  readonly showAvailablePageName = 'showavailable';
-  readonly availablePageName = 'available';
-  readonly adultAvailablePageName = 'adultavailable';
-  boypages: PageListItem[] = [];
-  girlpages: PageListItem[] = [];
-  showavailablepages: PageListItem[] = [];
-  availablepages: PageListItem[] = [];
-  adultavailablepages: PageListItem[] = [];
-  allpages: PageListItem[] = [];
+  readonly sections = DOG_PAGES;
+  readonly pages: Record<string, PageListItem[]> = {};
+  readonly dogSearch: Record<string, string> = {};
   doglist: Dog[] = [];
-  dogSearch: Record<string, string> = {
-    boys: '',
-    girls: '',
-    showavailable: '',
-    available: '',
-    adultavailable: '',
-  };
 
   constructor(
     private dogpagesService: DogpagesService,
@@ -64,29 +48,23 @@ export class EditpagesComponent implements OnInit {
     const dogs$ = this.dogService.getDogs();
     const pages$ = this.dogpagesService.getDogPages();
 
-    forkJoin(pages$, dogs$).subscribe( (results) => {
+    forkJoin([pages$, dogs$]).subscribe((results) => {
       this.doglist = results[1]
         .slice()
         .sort((a, b) => (a.rname ?? '').localeCompare(b.rname ?? '', undefined, { sensitivity: 'base' }));
-      this.allpages = results[0].map((page) =>
-        this.addDogObjectToPage(page, this.doglist),
+      const assignments = results[0].map((item) =>
+        this.addDogObjectToPage(item, this.doglist),
       );
-      this.boypages = this.allpages.filter((dli) => this.normalizePageName(dli.pageName) === this.boysPageName);
-      this.girlpages = this.allpages.filter((dli) => this.normalizePageName(dli.pageName) === this.girlsPageName);
-      this.showavailablepages = this.allpages.filter(
-        (dli) => this.normalizePageName(dli.pageName) === this.showAvailablePageName,
-      );
-      this.availablepages = this.allpages.filter(
-        (dli) => this.normalizePageName(dli.pageName) === this.availablePageName,
-      );
-      this.adultavailablepages = this.allpages.filter(
-        (dli) => this.normalizePageName(dli.pageName) === this.adultAvailablePageName,
-      );
+      for (const section of this.sections) {
+        this.pages[section.value] = assignments.filter(
+          (item) => item.pageName === section.value,
+        );
+      }
     });
   }
 
   addnewdog(pageName: string) {
-    const page = this.getPage(pageName);
+    const page = this.pages[pageName];
     if (!page) {
       return;
     }
@@ -136,13 +114,10 @@ export class EditpagesComponent implements OnInit {
     return newpage;
   }
 
-  drop(page: PageAssignment[], event: CdkDragDrop<any>) {
+  drop(pageName: string, page: PageAssignment[], event: CdkDragDrop<unknown>) {
     moveItemInArray(page, event.previousIndex, event.currentIndex);
-    for (const i in page) {
-      page[i].sortId = Number(i);
-    }
     this.sortpage(page);
-    this.persistpage(this.getPageName(page), page);
+    this.persistpage(pageName, page);
   }
 
   removedog(pageName: string, page: PageListItem[], index: number) {
@@ -182,43 +157,6 @@ export class EditpagesComponent implements OnInit {
     });
   }
 
-  private getPage(pageName: string): PageListItem[] | null {
-    switch (pageName) {
-      case this.boysPageName:
-        return this.boypages;
-      case this.girlsPageName:
-        return this.girlpages;
-      case this.showAvailablePageName:
-        return this.showavailablepages;
-      case this.availablePageName:
-        return this.availablepages;
-      case this.adultAvailablePageName:
-        return this.adultavailablepages;
-      default:
-        return null;
-    }
-  }
-
-  private getPageName(page: PageAssignment[]): string {
-    if (page === this.boypages) {
-      return this.boysPageName;
-    }
-
-    if (page === this.girlpages) {
-      return this.girlsPageName;
-    }
-
-    if (page === this.showavailablepages) {
-      return this.showAvailablePageName;
-    }
-
-    if (page === this.availablepages) {
-      return this.availablePageName;
-    }
-
-    return this.adultAvailablePageName;
-  }
-
   private normalizePageName(value: string): string {
     return (value ?? '').replace(/\s+/g, '').toLowerCase();
   }
@@ -229,7 +167,7 @@ export class EditpagesComponent implements OnInit {
     }
 
     const normalizedPageName = this.normalizePageName(pageName);
-    if (normalizedPageName !== this.boysPageName && normalizedPageName !== this.girlsPageName) {
+    if (normalizedPageName !== 'boys' && normalizedPageName !== 'girls') {
       return true;
     }
 
@@ -237,7 +175,9 @@ export class EditpagesComponent implements OnInit {
       return false;
     }
 
-    return normalizedPageName === this.boysPageName ? dog.gender === true : dog.gender === false;
+    return normalizedPageName === 'boys'
+      ? dog.gender === true
+      : dog.gender === false;
   }
 
   private getPageAssignmentBlockedMessage(dog: Dog, pageName: string): string {
@@ -248,7 +188,7 @@ export class EditpagesComponent implements OnInit {
     }
 
     const dogName = dog.rname || dog.cname || 'This dog';
-    return normalizedPageName === this.boysPageName
+    return normalizedPageName === 'boys'
       ? `${dogName} cannot be added to Boys because the dog is marked Female.`
       : `${dogName} cannot be added to Girls because the dog is marked Male.`;
   }

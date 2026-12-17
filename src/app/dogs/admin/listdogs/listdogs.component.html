@@ -1,11 +1,7 @@
-<section class="dogs-page">
-  <header class="dogs-page__header">
-    <h1>Manage dogs</h1>
-    <p class="dogs-page__summary">Search, sort, filter, and edit the dogs that appear throughout the site.</p>
-  </header>
-
-  <div class="dogs-page__search-row">
-    <mat-form-field appearance="outline" class="dogs-page__search">
+<section class="stack">
+  <h1 class="workspace-title">Dogs</h1>
+  <div class="field-row">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Search dogs</mat-label>
       <input
         matInput
@@ -20,13 +16,10 @@
         </button>
       }
     </mat-form-field>
-  </div>
 
-  <div class="dogs-page__filters-row">
     <button
       mat-stroked-button
       type="button"
-      class="dogs-page__filters-button"
       (click)="openFiltersDialog()"
       [matBadge]="getActiveFilterCount()"
       [matBadgeHidden]="getActiveFilterCount() === 0"
@@ -38,7 +31,7 @@
   </div>
 
   @if (hasActiveFilters()) {
-    <div class="dogs-page__active-filters">
+    <div class="cluster">
       <mat-chip-set>
         @if (query.trim()) {
           <mat-chip>
@@ -105,52 +98,58 @@
     </div>
   }
 
-  <mat-card class="dogs-page__results">
-    @if (!shouldShowResults()) {
-      <div class="dogs-page__empty-state">
-        <mat-icon>search</mat-icon>
-        <p class="dogs-page__empty-title">No dogs are shown yet.</p>
-        <p class="dogs-page__empty-copy">Use search or page filters to show dogs here.</p>
-      </div>
-    } @else if (filteredDogs | async; as dogs) {
-      @if (dogs.length === 0) {
-        <div class="dogs-page__empty-state">
-          <mat-icon>filter_alt_off</mat-icon>
-          <p class="dogs-page__empty-title">No dogs match the current search or filters.</p>
-          <p class="dogs-page__empty-copy">Try a different search term or adjust the selected page filters.</p>
-        </div>
-      } @else {
-        <div class="dogs-page__results-header">
-          <div class="dogs-page__results-copy">
-            <p class="dogs-page__results-count">{{ dogs.length }} dog records</p>
-            <p class="dogs-page__results-note">Select a dog card to edit that record.</p>
-          </div>
-        </div>
-
-        <div class="dogs-page__card-list">
-          @for (dog of dogs; track dog.id) {
-            <article class="dogs-page__record">
-              <app-dogs [dog]="dog" [showStatusBanner]="true" [showPrice]="true" clickTarget="edit"></app-dogs>
-
-              <div class="dogs-page__record-footer">
-                <div class="dogs-page__record-context">
-                  <p class="dogs-page__record-hint">Click card to edit record</p>
-
-                  @if (getActivePages(dog.id).length) {
-                    <mat-chip-set aria-label="Dog page assignments">
-                      @for (pageName of getActivePages(dog.id); track pageName) {
-                        <mat-chip>{{ pageName }}</mat-chip>
-                      }
-                    </mat-chip-set>
-                  } @else {
-                    <p class="dogs-page__record-pages dogs-page__record-pages--empty">Not assigned to any site page.</p>
-                  }
-                </div>
-              </div>
-            </article>
-          }
-        </div>
+  @if (filteredDogs | async; as dogs) {
+    <p class="hint" role="status">
+      {{ dogs.length }} {{ dogs.length === 1 ? 'dog' : 'dogs' }} · {{ getSortSummary() }}
+    </p>
+    <div>
+      @for (dog of dogs; track dog.id) {
+        <article class="record">
+          <a
+            class="identity"
+            [routerLink]="['/admin/editdog', dog.id]"
+            [attr.aria-label]="dog.cname || dog.rname"
+          >
+            <img
+              [src]="imageFor(dog) || fallbackImage"
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+              #portrait
+              (error)="portrait.src.endsWith(fallbackImage) || (portrait.src = fallbackImage)"
+            />
+            <div>
+              <h2>{{ dog.cname || dog.rname }}</h2>
+              @if (dog.cname && dog.cname !== dog.rname) {
+                <p>{{ dog.rname }}</p>
+              }
+              <p class="hint">
+                {{ getActivePages(dog.id).join(' · ') || 'No page assigned' }}
+                @if (dog.status) {
+                  · {{ dog.status }}
+                }
+              </p>
+            </div>
+            <span class="text-link">Edit</span>
+          </a>
+          <details>
+            <summary #trigger>Preview</summary>
+            @defer (on interaction(trigger)) {
+              <app-dogs
+                [dog]="dog"
+                [showStatusBanner]="true"
+                [showPrice]="true"
+                clickTarget="edit"
+              ></app-dogs>
+            }
+          </details>
+        </article>
+      } @empty {
+        <p>No dogs match these filters. Try another name or clear the filters.</p>
       }
-    }
-  </mat-card>
+    </div>
+  } @else {
+    <p role="status">Loading dogs…</p>
+  }
 </section>
