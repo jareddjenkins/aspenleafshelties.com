@@ -1,24 +1,21 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { HomeComponent } from './home.component';
 
 describe('HomeComponent', () => {
-  let component: HomeComponent;
-  let fixture: ComponentFixture<HomeComponent>;
-
-  beforeEach(async(() => {
+  it('leads with available dogs and links to the puppy process', () => {
     TestBed.configureTestingModule({
       imports: [HomeComponent],
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(HomeComponent);
-    component = fixture.componentInstance;
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(HomeComponent);
+    const view: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const links = Array.from(view.querySelectorAll('.page-actions a'));
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/available',
+      '/getting-a-sheltie',
+    ]);
   });
 });

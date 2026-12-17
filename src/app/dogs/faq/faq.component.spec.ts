@@ -1,24 +1,19 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { FaqComponent } from './faq.component';
 
 describe('FaqComponent', () => {
-  let component: FaqComponent;
-  let fixture: ComponentFixture<FaqComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [FaqComponent],
-      imports: [RouterTestingModule],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(FaqComponent);
-    component = fixture.componentInstance;
+  it('links the waiting list answer directly to the questionnaire', () => {
+    TestBed.configureTestingModule({
+      imports: [FaqComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(FaqComponent);
+    const view: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(view.querySelector('details a')?.getAttribute('href')).toBe(
+      '/questionnaire',
+    );
   });
 });
