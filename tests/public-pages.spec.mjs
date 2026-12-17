@@ -138,7 +138,9 @@ test('a listed dog opens its own profile', async ({ page }) => {
   const name = await card.getByRole('heading').innerText();
   await card.click();
   await expect(page).toHaveURL(/\/detail\/[^/]+$/);
-  await expect(page.locator('app-dog-detail').getByRole('heading')).toHaveText(name);
+  await expect(page.locator('app-dog-detail').getByRole('heading', { level: 1 })).toHaveText(name);
+  await page.locator('app-dog-detail').getByRole('link', { name: /Our Shelties/ }).click();
+  await expect(page.locator('main app-dogs').first().getByRole('heading')).toHaveText(name);
 });
 
 for (const [old, destination] of [

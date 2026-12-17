@@ -1,9 +1,16 @@
 export type DogStatus = 'reserved' | 'sold' | null;
 
+export interface Accomplishment {
+  title: string;
+  date: string;
+  note: string;
+}
+
 export interface Dog {
   id: string;
   cname: string;
   comments: string;
+  accomplishments: Accomplishment[];
   dob: Date | null;
   damId: string | null;
   damName: string;

@@ -26,6 +26,7 @@ export class DogsComponent implements OnChanges {
   @Input() prioritizeImage = false;
 
   @Input() showPrice = false;
+  @Input() fromAvailable = false;
 
   @Input() clickTarget: 'detail' | 'edit' | 'none' = 'detail';
 
@@ -90,10 +91,11 @@ export class DogsComponent implements OnChanges {
   }
 
   get displayName(): string {
-    return (
-      this.normalizedText(this.dog?.rname) ||
-      this.normalizedText(this.dog?.cname)
-    );
+    return this.callName || this.registeredName;
+  }
+
+  get registeredName(): string {
+    return this.normalizedText(this.dog?.rname);
   }
 
   get imageAltText(): string {

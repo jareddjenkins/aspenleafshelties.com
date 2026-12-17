@@ -60,6 +60,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
   private mobileMediaQuery: MediaQueryList | null = null;
   private readonly mobileMediaQueryListener = (event: MediaQueryListEvent) => this.applyMobileSectionState(event.matches);
   private savedSnapshot = '';
+  private savedSireName = '';
+  private savedDamName = '';
 
   dog: Dog;
   isDraft = false;
@@ -148,11 +150,19 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.showInput = !this.showInput;
   }
 
+  addAccomplishment(): void {
+    this.dog.accomplishments.unshift({ title: '', date: '', note: '' });
+    this.markUnsavedChanges();
+  }
+
+  removeAccomplishment(index: number): void {
+    this.dog.accomplishments.splice(index, 1);
+    this.markUnsavedChanges();
+  }
+
   save() {
     this.syncDobFromInput();
     this.syncPriceFromInput();
-    this.dog.sireId = null;
-    this.dog.damId = null;
     this.selectedPageNames = this.getAllowedSelectedPageNames();
 
     const validationMessage = this.getValidationMessage();
@@ -166,9 +176,14 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.isSaving = true;
     this.restoreFormStatusBanner();
     this.syncAdminHeader();
+    const dog = {
+      ...this.dog,
+      sireId: this.dog.sireName.trim() === this.savedSireName ? this.dog.sireId : null,
+      damId: this.dog.damName.trim() === this.savedDamName ? this.dog.damId : null,
+    };
     const saveRequest = this.isDraft
-      ? this.firestoreAdminDataService.addDog(this.dog)
-      : this.firestoreAdminDataService.updateDog(this.dog);
+      ? this.firestoreAdminDataService.addDog(dog)
+      : this.firestoreAdminDataService.updateDog(dog);
 
     saveRequest.subscribe({
       next: async (savedDog) => {
@@ -537,6 +552,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   private captureSavedSnapshot() {
+    this.savedSireName = this.dog?.sireName?.trim() ?? '';
+    this.savedDamName = this.dog?.damName?.trim() ?? '';
     this.savedSnapshot = this.buildDogSnapshot();
     this.hasUnsavedChanges = false;
   }
@@ -567,7 +584,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
       });
     }
 
-    if (this.formStatusMessage && (hasPendingSave || this.formStatusTone === 'error' || this.formStatusTone === 'info')) {
+    if (this.formStatusMessage) {
       banners.push({
         label: 'Record',
         message: this.formStatusMessage,
@@ -621,6 +638,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
       sireName: this.dog?.sireName ?? '',
       damName: this.dog?.damName ?? '',
       comments: this.dog?.comments ?? '',
+      accomplishments: this.dog?.accomplishments,
       pageNames: this.selectedPageNames,
     });
   }
@@ -660,6 +678,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
       return 'Gender is required.';
     }
 
+    if (this.dog.accomplishments.some((entry) => !entry.title.trim())) {
+      return 'Enter a title for each accomplishment or remove the empty entry.';
+    }
+
     return '';
   }
 
@@ -669,6 +691,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
       rname: '',
       cname: '',
       comments: '',
+      accomplishments: [],
       dob: null,
       damId: null,
       damName: '',
