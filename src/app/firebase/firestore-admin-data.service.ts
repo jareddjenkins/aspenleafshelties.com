@@ -18,7 +18,7 @@ import { DogPageDocument, PageAssignment } from '../pages';
 import { FirebaseAdminClientService } from './firebase-admin-client.service';
 import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
 
-type FirestoreDogPayloadValue = string | number | Date | 'reserved' | 'sold' | null | ReturnType<typeof serverTimestamp> | ReturnType<typeof deleteField>;
+type FirestoreDogPayloadValue = Dog['accomplishments'] | string | number | Date | 'reserved' | 'sold' | null | ReturnType<typeof serverTimestamp> | ReturnType<typeof deleteField>;
 
 type FirestoreDogPayload = Record<string, FirestoreDogPayloadValue>;
 
@@ -220,6 +220,11 @@ export class FirestoreAdminDataService {
       rname: this.normalizeRequiredText(dog.rname),
       cname: this.normalizeRequiredText(dog.cname),
       gender: dog.gender ? 1 : 0,
+      accomplishments: dog.accomplishments.map(({ title, date, note }) => ({
+        title: title.trim(),
+        date: date.trim(),
+        note: note.trim(),
+      })),
       updatedAt: serverTimestamp(),
     };
 

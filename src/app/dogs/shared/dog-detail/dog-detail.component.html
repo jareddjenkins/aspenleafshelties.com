@@ -1,5 +1,12 @@
 @if (dog) {
   <div class="container section public-page">
+    @if (fromAvailable) {
+      <a class="text-link" routerLink="/available">← Available Shelties</a>
+    } @else {
+      <a class="text-link" routerLink="/our-shelties" [queryParams]="dog.gender === false ? { tab: 'girls' } : null">
+        ← Our Shelties / {{ dog.gender ? "Boys" : "Girls" }}
+      </a>
+    }
     <app-dogs [dog]="dog" imageVariant="detail" clickTarget="none"></app-dogs>
   </div>
 }

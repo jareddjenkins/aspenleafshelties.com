@@ -150,6 +150,34 @@
                 (ngModelChange)="markUnsavedChanges()"
               ></textarea>
             </mat-form-field>
+            <details class="dog-form__field-full accomplishments">
+              <summary>Accomplishments ({{ dog.accomplishments.length }})</summary>
+              <button mat-stroked-button type="button" [disabled]="isSaving" (click)="addAccomplishment()">
+                Add accomplishment
+              </button>
+              @for (entry of dog.accomplishments; track entry; let i = $index) {
+                <fieldset class="dog-form" [disabled]="isSaving">
+                  <legend>Accomplishment {{ i + 1 }}</legend>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Achievement</mat-label>
+                    <input matInput required name="title-{{ i }}" [ngModelOptions]="{ standalone: true }" [(ngModel)]="entry.title"
+                      (ngModelChange)="markUnsavedChanges()" placeholder="Top 30 Shelties in the U.S." />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Date (optional)</mat-label>
+                    <input matInput name="date-{{ i }}" [ngModelOptions]="{ standalone: true }" [(ngModel)]="entry.date"
+                      (ngModelChange)="markUnsavedChanges()" placeholder="October 2022 or 2022" />
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="dog-form__field-full">
+                    <mat-label>Details (optional)</mat-label>
+                    <textarea matInput rows="2" name="note-{{ i }}" [ngModelOptions]="{ standalone: true }" [(ngModel)]="entry.note"
+                      (ngModelChange)="markUnsavedChanges()"></textarea>
+                  </mat-form-field>
+                  <button mat-button type="button" (click)="removeAccomplishment(i)"
+                    [attr.aria-label]="'Remove accomplishment ' + (i + 1)">Remove</button>
+                </fieldset>
+              }
+            </details>
           </form>
         </mat-card-content>
       </mat-card>

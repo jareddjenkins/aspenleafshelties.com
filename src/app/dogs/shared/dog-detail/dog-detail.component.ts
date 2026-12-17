@@ -1,6 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DOCUMENT, Location } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { Inject } from '@angular/core';
@@ -13,13 +13,14 @@ import { DEFAULT_DOG_IMAGE_URL, getPreferredDogImage, isUsableDogImageUrl } from
   selector: 'app-dog-detail',
   templateUrl: './dog-detail.component.html',
   styleUrls: ['./dog-detail.component.css'],
-  imports: [DogsComponent],
+  imports: [DogsComponent, RouterLink],
   standalone: true,
 })
 export class DogDetailComponent implements OnInit {
   @Input() dog: Dog | undefined;
 
   showInput = false;
+  fromAvailable = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -31,6 +32,8 @@ export class DogDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.dog = this.route.snapshot.data['dog'];
+    this.fromAvailable =
+      this.route.snapshot.queryParamMap.get('from') === 'available';
     this.updateSeoForDog(this.dog);
   }
 

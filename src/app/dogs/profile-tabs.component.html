@@ -5,7 +5,7 @@
       <ng-template matTabContent>
         <div class="profile-list">
           @for (dog of tab.dogs; track dog.id; let isFirst = $first) {
-            <app-dogs [dog]="dog" [showStatusBanner]="showPlacement" [showPrice]="showPlacement"
+            <app-dogs [dog]="dog" [showStatusBanner]="showPlacement" [showPrice]="showPlacement" [fromAvailable]="showPlacement"
               [prioritizeImage]="isFirst"></app-dogs>
           } @empty {
             <div class="stack prose">

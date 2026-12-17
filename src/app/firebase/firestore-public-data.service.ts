@@ -11,6 +11,7 @@ type FirestoreDogDocument = {
   rname?: string | null;
   cname?: string | null;
   comments?: string | null;
+  accomplishments?: Dog['accomplishments'];
   dob?: { toDate?: () => Date } | string | null;
   gender?: number | null;
   sireId?: string | null;
@@ -158,6 +159,15 @@ export class FirestorePublicDataService {
       rname: this.normalizeText(data.rname),
       cname: this.normalizeText(data.cname),
       comments: this.normalizeText(data.comments),
+      accomplishments: Array.isArray(data.accomplishments)
+        ? data.accomplishments
+            .map((entry) => ({
+              title: this.normalizeText(entry?.title),
+              date: this.normalizeText(entry?.date),
+              note: this.normalizeText(entry?.note),
+            }))
+            .filter((entry) => entry.title)
+        : [],
       dob,
       damId: data.damId ?? null,
       damName: this.normalizeText(data.damName),
