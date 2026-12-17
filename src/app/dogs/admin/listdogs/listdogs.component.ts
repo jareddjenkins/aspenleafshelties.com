@@ -24,13 +24,14 @@ import { DogpagesService } from '../../../dogpages.service';
 import { PageAssignment } from '../../../pages';
 import { Dog } from '../../model/dog';
 import {
+  DEFAULT_SORT,
+  DogSortField,
+  SortDirection,
   ListdogsFiltersDialogComponent,
   ListdogsFiltersDialogResult,
 } from './listdogs-filters-dialog.component';
 import { DogsComponent } from '../../dogs.component';
 
-type DogSortField = 'rname' | 'cname' | 'status' | 'gender' | 'sireName' | 'damName' | 'dob' | 'activePages';
-type SortDirection = 'asc' | 'desc';
 type DogGenderFilter = 'male' | 'female';
 type DogStatusFilter = 'none' | 'reserved' | 'sold';
 
@@ -59,8 +60,8 @@ export class ListdogsComponent implements OnInit {
   dogs: Observable<Dog[]>;
   filteredDogs: Observable<Dog[]>;
   query = '';
-  sortField: DogSortField = 'rname';
-  sortDirection: SortDirection = 'asc';
+  sortField: DogSortField = DEFAULT_SORT.field;
+  sortDirection: SortDirection = DEFAULT_SORT.direction;
   dogPages = new Map<string, string[]>();
   selectedGenderFilters: DogGenderFilter[] = [];
   selectedStatusFilters: DogStatusFilter[] = [];
@@ -69,8 +70,10 @@ export class ListdogsComponent implements OnInit {
   readonly fallbackImage = DEFAULT_DOG_IMAGE_URL;
 
   private query$ = new BehaviorSubject<string>('');
-  private sortField$ = new BehaviorSubject<DogSortField>('rname');
-  private sortDirection$ = new BehaviorSubject<SortDirection>('asc');
+  private sortField$ = new BehaviorSubject<DogSortField>(this.sortField);
+  private sortDirection$ = new BehaviorSubject<SortDirection>(
+    this.sortDirection,
+  );
   private genderFilters$ = new BehaviorSubject<DogGenderFilter[]>([]);
   private statusFilters$ = new BehaviorSubject<DogStatusFilter[]>([]);
   private pageFilters$ = new BehaviorSubject<string[]>([]);
@@ -229,8 +232,8 @@ export class ListdogsComponent implements OnInit {
   }
 
   resetSorting(): void {
-    this.onSortFieldChange('rname');
-    this.onSortDirectionChange('asc');
+    this.onSortFieldChange(DEFAULT_SORT.field);
+    this.onSortDirectionChange(DEFAULT_SORT.direction);
   }
 
   clearAllFilters(): void {
@@ -252,7 +255,10 @@ export class ListdogsComponent implements OnInit {
   }
 
   hasCustomSorting(): boolean {
-    return this.sortField !== 'rname' || this.sortDirection !== 'asc';
+    return (
+      this.sortField !== DEFAULT_SORT.field ||
+      this.sortDirection !== DEFAULT_SORT.direction
+    );
   }
 
   getActiveFilterCount(): number {
@@ -278,6 +284,7 @@ export class ListdogsComponent implements OnInit {
       activePages: 'Active Pages',
       cname: 'Call Name',
       damName: 'Dam',
+      createdAt: 'Date created',
       dob: 'Date of Birth',
       gender: 'Gender',
       rname: 'Registered Name',
@@ -285,6 +292,9 @@ export class ListdogsComponent implements OnInit {
       status: 'Status',
     };
 
+    if (this.sortField === 'createdAt') {
+      return this.sortDirection === 'desc' ? 'Newest first' : 'Oldest first';
+    }
     return `${sortLabels[this.sortField]}, ${this.sortDirection === 'asc' ? 'Ascending' : 'Descending'}`;
   }
 
@@ -357,6 +367,15 @@ export class ListdogsComponent implements OnInit {
       case 'status':
         comparison = this.compareStatus(a.status, b.status);
         break;
+      case 'createdAt':
+        if (!a.createdAt || !b.createdAt) {
+          if (a.createdAt) return -1;
+          if (b.createdAt) return 1;
+        }
+        return (
+          this.compareDates(a.createdAt, b.createdAt) * direction ||
+          this.compareStrings(a.rname, b.rname)
+        );
       case 'dob':
         comparison = this.compareDates(a.dob, b.dob);
         break;

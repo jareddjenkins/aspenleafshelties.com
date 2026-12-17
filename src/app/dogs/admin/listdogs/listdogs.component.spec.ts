@@ -1,24 +1,35 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TestBed } from '@angular/core/testing';
+import { firstValueFrom, of } from 'rxjs';
+import { DogService } from '../../../dog.service';
+import { DogpagesService } from '../../../dogpages.service';
 import { ListdogsComponent } from './listdogs.component';
 
-describe('ListdogsComponent', () => {
-  let component: ListdogsComponent;
-  let fixture: ComponentFixture<ListdogsComponent>;
-
-  beforeEach(async(() => {
+describe('Admin dog ordering', () => {
+  it('defaults and resets to newest first with undated dogs last', async () => {
+    const dogs = [
+      { rname: 'Alpha' },
+      { rname: 'Bravo', createdAt: new Date(1000) },
+      { rname: 'Zulu', createdAt: new Date(2000) },
+    ];
     TestBed.configureTestingModule({
       imports: [ListdogsComponent],
-    }).compileComponents();
-  }));
+      providers: [
+        { provide: DogService, useValue: { getDogs: () => of(dogs) } },
+        { provide: DogpagesService, useValue: { getDogPages: () => of([]) } },
+      ],
+    });
+    const list = TestBed.createComponent(ListdogsComponent).componentInstance;
+    list.ngOnInit();
+    const names = async () =>
+      (await firstValueFrom(list.filteredDogs)).map((dog) => dog.rname);
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ListdogsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(await names()).toEqual(['Zulu', 'Bravo', 'Alpha']);
+    list.onSortDirectionChange('asc');
+    expect(await names()).toEqual(['Bravo', 'Zulu', 'Alpha']);
+    list.onSortFieldChange('rname');
+    expect(await names()).toEqual(['Alpha', 'Bravo', 'Zulu']);
+    list.clearAllFilters();
+    expect(await names()).toEqual(['Zulu', 'Bravo', 'Alpha']);
+    expect(list.hasCustomSorting()).toBeFalse();
   });
 });

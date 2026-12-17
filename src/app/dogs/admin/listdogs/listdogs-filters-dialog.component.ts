@@ -7,8 +7,19 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 
-type DogSortField = 'rname' | 'cname' | 'status' | 'gender' | 'sireName' | 'damName' | 'dob' | 'activePages';
-type SortDirection = 'asc' | 'desc';
+export type DogSortField =
+  | 'createdAt'
+  | 'rname'
+  | 'cname'
+  | 'status'
+  | 'gender'
+  | 'sireName'
+  | 'damName'
+  | 'dob'
+  | 'activePages';
+export type SortDirection = 'asc' | 'desc';
+
+export const DEFAULT_SORT = { field: 'createdAt', direction: 'desc' } as const;
 
 export type ListdogsFiltersDialogData = {
   sortField: DogSortField;
@@ -90,8 +101,8 @@ export class ListdogsFiltersDialogComponent {
   }
 
   resetAll(): void {
-    this.sortField = 'rname';
-    this.sortDirection = 'asc';
+    this.sortField = DEFAULT_SORT.field;
+    this.sortDirection = DEFAULT_SORT.direction;
     this.selectedGenderFilters = [];
     this.selectedStatusFilters = [];
     this.selectedPageFilters = [];

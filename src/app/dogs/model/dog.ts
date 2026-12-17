@@ -11,6 +11,7 @@ export interface Dog {
   cname: string;
   comments: string;
   accomplishments: Accomplishment[];
+  createdAt?: Date | null;
   dob: Date | null;
   damId: string | null;
   damName: string;
