@@ -93,7 +93,7 @@ Setup:
 
 Each new `inquiries` document triggers an email and then writes a `notification` status back to the same Firestore document so you can tell whether the email was sent.
 
-The current deploy script and GitHub Actions workflow do not deploy functions yet. That is intentional so Hosting deploys keep working until the SMTP secret is configured in the live Firebase project.
+The regular Hosting deployment leaves Functions unchanged. To release the notification separately, run **Deploy inquiry notification** in GitHub Actions on `main`. The workflow checks the latest SMTP secret version without reading its value, deploys only `sendInquiryNotification`, then verifies the runtime and Firestore trigger. It does not submit a questionnaire or send a test email.
 
 ## Firestore Import
 
