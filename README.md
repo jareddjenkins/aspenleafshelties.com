@@ -70,30 +70,30 @@ Firebase Storage rules now live in [storage.rules](/Users/jaredjenkins/repos/asp
 
 The public questionnaire saves to the `inquiries` collection in Firestore. Email notification logic lives in [functions/index.js](/Users/jaredjenkins/repos/aspenleafshelties.com/functions/index.js).
 
-Setup:
+### Owner release
 
-1. Install the function dependencies:
-`cd functions && npm install`
-2. Set the SMTP secret used by the notification function:
-`firebase functions:secrets:set INQUIRY_EMAIL_CONFIG`
-3. Paste JSON in this shape:
-```json
-{
-  "host": "smtp.gmail.com",
-  "port": 465,
-  "secure": true,
-  "user": "aspenleafshelties@gmail.com",
-  "pass": "your-app-password",
-  "from": "Aspenleaf Shelties <aspenleafshelties@gmail.com>",
-  "to": "aspenleafshelties@gmail.com"
-}
+The repository owner reviews and merges the pull request, then starts **Deploy inquiry notification** on `main` from GitHub Actions. Start a fresh run to retry. The workflow accepts only the owner's manual dispatch. The regular Hosting workflow continues to deploy Hosting and Firestore rules on pushes to `main`.
+
+The notification workflow checks the latest version of `INQUIRY_EMAIL_CONFIG` using metadata, deploys only `sendInquiryNotification`, then verifies its runtime and Firestore trigger. The runtime reads a JSON object with `host`, `port`, `secure`, `user`, `pass`, `from` and `to` from the `INQUIRY_EMAIL_CONFIG` secret in Secret Manager. Keep its value out of source control, pull requests and chat. Each new `inquiries` document triggers an email and receives a `notification` status.
+
+### Owner setup before enabling releases
+
+1. Protect `main` against direct pushes and unreviewed merges. Exclude the agent from bypass permissions. Restrict the GitHub environment `inquiry-production` to the `main` branch and require owner approval. Configure these protections in GitHub settings before enabling the deployment identity. Referencing an environment in YAML alone does not configure protection rules.
+2. Use a dedicated Google Workload Identity Federation pool and deployer for the function. Keep the existing Hosting identity and its permissions separate. Restrict trust on the Google side to this repository, owner, environment and workflow. The condition below uses the numeric IDs for this repository and its owner.
+3. Set `INQUIRY_WIF_PROVIDER` (full provider resource name) and `INQUIRY_DEPLOYER_EMAIL` (service account email) as environment variables in GitHub's `inquiry-production` settings. Neither value is a private key. Leave both unset until the trust and approval rules are in place.
+
+```cel
+assertion.repository_id == '74190548' &&
+assertion.repository_owner_id == '17838657' &&
+assertion.actor_id == '17838657' &&
+assertion.event_name == 'workflow_dispatch' &&
+assertion.ref == 'refs/heads/main' &&
+assertion.workflow_ref == 'jareddjenkins/aspenleafshelties.com/.github/workflows/deploy-inquiry.yml@refs/heads/main' &&
+assertion.environment == 'inquiry-production' &&
+assertion.run_attempt == '1'
 ```
-4. Deploy the function after the secret exists:
-`firebase deploy --only functions`
 
-Each new `inquiries` document triggers an email and then writes a `notification` status back to the same Firestore document so you can tell whether the email was sent.
-
-The regular Hosting deployment leaves Functions unchanged. To release the notification separately, run **Deploy inquiry notification** in GitHub Actions on `main`. The workflow checks the latest SMTP secret version without reading its value, deploys only `sendInquiryNotification`, then verifies the runtime and Firestore trigger. It does not submit a questionnaire or send a test email.
+See [GitHub environment protections](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) and [Google Cloud's guidance on deployment federation](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines).
 
 ## Firestore Import
 

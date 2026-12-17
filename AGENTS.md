@@ -8,6 +8,12 @@
   - `docker compose run --rm frontend-dev npx ng <command>`
 - Avoid asking the user to install npm locally unless they explicitly want to change that workflow.
 
+## Agent contributions
+
+- Work on a branch, test with local fixtures and open a pull request. Leave approval, merge and production releases to the owner.
+- Do not trigger or rerun deployments, request cloud credentials, connect a production account, or change secrets, IAM, repository permissions or protection rules. Describe any required owner action in the pull request.
+- Keep production credentials out of local tests and pull request checks. Never submit a live inquiry as a test.
+
 # Aspenleaf Shelties
 
 ## Site purpose
