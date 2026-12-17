@@ -1,11 +1,14 @@
 <section class="stack">
   <h1 class="workspace-title">Pages</h1>
-  <p>Choose a registered name to add a dog. Drag the handle to change the order. Changes save immediately.</p>
-  <div class="pages-grid">
+  <p>Open a page to add or reorder dogs. Changes save immediately.</p>
+  <div class="pages">
     @for (section of sections; track section.value) {
       @if (pages[section.value]; as page) {
-        <section class="panel stack">
-          <h2>{{ section.label }}</h2>
+        <details class="panel">
+          <summary>
+            {{ section.label }}
+            <span class="hint">{{ page.length }} {{ page.length === 1 ? 'dog' : 'dogs' }}</span>
+          </summary>
           <div class="field-row">
             <mat-form-field appearance="outline" subscriptSizing="dynamic">
               <mat-label>Add dog to {{ section.label }}</mat-label>
@@ -60,7 +63,7 @@
               <p class="hint">No dogs on this page.</p>
             }
           </div>
-        </section>
+        </details>
       }
     }
   </div>

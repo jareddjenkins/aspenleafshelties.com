@@ -39,9 +39,16 @@ describe('Admin page assignments', () => {
     const fixture = TestBed.createComponent(EditpagesComponent);
     fixture.detectChanges();
     const editor = fixture.componentInstance;
-    expect(fixture.nativeElement.querySelectorAll('h2').length).toBe(
-      DOG_PAGES.length,
-    );
+    const panels = fixture.nativeElement.querySelectorAll('details');
+    expect(fixture.nativeElement.querySelector('details[open]')).toBeNull();
+    panels[0].querySelector('summary').click();
+    panels[1].querySelector('summary').click();
+    expect(panels[0].open).toBeTrue();
+    expect(panels[1].open).toBeTrue();
+    expect(panels[0].querySelector('summary').textContent).toContain('1 dog');
+    expect(
+      fixture.nativeElement.querySelectorAll('details > summary').length,
+    ).toBe(DOG_PAGES.length);
     expect(editor.filteredDogs('girls')).toEqual([]);
     editor.dogSearch['adultavailable'] = dog.rname;
     editor.addnewdog('adultavailable');

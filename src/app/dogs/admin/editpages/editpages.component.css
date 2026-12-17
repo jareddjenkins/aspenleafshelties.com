@@ -1,12 +1,15 @@
-.pages-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: var(--section-space);
-  align-items: start;
+.pages {
+  max-width: 48rem;
 }
 
-h2 {
-  font: var(--mat-sys-headline-small);
+summary .hint {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  white-space: nowrap;
+}
+
+.page-list {
+  margin-top: 1rem;
 }
 
 .page-list__item {
