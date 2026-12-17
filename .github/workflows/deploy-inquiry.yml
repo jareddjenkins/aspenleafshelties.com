@@ -1,0 +1,63 @@
+name: Deploy inquiry notification
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [deploy-inquiry-notification]
+
+permissions:
+  contents: read
+
+concurrency: deploy-inquiry-notification
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PROJECT_ID: aspenleafshelties
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+
+      - name: Install the locked Firebase CLI and notification dependencies
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix functions --engine-strict --no-audit --no-fund
+
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ASPENLEAFSHELTIES }}
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Check SMTP secret metadata
+        run: |
+          state=$(gcloud secrets versions describe latest --secret=INQUIRY_EMAIL_CONFIG \
+            --project="$PROJECT_ID" --format='value(state)')
+          if [ "$state" != ENABLED ]; then
+            echo "::error::The latest INQUIRY_EMAIL_CONFIG version must be enabled."
+            exit 1
+          fi
+
+      - name: Deploy only the inquiry trigger
+        run: |
+          node_modules/.bin/firebase deploy --non-interactive --project "$PROJECT_ID" \
+            --only functions:sendInquiryNotification
+
+      - name: Verify the deployed function
+        run: |
+          gcloud functions describe sendInquiryNotification --gen2 --region=us-central1 \
+            --project="$PROJECT_ID" \
+            --format='json(state,buildConfig.runtime,eventTrigger.eventType,eventTrigger.eventFilters,updateTime)' |
+            jq -e 'select(.state == "ACTIVE" and .buildConfig.runtime == "nodejs24"
+              and .eventTrigger.eventType == "google.cloud.firestore.document.v1.created"
+              and (.eventTrigger.eventFilters | tostring | contains("inquiries/{inquiryId}")))'
