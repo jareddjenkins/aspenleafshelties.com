@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore/lite';
 import { from, Observable, throwError } from 'rxjs';
 
@@ -29,11 +29,11 @@ export interface InquirySubmissionInput {
   providedIn: 'root',
 })
 export class InquirySubmissionService {
-  private firestore = this.firebasePublicClientService.getFirestore();
+  private readonly firebasePublicClientService = inject(
+    FirebasePublicClientService,
+  );
 
-  constructor(
-    private firebasePublicClientService: FirebasePublicClientService,
-  ) {}
+  private firestore = this.firebasePublicClientService.getFirestore();
 
   submitInquiry(input: InquirySubmissionInput): Observable<void> {
     if (!this.firestore) {

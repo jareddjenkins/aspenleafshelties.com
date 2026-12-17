@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   collection,
   doc,
@@ -42,11 +42,11 @@ type FirestoreDogDocument = {
   providedIn: 'root',
 })
 export class FirestorePublicDataService {
-  private firestore = this.firebasePublicClientService.getFirestore();
+  private readonly firebasePublicClientService = inject(
+    FirebasePublicClientService,
+  );
 
-  constructor(
-    private firebasePublicClientService: FirebasePublicClientService,
-  ) {}
+  private firestore = this.firebasePublicClientService.getFirestore();
 
   isEnabled(): boolean {
     return this.firestore !== null;

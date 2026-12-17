@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import {
   ActivatedRoute,
   NavigationEnd,
@@ -20,18 +20,18 @@ import { TopnavComponent } from './topnav/topnav.component';
   standalone: true,
 })
 export class AppComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly titleService = inject(Title);
+  private readonly meta = inject(Meta);
+  private readonly document = inject(DOCUMENT);
+
   private readonly siteName = 'Aspenleaf Shelties';
   private readonly siteUrl = 'https://aspenleafshelties.com';
   private readonly defaultSocialImage = `${this.siteUrl}/assets/images/aspenleafshelties.png`;
   isAdminRoute = false;
 
-  constructor(
-    private router: Router,
-    private activatedRoute: ActivatedRoute,
-    private titleService: Title,
-    private meta: Meta,
-    @Inject(DOCUMENT) private document: Document,
-  ) {
+  constructor() {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {

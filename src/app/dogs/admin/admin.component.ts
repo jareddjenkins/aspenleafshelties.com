@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -32,16 +32,16 @@ type AdminNavItem = 'dogs' | 'pages' | 'create';
   standalone: true,
 })
 export class AdminComponent {
+  private readonly adminAuthService = inject(AdminAuthService);
+  private readonly adminHeaderService = inject(AdminHeaderService);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
   readonly sessionState$: Observable<AdminSessionState>;
   readonly headerState$: Observable<AdminHeaderState | null>;
   errorMessage = '';
 
-  constructor(
-    private adminAuthService: AdminAuthService,
-    private adminHeaderService: AdminHeaderService,
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
-  ) {
+  constructor() {
     this.sessionState$ = this.adminAuthService.sessionState$;
     this.headerState$ = this.adminHeaderService.state$;
   }

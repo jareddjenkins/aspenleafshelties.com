@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   collection,
   deleteField,
@@ -16,7 +16,7 @@ import {
   ref,
   uploadBytes,
 } from 'firebase/storage';
-import { from, Observable, throwError } from 'rxjs';
+import { from, Observable } from 'rxjs';
 
 import { Dog } from '../dogs/model/dog';
 import { DogPageDocument, PageAssignment } from '../pages';
@@ -45,7 +45,9 @@ type UploadedDogImages = {
 
 @Injectable()
 export class FirestoreAdminDataService {
-  constructor(private firebaseAdminClientService: FirebaseAdminClientService) {}
+  private readonly firebaseAdminClientService = inject(
+    FirebaseAdminClientService,
+  );
 
   addDog(dog: Dog): Observable<Dog> {
     return from(this.createDog(dog));

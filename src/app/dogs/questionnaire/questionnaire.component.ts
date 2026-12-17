@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -28,6 +28,9 @@ import {
   standalone: true,
 })
 export class QuestionnaireComponent {
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly inquirySubmissionService = inject(InquirySubmissionService);
+
   submissionState: 'idle' | 'submitting' | 'success' | 'error' = 'idle';
   submissionError = '';
   private formStartedAt = Date.now();
@@ -60,11 +63,6 @@ export class QuestionnaireComponent {
     breedingContractAcknowledgement: [false, [Validators.requiredTrue]],
     website: [''],
   });
-
-  constructor(
-    private formBuilder: FormBuilder,
-    private inquirySubmissionService: InquirySubmissionService,
-  ) {}
 
   submitQuestionnaire() {
     this.submissionError = '';

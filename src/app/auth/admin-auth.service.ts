@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -28,6 +28,9 @@ export interface AdminSessionState {
   providedIn: 'root',
 })
 export class AdminAuthService {
+  private readonly firebaseAppService = inject(FirebaseAppService);
+  private readonly router = inject(Router);
+
   private static readonly REDIRECT_URL_STORAGE_KEY = 'admin_redirect_url';
   private readonly sessionStateSubject = new BehaviorSubject<AdminSessionState>(
     {
@@ -47,10 +50,7 @@ export class AdminAuthService {
     map((state) => state.isEditor),
   );
 
-  constructor(
-    private firebaseAppService: FirebaseAppService,
-    private router: Router,
-  ) {
+  constructor() {
     this.provider.setCustomParameters({
       prompt: 'select_account',
     });

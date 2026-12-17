@@ -1,5 +1,5 @@
 import { DOG_PAGES } from '../dog-pages';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -47,6 +47,15 @@ import { DogsComponent } from '../../dogs.component';
   standalone: true,
 })
 export class EditdogComponent implements OnInit, OnDestroy {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly dogService = inject(DogService);
+  private readonly dogpagesService = inject(DogpagesService);
+  private readonly firestoreAdminDataService = inject(
+    FirestoreAdminDataService,
+  );
+  private readonly adminHeaderService = inject(AdminHeaderService);
+
   private static readonly CARD_IMAGE_SIZE = 640;
   private static readonly DETAIL_IMAGE_SIZE = 1400;
   private static readonly WEBP_QUALITY = 0.84;
@@ -62,14 +71,14 @@ export class EditdogComponent implements OnInit, OnDestroy {
   dog: Dog;
   isDraft = false;
   //imagecropper
-  imageChangedEvent: any = '';
-  croppedImage: any = '';
+  imageChangedEvent: Event | null = null;
+  croppedImage: string | null = null;
   croppedImageBlob: Blob | null = null;
 
   showInput = false;
   dogDob = '';
   dogPrice = '';
-  cropFormat: 'jpeg' = 'jpeg';
+  readonly cropFormat = 'jpeg';
   activePageNames: string[] = [];
   selectedPageNames: string[] = [];
   hasUnsavedChanges = false;
@@ -80,14 +89,6 @@ export class EditdogComponent implements OnInit, OnDestroy {
   formStatusTone: 'info' | 'success' | 'warning' | 'error' = 'info';
   imageStatusMessage = '';
   imageStatusTone: 'info' | 'success' | 'warning' | 'error' = 'info';
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private dogService: DogService,
-    private dogpagesService: DogpagesService,
-    private firestoreAdminDataService: FirestoreAdminDataService,
-    private adminHeaderService: AdminHeaderService,
-  ) {}
 
   ngOnInit(): void {
     this.getDog();
@@ -289,8 +290,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
               this.dog.profileDetailImagePath = uploadedImages.detailPath;
               this.dog.profileImageUrl = uploadedImages.detailUrl;
               this.isUploading = false;
-              this.imageChangedEvent = '';
-              this.croppedImage = '';
+              this.imageChangedEvent = null;
+              this.croppedImage = null;
               this.croppedImageBlob = null;
               this.showTemporaryImageStatus(
                 'Image uploaded and saved.',
@@ -316,11 +317,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
       });
   }
 
-  fileChangeEvent(event: any): void {
+  fileChangeEvent(event: Event): void {
     this.imageChangedEvent = event;
   }
   imageCropped(event: ImageCroppedEvent) {
-    this.croppedImage = event.objectUrl;
+    this.croppedImage = event.objectUrl ?? null;
     this.croppedImageBlob = event.blob ?? null;
     this.syncImageStatusBanner();
     this.syncAdminHeader();

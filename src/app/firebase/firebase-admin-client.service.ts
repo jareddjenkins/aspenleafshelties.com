@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import {
   Firestore,
   connectFirestoreEmulator,
@@ -16,10 +16,10 @@ import { resolveFirebaseEmulatorHost } from './firebase-web-config';
 
 @Injectable()
 export class FirebaseAdminClientService {
+  private readonly firebaseAppService = inject(FirebaseAppService);
+
   private firestore = this.createFirestore();
   private storage = this.createStorage();
-
-  constructor(private firebaseAppService: FirebaseAppService) {}
 
   getFirestore(): Firestore | null {
     return this.firestore;

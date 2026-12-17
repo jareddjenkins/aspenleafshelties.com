@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 
@@ -10,10 +10,10 @@ import { FirestorePublicDataService } from './firebase/firestore-public-data.ser
   providedIn: 'root',
 })
 export class DogService {
-  constructor(
-    private messageService: MessageService,
-    private firestorePublicDataService: FirestorePublicDataService,
-  ) {}
+  private readonly messageService = inject(MessageService);
+  private readonly firestorePublicDataService = inject(
+    FirestorePublicDataService,
+  );
 
   private log(message: string) {
     this.messageService.add(`DogService: ${message}`);
@@ -88,9 +88,11 @@ export class DogService {
     );
   }
   private handleReadError<T>(operation = 'operation', result?: T) {
-    return (error: any): Observable<T> => {
+    return (error: unknown): Observable<T> => {
       console.error(error);
-      this.log(`${operation} failed: ${error.message}`);
+      this.log(
+        `${operation} failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
       return of(result as T);
     };
   }

@@ -1,5 +1,5 @@
 import { DOG_PAGES } from '../dog-pages';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -61,6 +61,9 @@ type DogStatusFilter = 'none' | 'reserved' | 'sold';
   standalone: true,
 })
 export class ListdogsComponent implements OnInit {
+  private readonly dogService = inject(DogService);
+  private readonly dogpagesService = inject(DogpagesService);
+
   readonly pageFilterOptions = [
     'No page assigned',
     ...DOG_PAGES.map((page) => page.label),
@@ -87,11 +90,6 @@ export class ListdogsComponent implements OnInit {
   private statusFilters$ = new BehaviorSubject<DogStatusFilter[]>([]);
   private pageFilters$ = new BehaviorSubject<string[]>([]);
   private dogPagesVersion$ = new BehaviorSubject<number>(0);
-
-  constructor(
-    private dogService: DogService,
-    private dogpagesService: DogpagesService,
-  ) {}
 
   ngOnInit(): void {
     this.getDogs();

@@ -1,9 +1,8 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, inject } from '@angular/core';
 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DOCUMENT, Location } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { Inject } from '@angular/core';
 
 import { Dog } from '../../model/dog';
 import { DogsComponent } from '../../dogs.component';
@@ -21,18 +20,16 @@ import {
   standalone: true,
 })
 export class DogDetailComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly titleService = inject(Title);
+  private readonly meta = inject(Meta);
+  private readonly document = inject(DOCUMENT);
+
   @Input() dog: Dog | undefined;
 
   showInput = false;
   fromAvailable = false;
-
-  constructor(
-    private route: ActivatedRoute,
-    private location: Location,
-    private titleService: Title,
-    private meta: Meta,
-    @Inject(DOCUMENT) private document: Document,
-  ) {}
 
   ngOnInit(): void {
     this.dog = this.route.snapshot.data['dog'];
