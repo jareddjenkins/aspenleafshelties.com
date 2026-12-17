@@ -2,7 +2,8 @@ import { DOG_PAGES } from '../dog-pages';
 import { Component, OnInit } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MatBadgeModule } from '@angular/material/badge';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import {
@@ -10,8 +11,6 @@ import {
   getPreferredDogImage,
 } from '../../shared/dog-image';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatDialog } from '@angular/material/dialog';
-import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -23,14 +22,21 @@ import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
 import { PageAssignment } from '../../../pages';
 import { Dog } from '../../model/dog';
-import {
-  DEFAULT_SORT,
-  DogSortField,
-  SortDirection,
-  ListdogsFiltersDialogComponent,
-  ListdogsFiltersDialogResult,
-} from './listdogs-filters-dialog.component';
 import { DogsComponent } from '../../dogs.component';
+
+type DogSortField =
+  | 'createdAt'
+  | 'rname'
+  | 'cname'
+  | 'status'
+  | 'gender'
+  | 'sireName'
+  | 'damName'
+  | 'dob'
+  | 'activePages';
+type SortDirection = 'asc' | 'desc';
+
+const DEFAULT_SORT = { field: 'createdAt', direction: 'desc' } as const;
 
 type DogGenderFilter = 'male' | 'female';
 type DogStatusFilter = 'none' | 'reserved' | 'sold';
@@ -43,11 +49,11 @@ type DogStatusFilter = 'none' | 'reserved' | 'sold';
     AsyncPipe,
     DogsComponent,
     FormsModule,
-    MatBadgeModule,
     MatButtonModule,
+    MatCheckboxModule,
+    MatSelectModule,
     RouterLink,
     MatChipsModule,
-    MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -55,7 +61,10 @@ type DogStatusFilter = 'none' | 'reserved' | 'sold';
   standalone: true,
 })
 export class ListdogsComponent implements OnInit {
-  readonly pageFilterOptions = ['None', ...DOG_PAGES.map((page) => page.label)];
+  readonly pageFilterOptions = [
+    'No page assigned',
+    ...DOG_PAGES.map((page) => page.label),
+  ];
 
   dogs: Observable<Dog[]>;
   filteredDogs: Observable<Dog[]>;
@@ -82,7 +91,6 @@ export class ListdogsComponent implements OnInit {
   constructor(
     private dogService: DogService,
     private dogpagesService: DogpagesService,
-    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -165,37 +173,6 @@ export class ListdogsComponent implements OnInit {
     this.pageFilters$.next(nextFilters);
   }
 
-  openFiltersDialog(): void {
-    const dialogRef = this.dialog.open(ListdogsFiltersDialogComponent, {
-      autoFocus: false,
-      data: {
-        sortField: this.sortField,
-        sortDirection: this.sortDirection,
-        selectedGenderFilters: this.selectedGenderFilters,
-        selectedStatusFilters: this.selectedStatusFilters,
-        selectedPageFilters: this.selectedPageFilters,
-        pageFilterOptions: this.pageFilterOptions,
-      },
-      maxWidth: '100vw',
-      width: '28rem',
-    });
-
-    dialogRef.afterClosed().subscribe((result?: ListdogsFiltersDialogResult) => {
-      if (!result) {
-        return;
-      }
-
-      this.onSortFieldChange(result.sortField);
-      this.onSortDirectionChange(result.sortDirection);
-      this.selectedGenderFilters = result.selectedGenderFilters as DogGenderFilter[];
-      this.genderFilters$.next(this.selectedGenderFilters);
-      this.selectedStatusFilters = result.selectedStatusFilters as DogStatusFilter[];
-      this.statusFilters$.next(this.selectedStatusFilters);
-      this.selectedPageFilters = result.selectedPageFilters;
-      this.pageFilters$.next(result.selectedPageFilters);
-    });
-  }
-
   getActivePages(dogId: string): string[] {
     return this.getDogPagesLabel(dogId);
   }
@@ -239,18 +216,20 @@ export class ListdogsComponent implements OnInit {
   clearAllFilters(): void {
     this.clearQuery();
     this.resetSorting();
+    this.clearRestrictions();
+  }
+
+  clearRestrictions(): void {
     this.clearGenderFilters();
     this.clearStatusFilters();
     this.clearPageFilters();
   }
 
-  hasActiveFilters(): boolean {
+  get filterCount(): number {
     return (
-      Boolean(this.query.trim()) ||
-      this.selectedGenderFilters.length > 0 ||
-      this.selectedStatusFilters.length > 0 ||
-      this.selectedPageFilters.length > 0 ||
-      this.hasCustomSorting()
+      this.selectedGenderFilters.length +
+      this.selectedStatusFilters.length +
+      this.selectedPageFilters.length
     );
   }
 
@@ -261,42 +240,20 @@ export class ListdogsComponent implements OnInit {
     );
   }
 
-  getActiveFilterCount(): number {
-    let count = 0;
+  readonly sortOptions = [
+    { value: 'createdAt', label: 'Date created' },
+    { value: 'rname', label: 'Registered name' },
+    { value: 'cname', label: 'Call name' },
+    { value: 'dob', label: 'Date of birth' },
+    { value: 'gender', label: 'Gender' },
+    { value: 'status', label: 'Status' },
+    { value: 'sireName', label: 'Sire' },
+    { value: 'damName', label: 'Dam' },
+    { value: 'activePages', label: 'Active pages' },
+  ] as const;
 
-    if (this.query.trim()) {
-      count += 1;
-    }
-
-    count += this.selectedGenderFilters.length;
-    count += this.selectedStatusFilters.length;
-    count += this.selectedPageFilters.length;
-
-    if (this.hasCustomSorting()) {
-      count += 1;
-    }
-
-    return count;
-  }
-
-  getSortSummary(): string {
-    const sortLabels: Record<DogSortField, string> = {
-      activePages: 'Active Pages',
-      cname: 'Call Name',
-      damName: 'Dam',
-      createdAt: 'Date created',
-      dob: 'Date of Birth',
-      gender: 'Gender',
-      rname: 'Registered Name',
-      sireName: 'Sire',
-      status: 'Status',
-    };
-
-    if (this.sortField === 'createdAt') {
-      return this.sortDirection === 'desc' ? 'Newest first' : 'Oldest first';
-    }
-    return `${sortLabels[this.sortField]}, ${this.sortDirection === 'asc' ? 'Ascending' : 'Descending'}`;
-  }
+  readonly genders = ['male', 'female'] as const;
+  readonly statuses = ['none', 'reserved', 'sold'] as const;
 
   getGenderFilterLabel(value: DogGenderFilter): string {
     return value === 'male' ? 'Male' : 'Female';
@@ -305,7 +262,7 @@ export class ListdogsComponent implements OnInit {
   getStatusFilterLabel(value: DogStatusFilter): string {
     switch (value) {
       case 'none':
-        return 'None';
+        return 'No status';
       case 'reserved':
         return 'Reserved';
       case 'sold':
@@ -460,7 +417,9 @@ export class ListdogsComponent implements OnInit {
     const activePages = this.getDogPagesLabel(dogId);
 
     return selectedPageFilters.some((filterName) =>
-      filterName === 'None' ? activePages.length === 0 : activePages.includes(filterName),
+      filterName === 'No page assigned'
+        ? activePages.length === 0
+        : activePages.includes(filterName),
     );
   }
 

@@ -1,3 +1,38 @@
+.list-heading {
+  justify-content: space-between;
+}
+
+.field-row mat-form-field:first-child {
+  flex: 3 1 22rem;
+}
+
+.filters summary {
+  cursor: pointer;
+  color: var(--mat-sys-primary);
+  font-weight: 600;
+  line-height: 44px;
+}
+
+.filter-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--layout-gap);
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+}
+
+legend {
+  font: var(--mat-sys-title-medium);
+}
+
 .record {
   border-top: 1px solid var(--mat-sys-outline-variant);
   padding-top: 1rem;
@@ -24,7 +59,7 @@
   text-decoration: underline;
 }
 
-summary {
+.record summary {
   margin-left: 4.75rem;
   width: fit-content;
   cursor: pointer;

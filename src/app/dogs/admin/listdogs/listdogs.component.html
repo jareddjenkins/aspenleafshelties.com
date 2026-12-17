@@ -1,5 +1,15 @@
 <section class="stack">
-  <h1 class="workspace-title">Dogs</h1>
+  <div class="cluster list-heading">
+    <h1 class="workspace-title">Dogs</h1>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="clearAllFilters()"
+      [disabled]="!query && !filterCount && !hasCustomSorting()"
+    >
+      Show all dogs
+    </button>
+  </div>
   <div class="field-row">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Search dogs</mat-label>
@@ -8,7 +18,7 @@
         type="text"
         [ngModel]="query"
         (ngModelChange)="onQueryChange($event)"
-        placeholder="Registered name, status, parents, notes"
+        placeholder="Call name, registered name, parents or notes"
       />
       @if (query) {
         <button mat-icon-button matSuffix type="button" aria-label="Clear search" (click)="clearQuery()">
@@ -17,40 +27,67 @@
       }
     </mat-form-field>
 
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Sort by</mat-label>
+      <mat-select [ngModel]="sortField" (ngModelChange)="onSortFieldChange($event)">
+        @for (option of sortOptions; track option.value) {
+          <mat-option [value]="option.value">{{ option.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
     <button
-      mat-stroked-button
+      mat-button
       type="button"
-      (click)="openFiltersDialog()"
-      [matBadge]="getActiveFilterCount()"
-      [matBadgeHidden]="getActiveFilterCount() === 0"
-      matBadgeColor="primary"
+      (click)="onSortDirectionChange(sortDirection === 'asc' ? 'desc' : 'asc')"
     >
-      <mat-icon>filter_list</mat-icon>
-      Filters
+      <mat-icon>{{ sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+      @if (sortField === 'createdAt' || sortField === 'dob') {
+        {{ sortDirection === 'desc' ? 'Newest first' : 'Oldest first' }}
+      } @else {
+        {{ sortDirection === 'desc' ? 'Descending' : 'Ascending' }}
+      }
     </button>
   </div>
 
-  @if (hasActiveFilters()) {
+  <details class="filters">
+    <summary>Filters{{ filterCount ? ' (' + filterCount + ')' : '' }}</summary>
+    <div class="filter-groups">
+      <fieldset>
+        <legend>Site page</legend>
+        @for (page of pageFilterOptions; track page) {
+          <mat-checkbox
+            [checked]="selectedPageFilters.includes(page)"
+            (change)="onPageFilterChange(page, $event.checked)"
+            >{{ page }}</mat-checkbox
+          >
+        }
+      </fieldset>
+      <fieldset>
+        <legend>Gender</legend>
+        @for (gender of genders; track gender) {
+          <mat-checkbox
+            [checked]="selectedGenderFilters.includes(gender)"
+            (change)="onGenderFilterChange(gender, $event.checked)"
+            >{{ getGenderFilterLabel(gender) }}</mat-checkbox
+          >
+        }
+      </fieldset>
+      <fieldset>
+        <legend>Status</legend>
+        @for (status of statuses; track status) {
+          <mat-checkbox
+            [checked]="selectedStatusFilters.includes(status)"
+            (change)="onStatusFilterChange(status, $event.checked)"
+            >{{ getStatusFilterLabel(status) }}</mat-checkbox
+          >
+        }
+      </fieldset>
+    </div>
+  </details>
+  @if (filterCount) {
     <div class="cluster">
+      <button mat-button type="button" (click)="clearRestrictions()">Clear filters</button>
       <mat-chip-set>
-        @if (query.trim()) {
-          <mat-chip>
-            Search: {{ query }}
-            <button matChipRemove type="button" aria-label="Clear search" (click)="clearQuery()">
-              <mat-icon>cancel</mat-icon>
-            </button>
-          </mat-chip>
-        }
-
-        @if (hasCustomSorting()) {
-          <mat-chip>
-            Sort: {{ getSortSummary() }}
-            <button matChipRemove type="button" aria-label="Reset sorting" (click)="resetSorting()">
-              <mat-icon>cancel</mat-icon>
-            </button>
-          </mat-chip>
-        }
-
         @for (gender of selectedGenderFilters; track gender) {
           <mat-chip>
             Gender: {{ getGenderFilterLabel(gender) }}
@@ -93,15 +130,11 @@
           </mat-chip>
         }
       </mat-chip-set>
-
-      <button mat-button type="button" (click)="clearAllFilters()">Clear all</button>
     </div>
   }
 
   @if (filteredDogs | async; as dogs) {
-    <p class="hint" role="status">
-      {{ dogs.length }} {{ dogs.length === 1 ? 'dog' : 'dogs' }} · {{ getSortSummary() }}
-    </p>
+    <p class="hint" role="status">{{ dogs.length }} {{ dogs.length === 1 ? 'dog' : 'dogs' }}</p>
     <div>
       @for (dog of dogs; track dog.id) {
         <article class="record">
@@ -146,7 +179,7 @@
           </details>
         </article>
       } @empty {
-        <p>No dogs match these filters. Try another name or clear the filters.</p>
+        <p>No dogs match. Try another name or select Show all dogs.</p>
       }
     </div>
   } @else {

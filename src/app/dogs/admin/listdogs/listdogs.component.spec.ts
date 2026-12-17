@@ -28,7 +28,15 @@ describe('Admin dog ordering', () => {
     expect(await names()).toEqual(['Bravo', 'Zulu', 'Alpha']);
     list.onSortFieldChange('rname');
     expect(await names()).toEqual(['Alpha', 'Bravo', 'Zulu']);
+    list.onQueryChange('Alpha');
+    list.onPageFilterChange('Boys', true);
+    expect(await names()).toEqual([]);
+    list.clearRestrictions();
+    expect(await names()).toEqual(['Alpha']);
+    list.onStatusFilterChange('sold', true);
+    list.onGenderFilterChange('male', true);
     list.clearAllFilters();
+    expect(list.filterCount).toBe(0);
     expect(await names()).toEqual(['Zulu', 'Bravo', 'Alpha']);
     expect(list.hasCustomSorting()).toBeFalse();
   });
