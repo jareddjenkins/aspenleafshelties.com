@@ -26,10 +26,7 @@ Help families get to know Aspenleaf, understand what living with a Sheltie invol
 - Follow the project's established framework conventions. Angular Material is optional for layout. Use semantic HTML and CSS Grid or Flexbox for ordinary page structure. Keep existing controls that handle interaction, accessibility, or validation well.
 - Treat a change of UI library as a separate architecture decision. Explain the concrete problem, what the current tools cannot reasonably do, and how the old approach will be retired. Avoid adding a second system for the same job.
 - Keep each change focused. Preserve unrelated behavior, public URLs, and form handling. Leave unrelated refactors and formatting changes out of the diff.
-- Fix the rule or component that owns a problem. If mobile text has two insets, remove the extra inset at its source. Avoid page-specific negative margins, `!important`, and selectors that depend on a library's internal markup.
-- Give shared layout rules one home. Define container widths, gutters, spacing, and breakpoints in the existing shared styles or theme. Keep genuinely page-specific styling local.
 - Extract a shared component when multiple views need the same behavior and should change together. Keep simple one-off markup local. Avoid speculative configuration, wrapper components that add no behavior, and chains of flags for individual pages.
-- Prefer one responsive template. Use CSS for changes in layout and avoid duplicating content, business logic, or event handlers for mobile and desktop.
 - Remove code, styles, and imports made obsolete by the change. Check other consumers before deleting shared code.
 
 ## Navigation and inquiries
@@ -48,7 +45,22 @@ Help families get to know Aspenleaf, understand what living with a Sheltie invol
 - Keep each dog's photo, name, description, and details together. Use the same profile layout and centered content width on Available and Our Shelties.
 - Use a visible card only when its boundary helps visitors distinguish independent items or recognize a distinct action. Avoid nested cards, default shadows, and separate panels for every paragraph or FAQ answer.
 
-## Responsive layout
+## Responsive design and CSS architecture
+
+Use one responsive design system across desktop, tablet, and mobile. Before adding CSS, check whether an existing rule or component already fits. Work from shared foundations to local exceptions.
+
+1. **Theme.** Define recurring colors, typography, spacing, corner radii, and container widths as shared tokens. Reuse the existing Angular Material theme and CSS custom properties.
+2. **Global styles.** Keep element defaults and site-wide conventions in `src/styles.scss`.
+3. **Layout primitives.** Compose pages from shared patterns such as `.container`, `.stack`, `.cluster`, `.split`, and `.story`. Give gutters, layout gaps, and common breakpoints one shared home.
+4. **Components.** Keep reusable behavior and its unique presentation together. Inherit shared conventions and use the layout's existing custom properties before overriding selectors.
+5. **Pages.** Keep only genuine page-specific exceptions local, such as the focal point of a particular photograph.
+
+- Prefer one semantic template. Use CSS to adapt layout and avoid duplicating content, business logic, or event handlers for different screens.
+- Try fluid sizing, intrinsic sizing, natural wrapping, Grid, and Flexbox before adding media queries. Reuse shared breakpoints. Use a component-specific breakpoint only when its content needs a different transition and explain why.
+- Fix the rule or component that owns a problem. If mobile text has two insets, remove the extra inset at its source. Avoid page-specific negative margins, `!important`, and selectors that depend on a library's internal markup.
+- Avoid device-specific workarounds and escalating selector specificity. A visual change should leave the implementation at least as maintainable as before.
+
+### Layout targets
 
 - On phones, give ordinary text one horizontal inset per side. Start with a shared 16px page gutter. Remove extra horizontal padding from nested sections, cards, and tabs that contain prose. At 390px wide, ordinary paragraphs should have about 358px of usable width.
 - Preserve comfortable padding inside buttons, form fields, and other touch controls. Let photos use the full content width. Stack related content in reading order.
