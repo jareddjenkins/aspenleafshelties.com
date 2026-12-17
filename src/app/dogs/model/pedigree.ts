@@ -38,7 +38,7 @@ export function cleanAncestors(entries: Ancestor[] | undefined): Ancestor[] {
   return entries
     .filter(
       (entry) =>
-        /^[sd]{2,3}$/.test(entry?.position) &&
+        /^[sd]{2,4}$/.test(entry?.position) &&
         typeof entry.name === 'string' &&
         entry.name.trim(),
     )

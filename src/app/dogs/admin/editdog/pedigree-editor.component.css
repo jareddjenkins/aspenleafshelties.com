@@ -31,3 +31,18 @@ img {
 [role="alert"] {
   color: var(--mat-sys-error);
 }
+
+.fourth-generation {
+  margin-bottom: 1rem;
+}
+
+.fourth-generation summary {
+  cursor: pointer;
+  color: var(--mat-sys-primary);
+  padding-block: 0.625rem;
+  min-height: var(--tap-target);
+}
+
+.fourth-generation fieldset {
+  margin-top: 0.5rem;
+}

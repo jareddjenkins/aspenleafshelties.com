@@ -93,12 +93,14 @@ describe('EditdogComponent', () => {
   });
 
   it('keeps a partial branch without requiring another dog record', () => {
-    pedigree.update('dds', 'Great-grandsire');
+    pedigree.update('ddss', 'Great-great-grandsire');
     expect(editor.hasUnsavedChanges).toBeTrue();
     editor.save();
     expect(updateDog).toHaveBeenCalledWith(
       jasmine.objectContaining({
-        ancestors: [{ position: 'dds', name: 'Great-grandsire', dogId: null }],
+        ancestors: [
+          { position: 'ddss', name: 'Great-great-grandsire', dogId: null },
+        ],
       }),
       null,
     );

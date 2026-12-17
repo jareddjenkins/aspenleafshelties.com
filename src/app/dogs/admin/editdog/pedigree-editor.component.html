@@ -42,7 +42,7 @@
 
     <div>
       <h3>Family tree</h3>
-      <p class="hint">Use the sire and dam above. Enter any names you know and leave the rest blank.</p>
+      <p class="hint">The sire and dam above start the four-generation tree. Leave any unknown names blank.</p>
       @if (!suggestions) {
         <button matButton type="button" (click)="loadSuggestions()">Suggest existing dogs</button>
       } @else {
@@ -62,6 +62,17 @@
                 <ng-container *ngTemplateOutlet="field; context: { $implicit: parent, label: label + '’s ' + role(parent).toLowerCase() }" />
               }
             </div>
+            <details class="fourth-generation">
+              <summary>Great-great-grandparents</summary>
+              @for (parent of grandparent.parents; track parent) {
+                <fieldset class="field-grid">
+                  <legend>Parents of {{ ancestor(dog, parent).name || (label + '’s ' + role(parent).toLowerCase()) }}</legend>
+                  @for (side of branches; track side.position) {
+                    <ng-container *ngTemplateOutlet="field; context: { $implicit: parent + side.position, label: role(side.position) }" />
+                  }
+                </fieldset>
+              }
+            </details>
           </fieldset>
         }
       </details>
