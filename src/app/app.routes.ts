@@ -12,7 +12,8 @@ export const routes: Routes = [
     path: 'home',
     component: HomeComponent,
     data: {
-      title: 'Aspenleaf Shelties | Shetland Sheepdog Breeder in Georgia Near Atlanta',
+      title:
+        'Aspenleaf Shelties | Shetland Sheepdog Breeder in Georgia Near Atlanta',
       description:
         'Aspenleaf Shelties is a small Shetland Sheepdog breeder in Dewy Rose, Georgia serving families across Atlanta, Athens, Augusta, and beyond with AKC show and family Shelties.',
     },

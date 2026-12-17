@@ -29,18 +29,23 @@ export interface AdminSessionState {
 })
 export class AdminAuthService {
   private static readonly REDIRECT_URL_STORAGE_KEY = 'admin_redirect_url';
-  private readonly sessionStateSubject = new BehaviorSubject<AdminSessionState>({
-    isReady: false,
-    user: null,
-    isSignedIn: false,
-    isEditor: false,
-  });
+  private readonly sessionStateSubject = new BehaviorSubject<AdminSessionState>(
+    {
+      isReady: false,
+      user: null,
+      isSignedIn: false,
+      isEditor: false,
+    },
+  );
   private readonly provider = new GoogleAuthProvider();
   private readonly auth = this.createAuth();
   private readonly readyPromise = this.initializeAuthState();
 
-  readonly sessionState$: Observable<AdminSessionState> = this.sessionStateSubject.asObservable();
-  readonly isEditor$: Observable<boolean> = this.sessionState$.pipe(map((state) => state.isEditor));
+  readonly sessionState$: Observable<AdminSessionState> =
+    this.sessionStateSubject.asObservable();
+  readonly isEditor$: Observable<boolean> = this.sessionState$.pipe(
+    map((state) => state.isEditor),
+  );
 
   constructor(
     private firebaseAppService: FirebaseAppService,
@@ -91,9 +96,13 @@ export class AdminAuthService {
     const auth = getAuth(app);
     const emulatorConfig = environment.firebaseEmulators?.auth;
     if (emulatorConfig) {
-      connectAuthEmulator(auth, `http://${resolveFirebaseEmulatorHost(emulatorConfig.host)}:${emulatorConfig.port}`, {
-        disableWarnings: true,
-      });
+      connectAuthEmulator(
+        auth,
+        `http://${resolveFirebaseEmulatorHost(emulatorConfig.host)}:${emulatorConfig.port}`,
+        {
+          disableWarnings: true,
+        },
+      );
     }
 
     return auth;
@@ -126,7 +135,9 @@ export class AdminAuthService {
 
   private buildSessionState(user: User | null): AdminSessionState {
     const email = user?.email?.trim().toLowerCase() ?? null;
-    const editorEmails = environment.editorEmails.map((value) => value.trim().toLowerCase());
+    const editorEmails = environment.editorEmails.map((value) =>
+      value.trim().toLowerCase(),
+    );
     const isEditor = !!email && editorEmails.includes(email);
 
     return {
@@ -148,7 +159,10 @@ export class AdminAuthService {
       return;
     }
 
-    sessionStorage.setItem(AdminAuthService.REDIRECT_URL_STORAGE_KEY, normalizedRedirectUrl);
+    sessionStorage.setItem(
+      AdminAuthService.REDIRECT_URL_STORAGE_KEY,
+      normalizedRedirectUrl,
+    );
   }
 
   private async navigateToPendingRedirectUrl(): Promise<void> {
@@ -156,7 +170,9 @@ export class AdminAuthService {
       return;
     }
 
-    const redirectUrl = sessionStorage.getItem(AdminAuthService.REDIRECT_URL_STORAGE_KEY);
+    const redirectUrl = sessionStorage.getItem(
+      AdminAuthService.REDIRECT_URL_STORAGE_KEY,
+    );
     if (!redirectUrl || !this.sessionStateSubject.value.isEditor) {
       return;
     }

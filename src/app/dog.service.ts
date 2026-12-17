@@ -62,10 +62,12 @@ export class DogService {
   }
 
   getAdultsAvailablePage(): Observable<Dog[]> {
-    return this.firestorePublicDataService.getDogsForPage('adultavailable').pipe(
-      tap(() => this.log('fetched available adults from Firestore')),
-      catchError(this.handleReadError('getAdultsAvailablePage', [])),
-    );
+    return this.firestorePublicDataService
+      .getDogsForPage('adultavailable')
+      .pipe(
+        tap(() => this.log('fetched available adults from Firestore')),
+        catchError(this.handleReadError('getAdultsAvailablePage', [])),
+      );
   }
 
   getAvailablePage(): Observable<Dog[]> {

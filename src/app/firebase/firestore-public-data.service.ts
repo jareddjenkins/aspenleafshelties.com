@@ -1,5 +1,13 @@
 import { Injectable } from '@angular/core';
-import { collection, doc, documentId, getDoc, getDocs, query, where } from 'firebase/firestore/lite';
+import {
+  collection,
+  doc,
+  documentId,
+  getDoc,
+  getDocs,
+  query,
+  where,
+} from 'firebase/firestore/lite';
 import { from, Observable, of } from 'rxjs';
 
 import { Dog } from '../dogs/model/dog';
@@ -36,7 +44,9 @@ type FirestoreDogDocument = {
 export class FirestorePublicDataService {
   private firestore = this.firebasePublicClientService.getFirestore();
 
-  constructor(private firebasePublicClientService: FirebasePublicClientService) {}
+  constructor(
+    private firebasePublicClientService: FirebasePublicClientService,
+  ) {}
 
   isEnabled(): boolean {
     return this.firestore !== null;
@@ -85,7 +95,9 @@ export class FirestorePublicDataService {
   private async fetchDogs(): Promise<Dog[]> {
     const snapshot = await getDocs(collection(this.firestore!, 'dogs'));
     return snapshot.docs
-      .map((docSnapshot) => this.toDog(docSnapshot.id, docSnapshot.data() as FirestoreDogDocument))
+      .map((docSnapshot) =>
+        this.toDog(docSnapshot.id, docSnapshot.data() as FirestoreDogDocument),
+      )
       .sort((a, b) => this.compareDogIds(a.id, b.id));
   }
 
@@ -99,26 +111,42 @@ export class FirestorePublicDataService {
   }
 
   private async fetchDogsByGender(gender: number): Promise<Dog[]> {
-    const dogsQuery = query(collection(this.firestore!, 'dogs'), where('gender', '==', gender));
+    const dogsQuery = query(
+      collection(this.firestore!, 'dogs'),
+      where('gender', '==', gender),
+    );
     const snapshot = await getDocs(dogsQuery);
 
     return snapshot.docs
-      .map((docSnapshot) => this.toDog(docSnapshot.id, docSnapshot.data() as FirestoreDogDocument))
+      .map((docSnapshot) =>
+        this.toDog(docSnapshot.id, docSnapshot.data() as FirestoreDogDocument),
+      )
       .sort((a, b) => this.compareDogIds(a.id, b.id));
   }
 
   private async fetchDogPages(page?: string): Promise<PageAssignment[]> {
     const pageSnapshots = page
-      ? [await getDoc(doc(this.firestore!, 'pages', this.slugifyPageName(page)))]
+      ? [
+          await getDoc(
+            doc(this.firestore!, 'pages', this.slugifyPageName(page)),
+          ),
+        ]
       : (await getDocs(collection(this.firestore!, 'pages'))).docs;
 
     return pageSnapshots
       .filter((snapshot) => snapshot.exists())
-      .flatMap((snapshot) => this.toPageAssignments(snapshot.id, snapshot.data() as Partial<DogPageDocument>));
+      .flatMap((snapshot) =>
+        this.toPageAssignments(
+          snapshot.id,
+          snapshot.data() as Partial<DogPageDocument>,
+        ),
+      );
   }
 
   private async fetchDogsForPage(page: string): Promise<Dog[]> {
-    const pageSnapshot = await getDoc(doc(this.firestore!, 'pages', this.slugifyPageName(page)));
+    const pageSnapshot = await getDoc(
+      doc(this.firestore!, 'pages', this.slugifyPageName(page)),
+    );
     if (!pageSnapshot.exists()) {
       return [];
     }
@@ -132,11 +160,20 @@ export class FirestorePublicDataService {
 
     const dogs = new Map<string, Dog>();
     for (const chunk of this.chunk(dogIds, 10)) {
-      const dogsQuery = query(collection(this.firestore!, 'dogs'), where(documentId(), 'in', chunk));
+      const dogsQuery = query(
+        collection(this.firestore!, 'dogs'),
+        where(documentId(), 'in', chunk),
+      );
       const snapshot = await getDocs(dogsQuery);
 
       for (const dogSnapshot of snapshot.docs) {
-        dogs.set(dogSnapshot.id, this.toDog(dogSnapshot.id, dogSnapshot.data() as FirestoreDogDocument));
+        dogs.set(
+          dogSnapshot.id,
+          this.toDog(
+            dogSnapshot.id,
+            dogSnapshot.data() as FirestoreDogDocument,
+          ),
+        );
       }
     }
 
@@ -167,18 +204,32 @@ export class FirestorePublicDataService {
       sireId: data.sireId ?? null,
       sireName: this.normalizeText(data.sireName),
       gender: Number(data.gender ?? 0) === 1,
-      price: typeof data.price === 'number' && Number.isFinite(data.price) ? data.price : null,
+      price:
+        typeof data.price === 'number' && Number.isFinite(data.price)
+          ? data.price
+          : null,
       profileImageUrl: this.normalizeImageUrl(data.profileImageUrl),
-      profileCardImageUrl: this.normalizeImageUrl(data.profileCardImageUrl) || this.normalizeImageUrl(data.profileImageUrl),
-      profileDetailImageUrl: this.normalizeImageUrl(data.profileDetailImageUrl) || this.normalizeImageUrl(data.profileImageUrl),
+      profileCardImageUrl:
+        this.normalizeImageUrl(data.profileCardImageUrl) ||
+        this.normalizeImageUrl(data.profileImageUrl),
+      profileDetailImageUrl:
+        this.normalizeImageUrl(data.profileDetailImageUrl) ||
+        this.normalizeImageUrl(data.profileImageUrl),
       profileCardImagePath: data.profileCardImagePath ?? null,
       profileDetailImagePath: data.profileDetailImagePath ?? null,
-      status: data.status === 'reserved' || data.status === 'sold' ? data.status : null,
+      status:
+        data.status === 'reserved' || data.status === 'sold'
+          ? data.status
+          : null,
     };
   }
 
-  private toPageAssignments(id: string, data: Partial<DogPageDocument>): PageAssignment[] {
-    const pageName = data.displayName ?? data.legacyPageName ?? this.toDisplayName(id);
+  private toPageAssignments(
+    id: string,
+    data: Partial<DogPageDocument>,
+  ): PageAssignment[] {
+    const pageName =
+      data.displayName ?? data.legacyPageName ?? this.toDisplayName(id);
     return (data.dogIds ?? []).map((dogId, index) => ({
       dogId,
       pageName,
@@ -194,7 +245,10 @@ export class FirestorePublicDataService {
       return aNumber - bNumber;
     }
 
-    return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+    return a.localeCompare(b, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    });
   }
 
   private chunk<T>(values: T[], size: number): T[][] {

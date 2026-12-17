@@ -22,7 +22,9 @@ export type AdminHeaderState = {
 
 @Injectable({ providedIn: 'root' })
 export class AdminHeaderService {
-  private readonly stateSubject = new BehaviorSubject<AdminHeaderState | null>(null);
+  private readonly stateSubject = new BehaviorSubject<AdminHeaderState | null>(
+    null,
+  );
 
   readonly state$ = this.stateSubject.asObservable();
 

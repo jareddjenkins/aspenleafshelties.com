@@ -1,4 +1,7 @@
-import { FirebaseEmulatorConfig, FirebaseWebConfig } from '../app/firebase/firebase-web-config';
+import {
+  FirebaseEmulatorConfig,
+  FirebaseWebConfig,
+} from '../app/firebase/firebase-web-config';
 
 export interface EnvironmentConfig {
   production: boolean;

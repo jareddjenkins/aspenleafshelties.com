@@ -10,7 +10,12 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
-import { deleteObject, getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import {
+  deleteObject,
+  getDownloadURL,
+  ref,
+  uploadBytes,
+} from 'firebase/storage';
 import { from, Observable, throwError } from 'rxjs';
 
 import { Dog } from '../dogs/model/dog';
@@ -18,7 +23,16 @@ import { DogPageDocument, PageAssignment } from '../pages';
 import { FirebaseAdminClientService } from './firebase-admin-client.service';
 import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
 
-type FirestoreDogPayloadValue = Dog['accomplishments'] | string | number | Date | 'reserved' | 'sold' | null | ReturnType<typeof serverTimestamp> | ReturnType<typeof deleteField>;
+type FirestoreDogPayloadValue =
+  | Dog['accomplishments']
+  | string
+  | number
+  | Date
+  | 'reserved'
+  | 'sold'
+  | null
+  | ReturnType<typeof serverTimestamp>
+  | ReturnType<typeof deleteField>;
 
 type FirestoreDogPayload = Record<string, FirestoreDogPayloadValue>;
 
@@ -41,11 +55,17 @@ export class FirestoreAdminDataService {
     return from(this.saveDog(dog));
   }
 
-  uploadDogImage(id: string, images: { card: Blob; detail: Blob }): Observable<UploadedDogImages> {
+  uploadDogImage(
+    id: string,
+    images: { card: Blob; detail: Blob },
+  ): Observable<UploadedDogImages> {
     return from(this.uploadProfileImage(id, images));
   }
 
-  putPagesByPage(pageName: string, updatedPages: PageAssignment[]): Observable<void> {
+  putPagesByPage(
+    pageName: string,
+    updatedPages: PageAssignment[],
+  ): Observable<void> {
     return from(this.savePage(pageName, updatedPages));
   }
 
@@ -66,20 +86,33 @@ export class FirestoreAdminDataService {
     };
 
     this.validateDogForSave(nextDog);
-    await setDoc(dogRef, this.toDogPayload(nextDog, { includeCreatedAt: true, removeMissingFields: false }));
+    await setDoc(
+      dogRef,
+      this.toDogPayload(nextDog, {
+        includeCreatedAt: true,
+        removeMissingFields: false,
+      }),
+    );
     return nextDog;
   }
 
   private async saveDog(dog: Dog): Promise<Dog> {
     const firestore = this.requireFirestore();
     this.validateDogForSave(dog);
-    await setDoc(doc(firestore, 'dogs', dog.id), this.toDogPayload(dog, { removeMissingFields: true }), {
-      merge: true,
-    });
+    await setDoc(
+      doc(firestore, 'dogs', dog.id),
+      this.toDogPayload(dog, { removeMissingFields: true }),
+      {
+        merge: true,
+      },
+    );
     return dog;
   }
 
-  private async uploadProfileImage(id: string, images: { card: Blob; detail: Blob }): Promise<UploadedDogImages> {
+  private async uploadProfileImage(
+    id: string,
+    images: { card: Blob; detail: Blob },
+  ): Promise<UploadedDogImages> {
     const storage = this.requireStorage();
     const firestore = this.requireFirestore();
     const cardPath = `dogs/${id}/card.webp`;
@@ -98,7 +131,10 @@ export class FirestoreAdminDataService {
       }),
     ]);
 
-    const [cardUrl, detailUrl] = await Promise.all([getDownloadURL(cardRef), getDownloadURL(detailRef)]);
+    const [cardUrl, detailUrl] = await Promise.all([
+      getDownloadURL(cardRef),
+      getDownloadURL(detailRef),
+    ]);
     const normalizedCardUrl = normalizeFirebaseEmulatorUrl(cardUrl);
     const normalizedDetailUrl = normalizeFirebaseEmulatorUrl(detailUrl);
     await updateDoc(doc(firestore, 'dogs', id), {
@@ -118,7 +154,10 @@ export class FirestoreAdminDataService {
     };
   }
 
-  private async savePage(pageName: string, updatedPages: PageAssignment[]): Promise<void> {
+  private async savePage(
+    pageName: string,
+    updatedPages: PageAssignment[],
+  ): Promise<void> {
     const firestore = this.requireFirestore();
     const slug = this.slugifyPageName(pageName);
     const pageRef = doc(firestore, 'pages', slug);
@@ -152,7 +191,11 @@ export class FirestoreAdminDataService {
       return;
     }
 
-    const data = pageSnapshot.data() as { dogIds?: string[]; displayName?: string; legacyPageName?: string };
+    const data = pageSnapshot.data() as {
+      dogIds?: string[];
+      displayName?: string;
+      legacyPageName?: string;
+    };
     const dogIds = (data.dogIds ?? []).filter((dogId) => dogId !== id);
 
     await setDoc(
@@ -180,7 +223,9 @@ export class FirestoreAdminDataService {
       .map((snapshot) => snapshot.id);
 
     if (blockingPages.length > 0) {
-      throw new Error(`This dog cannot be deleted because it is still on these pages: ${blockingPages.join(', ')}.`);
+      throw new Error(
+        `This dog cannot be deleted because it is still on these pages: ${blockingPages.join(', ')}.`,
+      );
     }
 
     const dogSnapshot = await getDoc(doc(firestore, 'dogs', id));
@@ -228,19 +273,79 @@ export class FirestoreAdminDataService {
       updatedAt: serverTimestamp(),
     };
 
-    this.setOptionalTextField(payload, 'comments', dog.comments, removeMissingFields);
+    this.setOptionalTextField(
+      payload,
+      'comments',
+      dog.comments,
+      removeMissingFields,
+    );
     this.setOptionalDateField(payload, 'dob', dog.dob, removeMissingFields);
-    this.setOptionalStringField(payload, 'sireId', dog.sireId, removeMissingFields);
-    this.setOptionalTextField(payload, 'sireName', dog.sireName, removeMissingFields);
-    this.setOptionalStringField(payload, 'damId', dog.damId, removeMissingFields);
-    this.setOptionalTextField(payload, 'damName', dog.damName, removeMissingFields);
-    this.setOptionalNumberField(payload, 'price', dog.price, removeMissingFields);
-    this.setOptionalTextField(payload, 'profileImageUrl', dog.profileImageUrl, removeMissingFields);
-    this.setOptionalTextField(payload, 'profileCardImageUrl', dog.profileCardImageUrl, removeMissingFields);
-    this.setOptionalTextField(payload, 'profileDetailImageUrl', dog.profileDetailImageUrl, removeMissingFields);
-    this.setOptionalStringField(payload, 'profileCardImagePath', dog.profileCardImagePath, removeMissingFields);
-    this.setOptionalStringField(payload, 'profileDetailImagePath', dog.profileDetailImagePath, removeMissingFields);
-    this.setOptionalStatusField(payload, 'status', dog.status, removeMissingFields);
+    this.setOptionalStringField(
+      payload,
+      'sireId',
+      dog.sireId,
+      removeMissingFields,
+    );
+    this.setOptionalTextField(
+      payload,
+      'sireName',
+      dog.sireName,
+      removeMissingFields,
+    );
+    this.setOptionalStringField(
+      payload,
+      'damId',
+      dog.damId,
+      removeMissingFields,
+    );
+    this.setOptionalTextField(
+      payload,
+      'damName',
+      dog.damName,
+      removeMissingFields,
+    );
+    this.setOptionalNumberField(
+      payload,
+      'price',
+      dog.price,
+      removeMissingFields,
+    );
+    this.setOptionalTextField(
+      payload,
+      'profileImageUrl',
+      dog.profileImageUrl,
+      removeMissingFields,
+    );
+    this.setOptionalTextField(
+      payload,
+      'profileCardImageUrl',
+      dog.profileCardImageUrl,
+      removeMissingFields,
+    );
+    this.setOptionalTextField(
+      payload,
+      'profileDetailImageUrl',
+      dog.profileDetailImageUrl,
+      removeMissingFields,
+    );
+    this.setOptionalStringField(
+      payload,
+      'profileCardImagePath',
+      dog.profileCardImagePath,
+      removeMissingFields,
+    );
+    this.setOptionalStringField(
+      payload,
+      'profileDetailImagePath',
+      dog.profileDetailImagePath,
+      removeMissingFields,
+    );
+    this.setOptionalStatusField(
+      payload,
+      'status',
+      dog.status,
+      removeMissingFields,
+    );
 
     if (includeCreatedAt) {
       payload['createdAt'] = serverTimestamp();
@@ -267,7 +372,9 @@ export class FirestoreAdminDataService {
     }
   }
 
-  private normalizeOptionalText(value: string | null | undefined): string | null {
+  private normalizeOptionalText(
+    value: string | null | undefined,
+  ): string | null {
     const normalizedValue = this.normalizeRequiredText(value);
     return normalizedValue || null;
   }
@@ -317,7 +424,8 @@ export class FirestoreAdminDataService {
     value: number | null | undefined,
     removeMissingFields: boolean,
   ) {
-    const normalizedValue = typeof value === 'number' && Number.isFinite(value) ? value : null;
+    const normalizedValue =
+      typeof value === 'number' && Number.isFinite(value) ? value : null;
     this.setOptionalField(payload, field, normalizedValue, removeMissingFields);
   }
 
@@ -327,7 +435,8 @@ export class FirestoreAdminDataService {
     value: 'reserved' | 'sold' | null | undefined,
     removeMissingFields: boolean,
   ) {
-    const normalizedValue = value === 'reserved' || value === 'sold' ? value : null;
+    const normalizedValue =
+      value === 'reserved' || value === 'sold' ? value : null;
     this.setOptionalField(payload, field, normalizedValue, removeMissingFields);
   }
 
@@ -369,7 +478,9 @@ export class FirestoreAdminDataService {
     return value.trim().toLowerCase();
   }
 
-  private extractStoragePathFromUrl(urlValue: string | null | undefined): string | null {
+  private extractStoragePathFromUrl(
+    urlValue: string | null | undefined,
+  ): string | null {
     if (!urlValue) {
       return null;
     }
@@ -392,6 +503,11 @@ export class FirestoreAdminDataService {
   }
 
   private isStorageObjectMissingError(error: unknown): boolean {
-    return typeof error === 'object' && error !== null && 'code' in error && error.code === 'storage/object-not-found';
+    return (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'storage/object-not-found'
+    );
   }
 }

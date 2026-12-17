@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Firestore, connectFirestoreEmulator, getFirestore } from 'firebase/firestore/lite';
+import {
+  Firestore,
+  connectFirestoreEmulator,
+  getFirestore,
+} from 'firebase/firestore/lite';
 
 import { environment } from '../../environments/environment';
 import { FirebaseAppService } from './firebase-app.service';
@@ -30,7 +34,11 @@ export class FirebasePublicClientService {
     const firestore = getFirestore(app);
     const emulatorConfig = environment.firebaseEmulators?.firestore;
     if (emulatorConfig) {
-      connectFirestoreEmulator(firestore, resolveFirebaseEmulatorHost(emulatorConfig.host), emulatorConfig.port);
+      connectFirestoreEmulator(
+        firestore,
+        resolveFirebaseEmulatorHost(emulatorConfig.host),
+        emulatorConfig.port,
+      );
     }
 
     return firestore;

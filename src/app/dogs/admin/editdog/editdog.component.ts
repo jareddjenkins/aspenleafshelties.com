@@ -18,13 +18,16 @@ import { DogStatus } from '../../model/dog';
 import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
 import { FirestoreAdminDataService } from '../../../firebase/firestore-admin-data.service';
-import { AdminHeaderAction, AdminHeaderBanner, AdminHeaderService } from '../admin-header.service';
+import {
+  AdminHeaderAction,
+  AdminHeaderBanner,
+  AdminHeaderService,
+} from '../admin-header.service';
 import {
   DEFAULT_DOG_IMAGE_URL,
   getPreferredDogImage,
 } from '../../shared/dog-image';
 import { DogsComponent } from '../../dogs.component';
-
 
 @Component({
   selector: 'app-editdog',
@@ -156,8 +159,12 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.syncAdminHeader();
     const dog = {
       ...this.dog,
-      sireId: this.dog.sireName.trim() === this.savedSireName ? this.dog.sireId : null,
-      damId: this.dog.damName.trim() === this.savedDamName ? this.dog.damId : null,
+      sireId:
+        this.dog.sireName.trim() === this.savedSireName
+          ? this.dog.sireId
+          : null,
+      damId:
+        this.dog.damName.trim() === this.savedDamName ? this.dog.damId : null,
     };
     const saveRequest = this.isDraft
       ? this.firestoreAdminDataService.addDog(dog)
@@ -172,17 +179,25 @@ export class EditdogComponent implements OnInit, OnDestroy {
           this.activePageNames = this.getSelectedPageDisplayNames();
           if (wasDraft) {
             this.isDraft = false;
-            this.router.navigate(['/admin/editdog', savedDog.id], { replaceUrl: true });
+            this.router.navigate(['/admin/editdog', savedDog.id], {
+              replaceUrl: true,
+            });
             this.syncImageStatusBanner();
           }
           this.isSaving = false;
           this.captureSavedSnapshot();
-          this.showTemporaryFormStatus(wasDraft ? 'Dog record created.' : 'Changes saved.', 'success');
+          this.showTemporaryFormStatus(
+            wasDraft ? 'Dog record created.' : 'Changes saved.',
+            'success',
+          );
           this.syncAdminHeader();
         } catch (error) {
           console.error(error);
           this.isSaving = false;
-          this.formStatusMessage = error instanceof Error ? error.message : 'Dog saved, but page assignments could not be updated.';
+          this.formStatusMessage =
+            error instanceof Error
+              ? error.message
+              : 'Dog saved, but page assignments could not be updated.';
           this.formStatusTone = 'error';
           this.syncAdminHeader();
         }
@@ -190,7 +205,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
       error: (error) => {
         console.error(error);
         this.isSaving = false;
-        this.formStatusMessage = error instanceof Error ? error.message : 'Unable to save changes right now. Please try again.';
+        this.formStatusMessage =
+          error instanceof Error
+            ? error.message
+            : 'Unable to save changes right now. Please try again.';
         this.formStatusTone = 'error';
         this.syncAdminHeader();
       },
@@ -208,7 +226,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
     }
 
     const dogName = this.dog.rname || this.dog.cname || `Dog ${this.dog.id}`;
-    const confirmed = window.confirm(`Delete ${dogName}? This permanently removes the dog record.`);
+    const confirmed = window.confirm(
+      `Delete ${dogName}? This permanently removes the dog record.`,
+    );
     if (!confirmed) {
       return;
     }
@@ -225,7 +245,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
       },
       error: (error: Error) => {
         this.isDeleting = false;
-        this.formStatusMessage = error.message || 'Unable to delete this dog right now.';
+        this.formStatusMessage =
+          error.message || 'Unable to delete this dog right now.';
         this.formStatusTone = 'error';
         this.syncAdminHeader();
       },
@@ -248,31 +269,43 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.syncImageStatusBanner();
     this.syncAdminHeader();
     Promise.all([
-      this.resizeImageBlob(this.croppedImageBlob, EditdogComponent.CARD_IMAGE_SIZE),
-      this.resizeImageBlob(this.croppedImageBlob, EditdogComponent.DETAIL_IMAGE_SIZE),
+      this.resizeImageBlob(
+        this.croppedImageBlob,
+        EditdogComponent.CARD_IMAGE_SIZE,
+      ),
+      this.resizeImageBlob(
+        this.croppedImageBlob,
+        EditdogComponent.DETAIL_IMAGE_SIZE,
+      ),
     ])
       .then(([cardImage, detailImage]) =>
-        this.firestoreAdminDataService.uploadDogImage(this.dog.id, { card: cardImage, detail: detailImage }).subscribe(
-          (uploadedImages) => {
-            this.dog.profileCardImageUrl = uploadedImages.cardUrl;
-            this.dog.profileDetailImageUrl = uploadedImages.detailUrl;
-            this.dog.profileCardImagePath = uploadedImages.cardPath;
-            this.dog.profileDetailImagePath = uploadedImages.detailPath;
-            this.dog.profileImageUrl = uploadedImages.detailUrl;
-            this.isUploading = false;
-            this.imageChangedEvent = '';
-            this.croppedImage = '';
-            this.croppedImageBlob = null;
-            this.showTemporaryImageStatus('Image uploaded and saved.', 'success');
-          },
-          (error) => {
-            console.error(error);
-            this.isUploading = false;
-            this.imageStatusMessage = 'Unable to upload the image right now. Please try again.';
-            this.imageStatusTone = 'error';
-            this.syncAdminHeader();
-          },
-        ),
+        this.firestoreAdminDataService
+          .uploadDogImage(this.dog.id, { card: cardImage, detail: detailImage })
+          .subscribe(
+            (uploadedImages) => {
+              this.dog.profileCardImageUrl = uploadedImages.cardUrl;
+              this.dog.profileDetailImageUrl = uploadedImages.detailUrl;
+              this.dog.profileCardImagePath = uploadedImages.cardPath;
+              this.dog.profileDetailImagePath = uploadedImages.detailPath;
+              this.dog.profileImageUrl = uploadedImages.detailUrl;
+              this.isUploading = false;
+              this.imageChangedEvent = '';
+              this.croppedImage = '';
+              this.croppedImageBlob = null;
+              this.showTemporaryImageStatus(
+                'Image uploaded and saved.',
+                'success',
+              );
+            },
+            (error) => {
+              console.error(error);
+              this.isUploading = false;
+              this.imageStatusMessage =
+                'Unable to upload the image right now. Please try again.';
+              this.imageStatusTone = 'error';
+              this.syncAdminHeader();
+            },
+          ),
       )
       .catch((error) => {
         console.error(error);
@@ -309,7 +342,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   updateStatus(value: string) {
-    this.dog.status = value === 'reserved' || value === 'sold' ? (value as DogStatus) : null;
+    this.dog.status =
+      value === 'reserved' || value === 'sold' ? (value as DogStatus) : null;
     this.markUnsavedChanges();
   }
 
@@ -330,7 +364,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   isPageSelectionDisabled(pageName: string): boolean {
-    return this.isPageSelectionBlocked(pageName) && !this.isPageSelected(pageName);
+    return (
+      this.isPageSelectionBlocked(pageName) && !this.isPageSelected(pageName)
+    );
   }
 
   onPageSelectionChange(pageName: string, checked: boolean): void {
@@ -340,7 +376,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
     this.selectedPageNames = checked
       ? [...this.selectedPageNames, pageName]
-      : this.selectedPageNames.filter((selectedPageName) => selectedPageName !== pageName);
+      : this.selectedPageNames.filter(
+          (selectedPageName) => selectedPageName !== pageName,
+        );
     this.selectedPageNames = this.pageOptions
       .map((page) => page.value)
       .filter((page) => this.selectedPageNames.includes(page));
@@ -387,7 +425,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
     return date.toISOString().slice(0, 10);
   }
 
-  private async resizeImageBlob(sourceImage: Blob, targetSize: number): Promise<Blob> {
+  private async resizeImageBlob(
+    sourceImage: Blob,
+    targetSize: number,
+  ): Promise<Blob> {
     const image = await this.loadImage(sourceImage);
     const canvas = document.createElement('canvas');
     canvas.width = targetSize;
@@ -403,7 +444,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
     context.drawImage(image, 0, 0, targetSize, targetSize);
 
     const resizedImage = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob((blob) => resolve(blob), 'image/webp', EditdogComponent.WEBP_QUALITY);
+      canvas.toBlob(
+        (blob) => resolve(blob),
+        'image/webp',
+        EditdogComponent.WEBP_QUALITY,
+      );
     });
 
     if (!resizedImage) {
@@ -469,7 +514,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
     }
 
     if (this.croppedImageBlob) {
-      this.imageStatusMessage = 'Image is not saved until you click Upload Image.';
+      this.imageStatusMessage =
+        'Image is not saved until you click Upload Image.';
       this.imageStatusTone = 'warning';
       this.syncAdminHeader();
       return;
@@ -479,7 +525,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.syncAdminHeader();
   }
 
-  private showTemporaryImageStatus(message: string, tone: 'success' | 'info', durationMs = 4000) {
+  private showTemporaryImageStatus(
+    message: string,
+    tone: 'success' | 'info',
+    durationMs = 4000,
+  ) {
     this.clearImageBannerTimeout();
     this.imageStatusMessage = message;
     this.imageStatusTone = tone;
@@ -490,7 +540,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
     }, durationMs);
   }
 
-  private showTemporaryFormStatus(message: string, tone: 'success' | 'info', durationMs = 4000) {
+  private showTemporaryFormStatus(
+    message: string,
+    tone: 'success' | 'info',
+    durationMs = 4000,
+  ) {
     this.clearFormBannerTimeout();
     this.formStatusMessage = message;
     this.formStatusTone = tone;
@@ -525,7 +579,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
     const actions: AdminHeaderAction[] = [];
     const banners: AdminHeaderBanner[] = [];
     const hasPendingSave = this.isSaving || this.hasUnsavedChanges;
-    const hasPendingUpload = this.isUploading || (!!this.croppedImageBlob && !this.isDraft);
+    const hasPendingUpload =
+      this.isUploading || (!!this.croppedImageBlob && !this.isDraft);
 
     if (hasPendingSave) {
       actions.push({
@@ -555,7 +610,12 @@ export class EditdogComponent implements OnInit, OnDestroy {
       });
     }
 
-    if (this.imageStatusMessage && (hasPendingUpload || this.imageStatusTone === 'error' || this.imageStatusTone === 'info')) {
+    if (
+      this.imageStatusMessage &&
+      (hasPendingUpload ||
+        this.imageStatusTone === 'error' ||
+        this.imageStatusTone === 'info')
+    ) {
       banners.push({
         label: 'Images',
         message: this.imageStatusMessage,
@@ -587,7 +647,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   private toPriceInputValue(value: number | null | undefined): string {
-    return typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
+    return typeof value === 'number' && Number.isFinite(value)
+      ? String(value)
+      : '';
   }
 
   private buildDogSnapshot(): string {
@@ -615,7 +677,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   get showGenderError(): boolean {
-    return this.formStatusTone === 'error' && this.dog?.gender !== true && this.dog?.gender !== false;
+    return (
+      this.formStatusTone === 'error' &&
+      this.dog?.gender !== true &&
+      this.dog?.gender !== false
+    );
   }
 
   get canDeleteDog(): boolean {
@@ -683,13 +749,18 @@ export class EditdogComponent implements OnInit, OnDestroy {
       this.activePageNames = pages
         .filter((page) => page.dogId === dogId)
         .map((page) => this.toDisplayPageName(page.pageName))
-        .filter((pageName, index, allPageNames) => allPageNames.indexOf(pageName) === index)
+        .filter(
+          (pageName, index, allPageNames) =>
+            allPageNames.indexOf(pageName) === index,
+        )
         .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
       this.selectedPageNames = this.pageOptions
         .map((page) => page.value)
         .filter((pageName) =>
           pages.some(
-            (page) => page.dogId === dogId && this.normalizePageName(page.pageName) === pageName,
+            (page) =>
+              page.dogId === dogId &&
+              this.normalizePageName(page.pageName) === pageName,
           ),
         );
       this.captureSavedSnapshot();
@@ -704,14 +775,23 @@ export class EditdogComponent implements OnInit, OnDestroy {
         (page) => this.normalizePageName(page.pageName) === pageOption.value,
       );
       const wantsPage = this.selectedPageNames.includes(pageOption.value);
-      const alreadyOnPage = existingAssignments.some((page) => page.dogId === dogId);
+      const alreadyOnPage = existingAssignments.some(
+        (page) => page.dogId === dogId,
+      );
 
       if (wantsPage === alreadyOnPage) {
         return null;
       }
 
       const updatedAssignments = wantsPage
-        ? [...existingAssignments, { dogId, pageName: pageOption.value, sortId: existingAssignments.length }]
+        ? [
+            ...existingAssignments,
+            {
+              dogId,
+              pageName: pageOption.value,
+              sortId: existingAssignments.length,
+            },
+          ]
         : existingAssignments.filter((page) => page.dogId !== dogId);
 
       return firstValueFrom(
@@ -725,7 +805,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
       );
     });
 
-    await Promise.all(pageUpdates.filter((update): update is Promise<void> => Boolean(update)));
+    await Promise.all(
+      pageUpdates.filter((update): update is Promise<void> => Boolean(update)),
+    );
   }
 
   private getSelectedPageDisplayNames(): string[] {
@@ -758,10 +840,15 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   private getAllowedSelectedPageNames(allowUnknownGender = false): string[] {
-    return this.selectedPageNames.filter((pageName) => !this.isPageSelectionBlocked(pageName, allowUnknownGender));
+    return this.selectedPageNames.filter(
+      (pageName) => !this.isPageSelectionBlocked(pageName, allowUnknownGender),
+    );
   }
 
-  private isPageSelectionBlocked(pageName: string, allowUnknownGender = false): boolean {
+  private isPageSelectionBlocked(
+    pageName: string,
+    allowUnknownGender = false,
+  ): boolean {
     const normalizedPageName = this.normalizePageName(pageName);
 
     if (normalizedPageName !== 'boys' && normalizedPageName !== 'girls') {
@@ -772,6 +859,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
       return !allowUnknownGender;
     }
 
-    return normalizedPageName === 'boys' ? this.dog.gender === false : this.dog.gender === true;
+    return normalizedPageName === 'boys'
+      ? this.dog.gender === false
+      : this.dog.gender === true;
   }
 }

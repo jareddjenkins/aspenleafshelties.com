@@ -14,7 +14,12 @@ export function app(): express.Express {
     : join(distFolder, 'index.html');
 
   const commonEngine = new CommonEngine({
-    allowedHosts: ['localhost', '127.0.0.1', 'aspenleafshelties.com', 'www.aspenleafshelties.com'],
+    allowedHosts: [
+      'localhost',
+      '127.0.0.1',
+      'aspenleafshelties.com',
+      'www.aspenleafshelties.com',
+    ],
   });
 
   server.set('view engine', 'html');

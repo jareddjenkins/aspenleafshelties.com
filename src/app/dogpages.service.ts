@@ -17,7 +17,9 @@ export class DogpagesService {
 
   getDogsForPage(page?: string): Observable<Dog[]> {
     if (!page) {
-      return throwError(() => new Error('getDogsForPage requires a page name.'));
+      return throwError(
+        () => new Error('getDogsForPage requires a page name.'),
+      );
     }
 
     return this.firestorePublicDataService.getDogsForPage(page);

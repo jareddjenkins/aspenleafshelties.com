@@ -17,8 +17,10 @@ import {
 const questionnaireEnabledRedirect = () =>
   environment.questionnaireEnabled || inject(Router).parseUrl('/contact');
 
-const questionnaireEnabledCanMatch: CanMatchFn = () => questionnaireEnabledRedirect();
-const questionnaireEnabledCanActivate: CanActivateFn = () => questionnaireEnabledRedirect();
+const questionnaireEnabledCanMatch: CanMatchFn = () =>
+  questionnaireEnabledRedirect();
+const questionnaireEnabledCanActivate: CanActivateFn = () =>
+  questionnaireEnabledRedirect();
 
 export const DOGS_ROUTES: Routes = [
   {
@@ -69,7 +71,9 @@ export const DOGS_ROUTES: Routes = [
   {
     path: 'questionnaire',
     loadComponent: () =>
-      import('./questionnaire/questionnaire.component').then((m) => m.QuestionnaireComponent),
+      import('./questionnaire/questionnaire.component').then(
+        (m) => m.QuestionnaireComponent,
+      ),
     canMatch: [questionnaireEnabledCanMatch],
     canActivate: [questionnaireEnabledCanActivate],
     data: {

@@ -1,6 +1,12 @@
 import { DOG_PAGES } from '../dog-pages';
 import { Component, OnInit } from '@angular/core';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragHandle,
+  CdkDropList,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -51,7 +57,11 @@ export class EditpagesComponent implements OnInit {
     forkJoin([pages$, dogs$]).subscribe((results) => {
       this.doglist = results[1]
         .slice()
-        .sort((a, b) => (a.rname ?? '').localeCompare(b.rname ?? '', undefined, { sensitivity: 'base' }));
+        .sort((a, b) =>
+          (a.rname ?? '').localeCompare(b.rname ?? '', undefined, {
+            sensitivity: 'base',
+          }),
+        );
       const assignments = results[0].map((item) =>
         this.addDogObjectToPage(item, this.doglist),
       );

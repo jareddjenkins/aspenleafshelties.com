@@ -31,11 +31,15 @@ export interface InquirySubmissionInput {
 export class InquirySubmissionService {
   private firestore = this.firebasePublicClientService.getFirestore();
 
-  constructor(private firebasePublicClientService: FirebasePublicClientService) {}
+  constructor(
+    private firebasePublicClientService: FirebasePublicClientService,
+  ) {}
 
   submitInquiry(input: InquirySubmissionInput): Observable<void> {
     if (!this.firestore) {
-      return throwError(() => new Error('Firebase Firestore is not configured.'));
+      return throwError(
+        () => new Error('Firebase Firestore is not configured.'),
+      );
     }
 
     return from(

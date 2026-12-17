@@ -19,7 +19,11 @@ export class FirebaseAppService {
 
   private createApp(): FirebaseApp | null {
     const firebaseConfig = environment.firebase;
-    if (!firebaseConfig?.apiKey || !firebaseConfig?.appId || !firebaseConfig?.projectId) {
+    if (
+      !firebaseConfig?.apiKey ||
+      !firebaseConfig?.appId ||
+      !firebaseConfig?.projectId
+    ) {
       return null;
     }
 

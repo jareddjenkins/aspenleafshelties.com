@@ -7,7 +7,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { Observable } from 'rxjs';
 
-import { AdminAuthService, AdminSessionState } from '../../auth/admin-auth.service';
+import {
+  AdminAuthService,
+  AdminSessionState,
+} from '../../auth/admin-auth.service';
 import { AdminHeaderService, AdminHeaderState } from './admin-header.service';
 import { ListdogsComponent } from './listdogs/listdogs.component';
 
@@ -47,7 +50,8 @@ export class AdminComponent {
     this.errorMessage = '';
 
     try {
-      const redirectUrl = this.activatedRoute.snapshot.queryParamMap.get('redirect');
+      const redirectUrl =
+        this.activatedRoute.snapshot.queryParamMap.get('redirect');
       await this.adminAuthService.signInWithGoogle(redirectUrl);
 
       if (this.activatedRoute.snapshot.queryParamMap.has('redirect')) {
@@ -59,7 +63,8 @@ export class AdminComponent {
         });
       }
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'Unable to sign in.';
+      this.errorMessage =
+        error instanceof Error ? error.message : 'Unable to sign in.';
     }
   }
 
@@ -69,7 +74,8 @@ export class AdminComponent {
     try {
       await this.adminAuthService.signOut();
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'Unable to sign out.';
+      this.errorMessage =
+        error instanceof Error ? error.message : 'Unable to sign out.';
     }
   }
 
@@ -82,7 +88,11 @@ export class AdminComponent {
 
     switch (navItem) {
       case 'dogs':
-        return currentPath === '/admin' || (currentPath.startsWith('/admin/editdog/') && currentPath !== '/admin/editdog/new');
+        return (
+          currentPath === '/admin' ||
+          (currentPath.startsWith('/admin/editdog/') &&
+            currentPath !== '/admin/editdog/new')
+        );
       case 'pages':
         return currentPath === '/admin/pages';
       case 'create':
