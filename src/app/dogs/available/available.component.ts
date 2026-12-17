@@ -19,21 +19,20 @@ export class AvailableComponent {
       dogs: this.route.snapshot.data['companionPuppies'] ?? [],
       emptyTitle: 'No companion puppies right now.',
       emptyMessage:
-        'We would be happy to talk through timing and upcoming companion placements.',
+        'Thinking ahead to a future litter? We’d love to hear about your family.',
     },
     {
       label: 'Show',
       dogs: this.route.snapshot.data['showPuppies'] ?? [],
       emptyTitle: 'No show puppies right now.',
-      emptyMessage:
-        'Please check back for future evaluations and upcoming litters.',
+      emptyMessage: 'We’ll share updates here as we evaluate our puppies.',
     },
     {
       label: 'Adults',
       dogs: this.route.snapshot.data['adults'] ?? [],
       emptyTitle: 'No adults available right now.',
       emptyMessage:
-        'Adult opportunities are uncommon, but we update this page when the right match becomes available.',
+        'We rarely place an adult. When we do, it’s usually with a family we already know.',
     },
   ];
 }

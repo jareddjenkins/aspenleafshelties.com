@@ -1,17 +1,16 @@
 <section class="container section stack public-page questionnaire-container">
   <div class="stack prose">
     <h1>Aspenleaf questionnaire</h1>
-    <p>We review each inquiry personally and generally get back to you within 24–72 hours.</p>
+    <p>We’d love to hear what you’re hoping for in a Sheltie. We read every questionnaire ourselves and usually reply within 24–72 hours.</p>
   </div>
 
   @if (submissionState === 'success') {
     <mat-card>
       <mat-card-content class="stack prose">
         <p class="eyebrow">Received</p>
-        <h2>Thank you for reaching out.</h2>
+        <h2>Thank you for telling us about your family.</h2>
         <p>
-          Aspenleaf has received your questionnaire and will review it carefully before following up about fit, timing,
-          and next steps.
+          We’ve received your questionnaire. We’ll read it and get back to you about timing and possible matches.
         </p>
       </mat-card-content>
     </mat-card>
@@ -100,8 +99,8 @@
             <textarea matInput rows="4" formControlName="homeSummary"
               placeholder="Share a little about your home and what you are hoping for"></textarea>
             <mat-hint>
-              You might share who lives in your home, your setup, how much time a dog may be alone, temperament or
-              activity hopes, and anything else you'd like us to know.
+              Who lives with you? How long would your dog usually be home alone? Tell us what you’d like
+              to do together and what kind of temperament would suit you.
             </mat-hint>
             @if (showError('homeSummary')) {
               <mat-error>Please keep this response under 600 characters.</mat-error>

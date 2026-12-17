@@ -7,7 +7,6 @@ const pages = [
   ['/home/', 'home'],
   ['/about/', 'about'],
   ['/contact/', 'contact'],
-  ['/resources/', 'resources'],
   ['/our-shelties/', 'our-shelties'],
   ['/available/', 'available'],
   ['/getting-a-sheltie/', 'getting-a-sheltie'],
@@ -45,6 +44,16 @@ for (const [path, component] of pages) {
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
   });
 }
+
+test('retired resource links lead home', async ({ request, page }) => {
+  for (const path of ['/resources', '/resources/']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    expect(new URL(response.headers().location, response.url()).pathname).toBe('/');
+  }
+  await loadPage(page, '/');
+  await expect(page.locator('a[href^="/resources"]')).toHaveCount(0);
+});
 
 test('mobile menu opens, closes with Escape and navigates to the FAQ', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
