@@ -9,10 +9,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { ImageCropperComponent } from 'ngx-image-cropper';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, from, of, switchMap } from 'rxjs';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { PedigreeEditorComponent } from './pedigree-editor.component';
+import { pedigreeLink } from '../../model/pedigree';
 import { Dog } from '../../model/dog';
 import { DogStatus } from '../../model/dog';
 import { DogService } from '../../../dog.service';
@@ -36,6 +38,7 @@ import { DogsComponent } from '../../dogs.component';
   imports: [
     DatePipe,
     DogsComponent,
+    PedigreeEditorComponent,
     FormsModule,
     ImageCropperComponent,
     MatButtonModule,
@@ -63,8 +66,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
   private formBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private imageBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private savedSnapshot = '';
-  private savedSireName = '';
-  private savedDamName = '';
+  pedigreeFile: File | null = null;
 
   readonly imageFor = getPreferredDogImage;
   readonly fallbackImage = DEFAULT_DOG_IMAGE_URL;
@@ -158,25 +160,24 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.isSaving = true;
     this.restoreFormStatusBanner();
     this.syncAdminHeader();
-    const dog = {
-      ...this.dog,
-      sireId:
-        this.dog.sireName.trim() === this.savedSireName
-          ? this.dog.sireId
-          : null,
-      damId:
-        this.dog.damName.trim() === this.savedDamName ? this.dog.damId : null,
-    };
-    const saveRequest = this.isDraft
-      ? this.firestoreAdminDataService.addDog(dog)
-      : this.firestoreAdminDataService.updateDog(dog);
+    const dog = { ...this.dog };
+    const file = this.pedigreeFile;
+    const imageCheck = file ? from(this.loadImage(file)) : of(null);
+    const saveRequest = imageCheck.pipe(
+      switchMap(() =>
+        this.isDraft
+          ? this.firestoreAdminDataService.addDog(dog, file)
+          : this.firestoreAdminDataService.updateDog(dog, file),
+      ),
+    );
 
     saveRequest.subscribe({
       next: async (savedDog) => {
         const wasDraft = this.isDraft;
+        this.pedigreeFile = null;
+        this.dog = savedDog;
         try {
           await this.persistPageAssignments(savedDog.id);
-          this.dog = savedDog;
           this.activePageNames = this.getSelectedPageDisplayNames();
           if (wasDraft) {
             this.isDraft = false;
@@ -570,8 +571,6 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   private captureSavedSnapshot() {
-    this.savedSireName = this.dog?.sireName?.trim() ?? '';
-    this.savedDamName = this.dog?.damName?.trim() ?? '';
     this.savedSnapshot = this.buildDogSnapshot();
     this.hasUnsavedChanges = false;
   }
@@ -663,6 +662,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
       price: this.dogPrice ?? '',
       sireName: this.dog?.sireName ?? '',
       damName: this.dog?.damName ?? '',
+      sireId: this.dog?.sireId,
+      damId: this.dog?.damId,
+      pedigreeUrl: this.dog?.pedigreeUrl ?? '',
+      pedigreeImageUrl: this.dog?.pedigreeImageUrl ?? '',
+      ancestors: this.dog?.ancestors ?? [],
       comments: this.dog?.comments ?? '',
       accomplishments: this.dog?.accomplishments,
       pageNames: this.selectedPageNames,
@@ -706,6 +710,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
     if (this.dog?.gender !== true && this.dog?.gender !== false) {
       return 'Gender is required.';
+    }
+
+    if (this.dog.pedigreeUrl?.trim() && !pedigreeLink(this.dog.pedigreeUrl)) {
+      return 'Enter the full pedigree address starting with https:// or http://.';
     }
 
     if (this.dog.accomplishments.some((entry) => !entry.title.trim())) {

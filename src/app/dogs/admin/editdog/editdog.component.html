@@ -4,7 +4,7 @@
     <div class="editor">
       <details class="panel" open>
         <summary>Dog details</summary>
-        <form class="dog-form">
+        <form class="field-grid">
           <mat-form-field appearance="outline">
             <mat-label>Registered name</mat-label>
             <input
@@ -52,29 +52,8 @@
             <mat-hint>{{ dog.dob | date: 'longDate' }}</mat-hint>
           </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Sire</mat-label>
-            <input
-              matInput
-              type="text"
-              [(ngModel)]="dog.sireName"
-              name="sire"
-              placeholder="Sire name"
-              (ngModelChange)="markUnsavedChanges()"
-            />
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Dam</mat-label>
-            <input
-              matInput
-              type="text"
-              [(ngModel)]="dog.damName"
-              name="dam"
-              placeholder="Dam name"
-              (ngModelChange)="markUnsavedChanges()"
-            />
-          </mat-form-field>
+          <app-pedigree-editor class="dog-form__field-full" [dog]="dog" [saving]="isSaving"
+            (changed)="markUnsavedChanges()" (fileChanged)="pedigreeFile = $event; markUnsavedChanges()" />
 
           <mat-form-field appearance="outline" class="dog-form__field-full">
             <mat-label>Description</mat-label>
@@ -114,7 +93,7 @@
 
           <div class="dog-form__field-full">
             <h3>Site pages</h3>
-            <div class="edit-form-section__checkbox-group">
+            <div class="field-grid">
               @for (page of pageOptions; track page.value) {
                 <mat-checkbox
                   [checked]="isPageSelected(page.value)"
@@ -134,7 +113,7 @@
               Add accomplishment
             </button>
             @for (entry of dog.accomplishments; track entry; let i = $index) {
-              <fieldset class="dog-form" [disabled]="isSaving">
+              <fieldset class="field-grid" [disabled]="isSaving">
                 <legend>Accomplishment {{ i + 1 }}</legend>
                 <mat-form-field appearance="outline">
                   <mat-label>Achievement</mat-label>

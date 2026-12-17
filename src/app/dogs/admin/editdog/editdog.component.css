@@ -1,5 +1,6 @@
 .editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--layout-gap);
   align-items: start;
 }
@@ -9,13 +10,6 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: var(--section-space);
   }
-}
-
-.dog-form,
-.edit-form-section__checkbox-group {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 0.5rem var(--layout-gap);
 }
 
 .dog-form__field-full {

@@ -255,6 +255,12 @@ img.photo {
   font: var(--mat-sys-body-medium);
 }
 
+.admin-route .field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem var(--layout-gap);
+}
+
 .admin-route .field-row {
   display: flex;
   align-items: center;

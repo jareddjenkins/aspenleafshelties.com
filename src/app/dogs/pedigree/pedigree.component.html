@@ -1,0 +1,45 @@
+<ng-template #relative let-position>
+  @let entry = ancestor(dog, position);
+  <div class="relative">
+    <span class="eyebrow">{{ role(position) }}</span>
+    @if (entry.dogId && entry.name) {
+      <a class="text-link standalone-link" [routerLink]="['/detail', entry.dogId]">{{ entry.name }}</a>
+    } @else {
+      <span>{{ entry.name }}</span>
+    }
+  </div>
+  @if (position.length < 3) {
+    @for (side of branches; track side.position) {
+      @let parent = position + side.position;
+      @if (hasBranch(parent)) {
+        <div class="generation">
+          <ng-container *ngTemplateOutlet="relative; context: { $implicit: parent }" />
+        </div>
+      }
+    }
+  }
+</ng-template>
+
+<section class="stack">
+  <h2>Pedigree</h2>
+  @if (dog.ancestors?.length) {
+    <div class="branches">
+      @for (branch of branches; track branch.position) {
+        @if (hasBranch(branch.position)) {
+          <div class="branch">
+            <ng-container *ngTemplateOutlet="relative; context: { $implicit: branch.position }" />
+          </div>
+        }
+      }
+    </div>
+  }
+  @if (dog.pedigreeImageUrl) {
+    <a class="text-link image" [href]="dog.pedigreeImageUrl" target="_blank" rel="noopener noreferrer">
+      <img [src]="dog.pedigreeImageUrl" [alt]="'Pedigree for ' + dog.cname" loading="lazy">
+      Open full-size image
+    </a>
+  }
+  @if (pedigreeLink(dog.pedigreeUrl); as link) {
+    <div><a class="text-link standalone-link" [href]="link" target="_blank" rel="noopener noreferrer">View online pedigree</a></div>
+  }
+</section>

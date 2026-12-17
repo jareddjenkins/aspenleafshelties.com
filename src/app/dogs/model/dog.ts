@@ -1,3 +1,5 @@
+import type { Ancestor } from './pedigree';
+
 export type DogStatus = 'reserved' | 'sold' | null;
 
 export interface Accomplishment {
@@ -11,6 +13,10 @@ export interface Dog {
   cname: string;
   comments: string;
   accomplishments: Accomplishment[];
+  ancestors?: Ancestor[];
+  pedigreeUrl?: string;
+  pedigreeImageUrl?: string;
+  pedigreeImagePath?: string;
   createdAt?: Date | null;
   dob: Date | null;
   damId: string | null;

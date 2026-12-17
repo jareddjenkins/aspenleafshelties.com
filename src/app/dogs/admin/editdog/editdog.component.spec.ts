@@ -1,3 +1,5 @@
+import { By } from '@angular/platform-browser';
+import { PedigreeEditorComponent } from './pedigree-editor.component';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRoute,
@@ -11,7 +13,8 @@ import { DogpagesService } from '../../../dogpages.service';
 import { FirestoreAdminDataService } from '../../../firebase/firestore-admin-data.service';
 import { EditdogComponent } from './editdog.component';
 
-describe('EditdogComponent accomplishments', () => {
+describe('EditdogComponent', () => {
+  let pedigree: PedigreeEditorComponent;
   let editor: EditdogComponent;
   let updateDog: jasmine.Spy;
 
@@ -46,6 +49,9 @@ describe('EditdogComponent accomplishments', () => {
     const fixture = TestBed.createComponent(EditdogComponent);
     editor = fixture.componentInstance;
     fixture.detectChanges();
+    pedigree = fixture.debugElement.query(
+      By.directive(PedigreeEditorComponent),
+    ).componentInstance;
   });
 
   it('rejects an empty title and tracks removal of an unsaved entry', () => {
@@ -73,14 +79,44 @@ describe('EditdogComponent accomplishments', () => {
           { title: 'First win', date: '', note: '' },
         ],
       }),
+      null,
     );
   });
 
   it('clears only the link for a renamed parent', () => {
-    editor.dog.sireName = 'Another sire';
+    pedigree.update('s', 'Another sire');
     editor.save();
     expect(updateDog).toHaveBeenCalledWith(
       jasmine.objectContaining({ sireId: null, damId: 'mother' }),
+      null,
     );
+  });
+
+  it('keeps a partial branch without requiring another dog record', () => {
+    pedigree.update('dds', 'Great-grandsire');
+    expect(editor.hasUnsavedChanges).toBeTrue();
+    editor.save();
+    expect(updateDog).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        ancestors: [{ position: 'dds', name: 'Great-grandsire', dogId: null }],
+      }),
+      null,
+    );
+  });
+
+  it('unlinks a profile when its name is replaced and tracks removal', () => {
+    pedigree.update('dd', { ...editor.dog, id: 'ancestor' });
+    expect(editor.dog.ancestors[0].dogId).toBe('ancestor');
+    pedigree.update('dd', 'Another name');
+    expect(editor.dog.ancestors[0].dogId).toBeNull();
+    pedigree.update('dd', '');
+    expect(editor.hasUnsavedChanges).toBeFalse();
+  });
+
+  it('blocks an unsafe pedigree address before saving', () => {
+    editor.dog.pedigreeUrl = 'javascript:alert(1)';
+    editor.save();
+    expect(updateDog).not.toHaveBeenCalled();
+    expect(editor.formStatusMessage).toContain('pedigree');
   });
 });

@@ -1,0 +1,33 @@
+:host, .stack {
+  min-width: 0;
+}
+
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+fieldset {
+  display: grid;
+  border: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  margin-bottom: 0.75rem;
+}
+
+input[type="file"] {
+  display: block;
+  margin-block: 0.75rem;
+  max-width: 100%;
+}
+
+img {
+  max-height: 14rem;
+}
+
+[role="alert"] {
+  color: var(--mat-sys-error);
+}

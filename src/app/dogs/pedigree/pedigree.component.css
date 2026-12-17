@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  padding-top: var(--layout-gap);
+}
+
+.branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: var(--layout-gap);
+}
+
+.relative {
+  display: grid;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+
+.branch > .relative {
+  font: var(--mat-sys-title-large);
+}
+
+.generation {
+  margin-block-start: 0.75rem;
+  margin-inline-start: 0.4rem;
+  border-inline-start: 2px solid var(--mat-sys-outline-variant);
+  padding-inline-start: 1rem;
+}
+
+.image img {
+  margin-bottom: 0.5rem;
+  max-height: 42rem;
+  object-fit: contain;
+  object-position: left;
+}

@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 
 import { Dog } from './model/dog';
+import { ancestor, branches, role } from './model/pedigree';
+import { PedigreeComponent } from './pedigree/pedigree.component';
 import {
   DEFAULT_DOG_IMAGE_URL,
   getPreferredDogImage,
@@ -13,7 +15,7 @@ import {
   selector: 'app-dogs',
   templateUrl: './dogs.component.html',
   styleUrls: ['./dogs.component.css'],
-  imports: [DatePipe, CurrencyPipe, RouterLink],
+  imports: [PedigreeComponent, DatePipe, CurrencyPipe, RouterLink],
   standalone: true,
 })
 export class DogsComponent implements OnChanges {
@@ -108,12 +110,24 @@ export class DogsComponent implements OnChanges {
     return this.normalizedText(this.dog?.cname);
   }
 
-  get sireName(): string {
-    return this.normalizedText(this.dog?.sireName);
+  get showPedigree(): boolean {
+    return (
+      this.clickTarget === 'none' &&
+      !!(
+        this.dog.ancestors?.length ||
+        this.dog.pedigreeImageUrl ||
+        this.dog.pedigreeUrl
+      )
+    );
   }
 
-  get damName(): string {
-    return this.normalizedText(this.dog?.damName);
+  readonly role = role;
+
+  get parents() {
+    if (this.showPedigree && this.dog.ancestors?.length) return [];
+    return branches
+      .map((branch) => ancestor(this.dog, branch.position))
+      .filter((parent) => parent.name?.trim());
   }
 
   get comments(): string {

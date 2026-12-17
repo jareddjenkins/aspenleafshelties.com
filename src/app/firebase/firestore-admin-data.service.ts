@@ -19,11 +19,13 @@ import {
 import { from, Observable } from 'rxjs';
 
 import { Dog } from '../dogs/model/dog';
+import { cleanAncestors, pedigreeLink } from '../dogs/model/pedigree';
 import { DogPageDocument, PageAssignment } from '../pages';
 import { FirebaseAdminClientService } from './firebase-admin-client.service';
 import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
 
 type FirestoreDogPayloadValue =
+  | Dog['ancestors']
   | Dog['accomplishments']
   | string
   | number
@@ -49,12 +51,12 @@ export class FirestoreAdminDataService {
     FirebaseAdminClientService,
   );
 
-  addDog(dog: Dog): Observable<Dog> {
-    return from(this.createDog(dog));
+  addDog(dog: Dog, image?: File | null): Observable<Dog> {
+    return from(this.saveDog(dog, true, image));
   }
 
-  updateDog(dog: Dog): Observable<Dog> {
-    return from(this.saveDog(dog));
+  updateDog(dog: Dog, image?: File | null): Observable<Dog> {
+    return from(this.saveDog(dog, false, image));
   }
 
   uploadDogImage(
@@ -79,36 +81,68 @@ export class FirestoreAdminDataService {
     return from(this.removeDog(id));
   }
 
-  private async createDog(dog: Dog): Promise<Dog> {
+  private async saveDog(
+    dog: Dog,
+    create: boolean,
+    image?: File | null,
+  ): Promise<Dog> {
     const firestore = this.requireFirestore();
-    const dogRef = doc(collection(firestore, 'dogs'));
-    const nextDog: Dog = {
+    const dogs = collection(firestore, 'dogs');
+    const dogRef = create ? doc(dogs) : doc(dogs, dog.id);
+    const next = {
       ...dog,
       id: dogRef.id,
+      ancestors: cleanAncestors(dog.ancestors),
+      pedigreeUrl: pedigreeLink(dog.pedigreeUrl),
     };
+    this.validateDogForSave(next);
 
-    this.validateDogForSave(nextDog);
-    await setDoc(
-      dogRef,
-      this.toDogPayload(nextDog, {
-        includeCreatedAt: true,
-        removeMissingFields: false,
-      }),
-    );
-    return nextDog;
+    const previousPath = dog.pedigreeImagePath;
+    let uploadedPath = '';
+    try {
+      if (image) {
+        const file = ref(
+          this.requireStorage(),
+          `dogs/${next.id}/pedigree/${doc(dogs).id}`,
+        );
+        await uploadBytes(file, image, { contentType: image.type });
+        uploadedPath = file.fullPath;
+        next.pedigreeImagePath = uploadedPath;
+        next.pedigreeImageUrl = await getDownloadURL(file);
+      } else if (!next.pedigreeImageUrl) {
+        next.pedigreeImagePath = '';
+      }
+
+      await setDoc(
+        dogRef,
+        this.toDogPayload(next, {
+          includeCreatedAt: create,
+          removeMissingFields: !create,
+        }),
+        { merge: !create },
+      );
+    } catch (error) {
+      if (uploadedPath) await this.discardPedigreeImage(uploadedPath);
+      throw error;
+    }
+
+    if (
+      previousPath?.startsWith(`dogs/${next.id}/pedigree/`) &&
+      previousPath !== next.pedigreeImagePath
+    ) {
+      await this.discardPedigreeImage(previousPath);
+    }
+    return next;
   }
 
-  private async saveDog(dog: Dog): Promise<Dog> {
-    const firestore = this.requireFirestore();
-    this.validateDogForSave(dog);
-    await setDoc(
-      doc(firestore, 'dogs', dog.id),
-      this.toDogPayload(dog, { removeMissingFields: true }),
-      {
-        merge: true,
-      },
-    );
-    return dog;
+  private async discardPedigreeImage(path: string) {
+    try {
+      await deleteObject(ref(this.requireStorage(), path));
+    } catch (error) {
+      if (!this.isStorageObjectMissingError(error)) {
+        console.warn('Unable to remove unused pedigree image.', error);
+      }
+    }
   }
 
   private async uploadProfileImage(
@@ -234,6 +268,7 @@ export class FirestoreAdminDataService {
     if (dogSnapshot.exists()) {
       const dogData = dogSnapshot.data() as Partial<Dog>;
       const imagePaths = [
+        dogData.pedigreeImagePath,
         dogData.profileCardImagePath,
         dogData.profileDetailImagePath,
         this.extractStoragePathFromUrl(dogData.profileCardImageUrl),
@@ -274,6 +309,24 @@ export class FirestoreAdminDataService {
       })),
       updatedAt: serverTimestamp(),
     };
+
+    if (dog.ancestors?.length) {
+      payload['ancestors'] = dog.ancestors;
+    } else if (removeMissingFields) {
+      payload['ancestors'] = deleteField();
+    }
+    for (const field of [
+      'pedigreeUrl',
+      'pedigreeImageUrl',
+      'pedigreeImagePath',
+    ] as const) {
+      this.setOptionalTextField(
+        payload,
+        field,
+        dog[field],
+        removeMissingFields,
+      );
+    }
 
     this.setOptionalTextField(
       payload,

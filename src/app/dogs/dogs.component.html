@@ -57,7 +57,8 @@
         }
       }
 
-      @if (hasDob || sireName || damName) {
+      @let visibleParents = parents;
+      @if (hasDob || visibleParents.length) {
         <dl class="dog-card__facts">
           @if (hasDob) {
             <div>
@@ -65,20 +66,23 @@
               <dd>{{ dog.dob | date: 'longDate' }}</dd>
             </div>
           }
-          @if (sireName) {
+          @for (parent of visibleParents; track parent.position) {
             <div>
-              <dt>Sire</dt>
-              <dd>{{ sireName }}</dd>
-            </div>
-          }
-          @if (damName) {
-            <div>
-              <dt>Dam</dt>
-              <dd>{{ damName }}</dd>
+              <dt>{{ role(parent.position) }}</dt>
+              <dd>
+                @if (clickTarget === 'none' && parent.dogId) {
+                  <a class="text-link standalone-link" [routerLink]="['/detail', parent.dogId]">{{ parent.name }}</a>
+                } @else {
+                  {{ parent.name }}
+                }
+              </dd>
             </div>
           }
         </dl>
       }
     </div>
+    @if (showPedigree) {
+      <app-pedigree [dog]="dog" />
+    }
   </article>
 }
