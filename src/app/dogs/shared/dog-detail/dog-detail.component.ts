@@ -1,8 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, Input, inject } from '@angular/core';
 
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { Dog } from '../../model/dog';
@@ -20,22 +19,31 @@ import {
   imports: [DogsComponent, RouterLink],
   standalone: true,
 })
-export class DogDetailComponent {
+export class DogDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
   private readonly titleService = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
 
-  dog: Dog | undefined;
+  @Input() dog: Dog | undefined;
+
+  showInput = false;
   fromAvailable = false;
 
-  constructor() {
-    this.route.data.pipe(takeUntilDestroyed()).subscribe((data) => {
-      this.dog = data['dog'];
-      this.fromAvailable =
-        this.route.snapshot.queryParamMap.get('from') === 'available';
-      this.updateSeoForDog(this.dog);
-    });
+  ngOnInit(): void {
+    this.dog = this.route.snapshot.data['dog'];
+    this.fromAvailable =
+      this.route.snapshot.queryParamMap.get('from') === 'available';
+    this.updateSeoForDog(this.dog);
+  }
+
+  goBack(): void {
+    this.location.back();
+  }
+
+  public toggleInput() {
+    this.showInput = !this.showInput;
   }
 
   private updateSeoForDog(dog: Dog | undefined) {

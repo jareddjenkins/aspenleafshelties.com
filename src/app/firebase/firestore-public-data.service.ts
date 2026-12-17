@@ -11,7 +11,6 @@ import {
 import { from, Observable, of } from 'rxjs';
 
 import { Dog } from '../dogs/model/dog';
-import { cleanAncestors, pedigreeLink } from '../dogs/model/pedigree';
 import { DogPageDocument, PageAssignment } from '../pages';
 import { FirebasePublicClientService } from './firebase-public-client.service';
 import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
@@ -21,12 +20,9 @@ type DogDate = { toDate?: () => Date } | string | null;
 type FirestoreDogDocument = {
   rname?: string | null;
   cname?: string | null;
+  pedigreeUrl?: string;
   comments?: string | null;
   accomplishments?: Dog['accomplishments'];
-  ancestors?: Dog['ancestors'];
-  pedigreeUrl?: string;
-  pedigreeImageUrl?: string;
-  pedigreeImagePath?: string;
   dob?: DogDate;
   createdAt?: DogDate;
   gender?: number | null;
@@ -192,11 +188,8 @@ export class FirestorePublicDataService {
       id,
       rname: this.normalizeText(data.rname),
       cname: this.normalizeText(data.cname),
+      pedigreeUrl: this.normalizeText(data.pedigreeUrl),
       comments: this.normalizeText(data.comments),
-      ancestors: cleanAncestors(data.ancestors),
-      pedigreeUrl: pedigreeLink(data.pedigreeUrl),
-      pedigreeImageUrl: this.normalizeImageUrl(data.pedigreeImageUrl),
-      pedigreeImagePath: this.normalizeText(data.pedigreeImagePath),
       accomplishments: Array.isArray(data.accomplishments)
         ? data.accomplishments
             .map((entry) => ({
