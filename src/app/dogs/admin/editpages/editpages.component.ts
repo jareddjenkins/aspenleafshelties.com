@@ -1,6 +1,12 @@
 import { DOG_PAGES } from '../dog-pages';
-import { Component, OnInit } from '@angular/core';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { Component, OnInit, inject } from '@angular/core';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragHandle,
+  CdkDropList,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -32,26 +38,28 @@ import { Router } from '@angular/router';
   standalone: true,
 })
 export class EditpagesComponent implements OnInit {
+  private readonly dogpagesService = inject(DogpagesService);
+  private readonly dogService = inject(DogService);
+  private readonly firestoreAdminDataService = inject(
+    FirestoreAdminDataService,
+  );
+  private readonly router = inject(Router);
+
   readonly sections = DOG_PAGES;
   readonly pages: Record<string, PageListItem[]> = {};
   readonly dogSearch: Record<string, string> = {};
   doglist: Dog[] = [];
-
-  constructor(
-    private dogpagesService: DogpagesService,
-    private dogService: DogService,
-    private firestoreAdminDataService: FirestoreAdminDataService,
-    private router: Router,
-  ) {}
 
   ngOnInit() {
     const dogs$ = this.dogService.getDogs();
     const pages$ = this.dogpagesService.getDogPages();
 
     forkJoin([pages$, dogs$]).subscribe((results) => {
-      this.doglist = results[1]
-        .slice()
-        .sort((a, b) => (a.rname ?? '').localeCompare(b.rname ?? '', undefined, { sensitivity: 'base' }));
+      this.doglist = results[1].slice().sort((a, b) =>
+        (a.rname ?? '').localeCompare(b.rname ?? '', undefined, {
+          sensitivity: 'base',
+        }),
+      );
       const assignments = results[0].map((item) =>
         this.addDogObjectToPage(item, this.doglist),
       );

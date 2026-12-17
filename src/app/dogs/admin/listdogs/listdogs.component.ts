@@ -1,5 +1,5 @@
 import { DOG_PAGES } from '../dog-pages';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -61,6 +61,9 @@ type DogStatusFilter = 'none' | 'reserved' | 'sold';
   standalone: true,
 })
 export class ListdogsComponent implements OnInit {
+  private readonly dogService = inject(DogService);
+  private readonly dogpagesService = inject(DogpagesService);
+
   readonly pageFilterOptions = [
     'No page assigned',
     ...DOG_PAGES.map((page) => page.label),
@@ -88,11 +91,6 @@ export class ListdogsComponent implements OnInit {
   private pageFilters$ = new BehaviorSubject<string[]>([]);
   private dogPagesVersion$ = new BehaviorSubject<number>(0);
 
-  constructor(
-    private dogService: DogService,
-    private dogpagesService: DogpagesService,
-  ) {}
-
   ngOnInit(): void {
     this.getDogs();
     this.getDogPages();
@@ -110,8 +108,8 @@ export class ListdogsComponent implements OnInit {
       this.pageFilters$,
       this.dogPagesVersion$,
     ]).pipe(
-      map(([dogs, query, sortField, sortDirection, selectedGenderFilters, selectedStatusFilters, selectedPageFilters]) =>
-        this.filterAndSortDogs(
+      map(
+        ([
           dogs,
           query,
           sortField,
@@ -119,7 +117,16 @@ export class ListdogsComponent implements OnInit {
           selectedGenderFilters,
           selectedStatusFilters,
           selectedPageFilters,
-        ),
+        ]) =>
+          this.filterAndSortDogs(
+            dogs,
+            query,
+            sortField,
+            sortDirection,
+            selectedGenderFilters,
+            selectedStatusFilters,
+            selectedPageFilters,
+          ),
       ),
     );
   }
@@ -149,7 +156,9 @@ export class ListdogsComponent implements OnInit {
   onGenderFilterChange(value: DogGenderFilter, checked: boolean): void {
     const nextFilters = checked
       ? [...this.selectedGenderFilters, value]
-      : this.selectedGenderFilters.filter((filterValue) => filterValue !== value);
+      : this.selectedGenderFilters.filter(
+          (filterValue) => filterValue !== value,
+        );
 
     this.selectedGenderFilters = nextFilters;
     this.genderFilters$.next(nextFilters);
@@ -158,7 +167,9 @@ export class ListdogsComponent implements OnInit {
   onStatusFilterChange(value: DogStatusFilter, checked: boolean): void {
     const nextFilters = checked
       ? [...this.selectedStatusFilters, value]
-      : this.selectedStatusFilters.filter((filterValue) => filterValue !== value);
+      : this.selectedStatusFilters.filter(
+          (filterValue) => filterValue !== value,
+        );
 
     this.selectedStatusFilters = nextFilters;
     this.statusFilters$.next(nextFilters);
@@ -167,7 +178,9 @@ export class ListdogsComponent implements OnInit {
   onPageFilterChange(pageName: string, checked: boolean): void {
     const nextFilters = checked
       ? [...this.selectedPageFilters, pageName]
-      : this.selectedPageFilters.filter((filterName) => filterName !== pageName);
+      : this.selectedPageFilters.filter(
+          (filterName) => filterName !== pageName,
+        );
 
     this.selectedPageFilters = nextFilters;
     this.pageFilters$.next(nextFilters);
@@ -279,15 +292,21 @@ export class ListdogsComponent implements OnInit {
       : dogs;
 
     const genderFilteredDogs = selectedGenderFilters.length
-      ? textFilteredDogs.filter((dog) => this.matchesGenderFilters(dog, selectedGenderFilters))
+      ? textFilteredDogs.filter((dog) =>
+          this.matchesGenderFilters(dog, selectedGenderFilters),
+        )
       : textFilteredDogs;
 
     const statusFilteredDogs = selectedStatusFilters.length
-      ? genderFilteredDogs.filter((dog) => this.matchesStatusFilters(dog, selectedStatusFilters))
+      ? genderFilteredDogs.filter((dog) =>
+          this.matchesStatusFilters(dog, selectedStatusFilters),
+        )
       : genderFilteredDogs;
 
     const pageFilteredDogs = selectedPageFilters.length
-      ? statusFilteredDogs.filter((dog) => this.matchesPageFilters(dog.id, selectedPageFilters))
+      ? statusFilteredDogs.filter((dog) =>
+          this.matchesPageFilters(dog.id, selectedPageFilters),
+        )
       : statusFilteredDogs;
 
     return pageFilteredDogs
@@ -295,13 +314,21 @@ export class ListdogsComponent implements OnInit {
       .sort((a, b) => this.compareDogs(a, b, sortField, sortDirection));
   }
 
-  private compareDogs(a: Dog, b: Dog, sortField: DogSortField, sortDirection: SortDirection): number {
+  private compareDogs(
+    a: Dog,
+    b: Dog,
+    sortField: DogSortField,
+    sortDirection: SortDirection,
+  ): number {
     const direction = sortDirection === 'asc' ? 1 : -1;
     let comparison = 0;
 
     switch (sortField) {
       case 'gender':
-        comparison = this.compareStrings(this.toGenderLabel(a.gender), this.toGenderLabel(b.gender));
+        comparison = this.compareStrings(
+          this.toGenderLabel(a.gender),
+          this.toGenderLabel(b.gender),
+        );
         break;
       case 'status':
         comparison = this.compareStatus(a.status, b.status);
@@ -333,11 +360,17 @@ export class ListdogsComponent implements OnInit {
     return comparison * direction;
   }
 
-  private compareStrings(a: string | null | undefined, b: string | null | undefined): number {
+  private compareStrings(
+    a: string | null | undefined,
+    b: string | null | undefined,
+  ): number {
     return (a ?? '').localeCompare(b ?? '', undefined, { sensitivity: 'base' });
   }
 
-  private compareDates(a: Date | string | null | undefined, b: Date | string | null | undefined): number {
+  private compareDates(
+    a: Date | string | null | undefined,
+    b: Date | string | null | undefined,
+  ): number {
     const aTime = a ? new Date(a).getTime() : 0;
     const bTime = b ? new Date(b).getTime() : 0;
     return aTime - bTime;
@@ -373,7 +406,9 @@ export class ListdogsComponent implements OnInit {
       const displayName = this.toDisplayPageName(page.pageName);
       if (!existingPages.includes(displayName)) {
         existingPages.push(displayName);
-        existingPages.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+        existingPages.sort((a, b) =>
+          a.localeCompare(b, undefined, { sensitivity: 'base' }),
+        );
         pageMap.set(page.dogId, existingPages);
       }
     }
@@ -385,17 +420,26 @@ export class ListdogsComponent implements OnInit {
     return this.dogPages.get(dogId) ?? [];
   }
 
-  private matchesGenderFilters(dog: Dog, selectedGenderFilters: DogGenderFilter[]): boolean {
+  private matchesGenderFilters(
+    dog: Dog,
+    selectedGenderFilters: DogGenderFilter[],
+  ): boolean {
     const gender = this.toGenderLabel(dog.gender);
     return selectedGenderFilters.includes(gender as DogGenderFilter);
   }
 
-  private matchesStatusFilters(dog: Dog, selectedStatusFilters: DogStatusFilter[]): boolean {
+  private matchesStatusFilters(
+    dog: Dog,
+    selectedStatusFilters: DogStatusFilter[],
+  ): boolean {
     const status = (dog.status ?? 'none') as DogStatusFilter;
     return selectedStatusFilters.includes(status);
   }
 
-  private matchesPageFilters(dogId: string, selectedPageFilters: string[]): boolean {
+  private matchesPageFilters(
+    dogId: string,
+    selectedPageFilters: string[],
+  ): boolean {
     const activePages = this.getDogPagesLabel(dogId);
 
     return selectedPageFilters.some((filterName) =>
@@ -435,6 +479,4 @@ export class ListdogsComponent implements OnInit {
 
     return '';
   }
-
-
 }

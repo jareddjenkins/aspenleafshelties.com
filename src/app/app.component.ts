@@ -1,6 +1,11 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnInit } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Component, OnInit, inject } from '@angular/core';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import { Meta, Title } from '@angular/platform-browser';
 import { filter } from 'rxjs/operators';
 
@@ -15,18 +20,18 @@ import { TopnavComponent } from './topnav/topnav.component';
   standalone: true,
 })
 export class AppComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly titleService = inject(Title);
+  private readonly meta = inject(Meta);
+  private readonly document = inject(DOCUMENT);
+
   private readonly siteName = 'Aspenleaf Shelties';
   private readonly siteUrl = 'https://aspenleafshelties.com';
   private readonly defaultSocialImage = `${this.siteUrl}/assets/images/aspenleafshelties.png`;
   isAdminRoute = false;
 
-  constructor(
-    private router: Router,
-    private activatedRoute: ActivatedRoute,
-    private titleService: Title,
-    private meta: Meta,
-    @Inject(DOCUMENT) private document: Document,
-  ) {
+  constructor() {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -48,7 +53,10 @@ export class AppComponent implements OnInit {
     }
 
     const data = route.pathFromRoot.reduce(
-      (mergedData, currentRoute) => ({ ...mergedData, ...currentRoute.snapshot.data }),
+      (mergedData, currentRoute) => ({
+        ...mergedData,
+        ...currentRoute.snapshot.data,
+      }),
       {},
     );
     const title = data['title'] || this.siteName;
@@ -69,16 +77,27 @@ export class AppComponent implements OnInit {
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     this.meta.updateTag({ property: 'og:site_name', content: this.siteName });
-    this.meta.updateTag({ property: 'og:image', content: this.defaultSocialImage });
-    this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+    this.meta.updateTag({
+      property: 'og:image',
+      content: this.defaultSocialImage,
+    });
+    this.meta.updateTag({
+      name: 'twitter:card',
+      content: 'summary_large_image',
+    });
     this.meta.updateTag({ name: 'twitter:title', content: title });
     this.meta.updateTag({ name: 'twitter:description', content: description });
-    this.meta.updateTag({ name: 'twitter:image', content: this.defaultSocialImage });
+    this.meta.updateTag({
+      name: 'twitter:image',
+      content: this.defaultSocialImage,
+    });
     this.upsertCanonical(url);
   }
 
   private upsertCanonical(url: string) {
-    let canonical = this.document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    let canonical = this.document.querySelector(
+      'link[rel="canonical"]',
+    ) as HTMLLinkElement | null;
     if (!canonical) {
       canonical = this.document.createElement('link');
       canonical.setAttribute('rel', 'canonical');

@@ -1,5 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { NEVER, of } from 'rxjs';
 
 import { DogService } from '../../../dog.service';
@@ -30,7 +34,9 @@ describe('EditdogComponent accomplishments', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: convertToParamMap({ id: dog.id }) } },
+          useValue: {
+            snapshot: { paramMap: convertToParamMap({ id: dog.id }) },
+          },
         },
         { provide: DogService, useValue: { getDog: () => of(dog) } },
         { provide: DogpagesService, useValue: { getDogPages: () => of([]) } },

@@ -34,7 +34,10 @@ export function resolveFirebaseEmulatorHost(host: string): string {
   }
 
   const normalizedBrowserHost = browserHost.toLowerCase();
-  if (normalizedBrowserHost === '127.0.0.1' || normalizedBrowserHost === 'localhost') {
+  if (
+    normalizedBrowserHost === '127.0.0.1' ||
+    normalizedBrowserHost === 'localhost'
+  ) {
     return host;
   }
 

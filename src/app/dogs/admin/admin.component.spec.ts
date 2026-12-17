@@ -1,24 +1,26 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { AdminAuthService } from '../../auth/admin-auth.service';
 
 import { AdminComponent } from './admin.component';
 
 describe('AdminComponent', () => {
-  let component: AdminComponent;
-  let fixture: ComponentFixture<AdminComponent>;
-
-  beforeEach(async(() => {
+  it('keeps dog management hidden when signed out', () => {
     TestBed.configureTestingModule({
       imports: [AdminComponent],
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AdminComponent);
-    component = fixture.componentInstance;
+      providers: [
+        provideRouter([]),
+        {
+          provide: AdminAuthService,
+          useValue: { sessionState$: of({ isReady: true, isSignedIn: false }) },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(AdminComponent);
+    const view: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(view.querySelector('button')).not.toBeNull();
+    expect(view.querySelector('app-listdogs')).toBeNull();
   });
 });

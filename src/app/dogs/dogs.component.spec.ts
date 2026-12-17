@@ -1,24 +1,21 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { DogsComponent } from './dogs.component';
 
 describe('DogsComponent', () => {
-  let component: DogsComponent;
-  let fixture: ComponentFixture<DogsComponent>;
-
-  beforeEach(async(() => {
+  it('preserves the available listing as the profile origin', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(DogsComponent);
-    component = fixture.componentInstance;
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('dog', { id: 'example', cname: 'Scout' });
+    fixture.componentRef.setInput('fromAvailable', true);
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const link = view.querySelector('h2 a');
+    expect(link?.textContent.trim()).toBe('Scout');
+    expect(link?.getAttribute('href')).toBe('/detail/example?from=available');
   });
 });

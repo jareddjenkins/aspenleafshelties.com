@@ -1,24 +1,19 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { MessagesComponent } from './messages.component';
 
 describe('MessagesComponent', () => {
-  let component: MessagesComponent;
-  let fixture: ComponentFixture<MessagesComponent>;
-
-  beforeEach(async(() => {
+  it('clears displayed messages', () => {
     TestBed.configureTestingModule({
       imports: [MessagesComponent],
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(MessagesComponent);
-    component = fixture.componentInstance;
+    });
+    const fixture = TestBed.createComponent(MessagesComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.componentInstance.messageService.add('Test message');
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(view.textContent).toContain('Test message');
+    view.querySelector('button').click();
+    fixture.detectChanges();
+    expect(view.textContent).not.toContain('Test message');
   });
 });

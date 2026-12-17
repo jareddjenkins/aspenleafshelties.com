@@ -13,14 +13,22 @@ export const ADMIN_ROUTES: Routes = [
     providers: [FirebaseAdminClientService, FirestoreAdminDataService],
     component: AdminComponent,
     children: [
-      { path: 'pages', component: EditpagesComponent, canActivate: [adminEditorGuard] },
+      {
+        path: 'pages',
+        component: EditpagesComponent,
+        canActivate: [adminEditorGuard],
+      },
       // A separate route gives New dog a fresh form even when another dog is open.
       {
         path: 'editdog/new',
         component: EditdogComponent,
         canActivate: [adminEditorGuard],
       },
-      { path: 'editdog/:id', component: EditdogComponent, canActivate: [adminEditorGuard] },
+      {
+        path: 'editdog/:id',
+        component: EditdogComponent,
+        canActivate: [adminEditorGuard],
+      },
     ],
   },
 ];

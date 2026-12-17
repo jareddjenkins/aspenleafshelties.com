@@ -1,5 +1,9 @@
-import { Injectable } from '@angular/core';
-import { Firestore, connectFirestoreEmulator, getFirestore } from 'firebase/firestore/lite';
+import { Injectable, inject } from '@angular/core';
+import {
+  Firestore,
+  connectFirestoreEmulator,
+  getFirestore,
+} from 'firebase/firestore/lite';
 
 import { environment } from '../../environments/environment';
 import { FirebaseAppService } from './firebase-app.service';
@@ -9,9 +13,9 @@ import { resolveFirebaseEmulatorHost } from './firebase-web-config';
   providedIn: 'root',
 })
 export class FirebasePublicClientService {
-  private firestore = this.createFirestore();
+  private readonly firebaseAppService = inject(FirebaseAppService);
 
-  constructor(private firebaseAppService: FirebaseAppService) {}
+  private firestore = this.createFirestore();
 
   isEnabled(): boolean {
     return this.firebaseAppService.isEnabled();
@@ -30,7 +34,11 @@ export class FirebasePublicClientService {
     const firestore = getFirestore(app);
     const emulatorConfig = environment.firebaseEmulators?.firestore;
     if (emulatorConfig) {
-      connectFirestoreEmulator(firestore, resolveFirebaseEmulatorHost(emulatorConfig.host), emulatorConfig.port);
+      connectFirestoreEmulator(
+        firestore,
+        resolveFirebaseEmulatorHost(emulatorConfig.host),
+        emulatorConfig.port,
+      );
     }
 
     return firestore;

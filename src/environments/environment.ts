@@ -1,4 +1,7 @@
-import { FirebaseEmulatorConfig, FirebaseWebConfig } from '../app/firebase/firebase-web-config';
+import {
+  FirebaseEmulatorConfig,
+  FirebaseWebConfig,
+} from '../app/firebase/firebase-web-config';
 import { EnvironmentConfig } from './environment-config';
 
 // Local development uses a demo Firebase project wired to the local emulators.

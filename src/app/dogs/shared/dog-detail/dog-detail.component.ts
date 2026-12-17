@@ -1,13 +1,16 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, inject } from '@angular/core';
 
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DOCUMENT, Location } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
-import { Inject } from '@angular/core';
 
 import { Dog } from '../../model/dog';
 import { DogsComponent } from '../../dogs.component';
-import { DEFAULT_DOG_IMAGE_URL, getPreferredDogImage, isUsableDogImageUrl } from '../dog-image';
+import {
+  DEFAULT_DOG_IMAGE_URL,
+  getPreferredDogImage,
+  isUsableDogImageUrl,
+} from '../dog-image';
 
 @Component({
   selector: 'app-dog-detail',
@@ -17,18 +20,16 @@ import { DEFAULT_DOG_IMAGE_URL, getPreferredDogImage, isUsableDogImageUrl } from
   standalone: true,
 })
 export class DogDetailComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly titleService = inject(Title);
+  private readonly meta = inject(Meta);
+  private readonly document = inject(DOCUMENT);
+
   @Input() dog: Dog | undefined;
 
   showInput = false;
   fromAvailable = false;
-
-  constructor(
-    private route: ActivatedRoute,
-    private location: Location,
-    private titleService: Title,
-    private meta: Meta,
-    @Inject(DOCUMENT) private document: Document,
-  ) {}
 
   ngOnInit(): void {
     this.dog = this.route.snapshot.data['dog'];
@@ -53,8 +54,11 @@ export class DogDetailComponent implements OnInit {
     const title = `${dog.rname || dog.cname} | Aspenleaf Shelties`;
     const description = `${dog.rname || dog.cname} at Aspenleaf Shelties in Dewy Rose, Georgia. View call name, pedigree details, birth date, and profile information.`;
     const preferredImage = getPreferredDogImage(dog, 'detail');
-    const imageUrl = isUsableDogImageUrl(preferredImage) ? preferredImage : DEFAULT_DOG_IMAGE_URL;
-    const canonicalUrl = this.document.location?.href?.split('#')[0].split('?')[0] || '';
+    const imageUrl = isUsableDogImageUrl(preferredImage)
+      ? preferredImage
+      : DEFAULT_DOG_IMAGE_URL;
+    const canonicalUrl =
+      this.document.location?.href?.split('#')[0].split('?')[0] || '';
 
     this.titleService.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });

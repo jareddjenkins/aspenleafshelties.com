@@ -1,28 +1,27 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { Title } from '@angular/platform-browser';
+import { provideRouter, Router } from '@angular/router';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
-  beforeEach(async(() => {
+  it('uses the route title and hides public navigation in admin', async () => {
     TestBed.configureTestingModule({
       imports: [AppComponent],
-    }).compileComponents();
-  }));
-  it('should create the app', async(() => {
+      providers: [
+        provideRouter([
+          { path: 'admin', children: [], data: { title: 'Admin' } },
+        ]),
+      ],
+    });
     const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
-  }));
-  it(`should have as title 'app'`, async(() => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app.title).toEqual('app');
-  }));
-  it('should render title in a h1 tag', async(() => {
-    const fixture = TestBed.createComponent(AppComponent);
+    const view: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
-    const compiled = fixture.debugElement.nativeElement;
-    expect(compiled.querySelector('h1').textContent).toContain(
-      'Welcome to app!',
-    );
-  }));
+    expect(view.querySelector('app-topnav')).not.toBeNull();
+    expect(view.querySelector('app-footer')).not.toBeNull();
+    await TestBed.inject(Router).navigateByUrl('/admin');
+    fixture.detectChanges();
+    expect(TestBed.inject(Title).getTitle()).toBe('Admin');
+    expect(view.querySelector('app-topnav, app-footer')).toBeNull();
+    expect(view.querySelector('main.admin-route')).not.toBeNull();
+  });
 });

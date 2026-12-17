@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -7,7 +7,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 
-import { InquirySubmissionInput, InquirySubmissionService } from '../../firebase/inquiry-submission.service';
+import {
+  InquirySubmissionInput,
+  InquirySubmissionService,
+} from '../../firebase/inquiry-submission.service';
 
 @Component({
   selector: 'app-questionnaire',
@@ -25,6 +28,9 @@ import { InquirySubmissionInput, InquirySubmissionService } from '../../firebase
   standalone: true,
 })
 export class QuestionnaireComponent {
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly inquirySubmissionService = inject(InquirySubmissionService);
+
   submissionState: 'idle' | 'submitting' | 'success' | 'error' = 'idle';
   submissionError = '';
   private formStartedAt = Date.now();
@@ -32,10 +38,22 @@ export class QuestionnaireComponent {
   private readonly repeatSubmissionDelayMs = 120000;
 
   readonly questionnaireForm = this.formBuilder.nonNullable.group({
-    primaryName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
-    email: ['', [Validators.required, Validators.email, Validators.maxLength(120)]],
-    phone: ['', [Validators.required, Validators.minLength(7), Validators.maxLength(30)]],
-    location: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
+    primaryName: [
+      '',
+      [Validators.required, Validators.minLength(2), Validators.maxLength(80)],
+    ],
+    email: [
+      '',
+      [Validators.required, Validators.email, Validators.maxLength(120)],
+    ],
+    phone: [
+      '',
+      [Validators.required, Validators.minLength(7), Validators.maxLength(30)],
+    ],
+    location: [
+      '',
+      [Validators.required, Validators.minLength(2), Validators.maxLength(80)],
+    ],
     interest: ['puppy', [Validators.required]],
     sexPreference: ['no-preference', [Validators.required]],
     colorPreference: ['no-preference', [Validators.required]],
@@ -45,11 +63,6 @@ export class QuestionnaireComponent {
     breedingContractAcknowledgement: [false, [Validators.requiredTrue]],
     website: [''],
   });
-
-  constructor(
-    private formBuilder: FormBuilder,
-    private inquirySubmissionService: InquirySubmissionService,
-  ) {}
 
   submitQuestionnaire() {
     this.submissionError = '';
@@ -69,12 +82,14 @@ export class QuestionnaireComponent {
     }
 
     if (Date.now() - this.formStartedAt < this.minimumCompletionMs) {
-      this.submissionError = 'Please take a moment to review the form before submitting.';
+      this.submissionError =
+        'Please take a moment to review the form before submitting.';
       return;
     }
 
     if (this.wasRecentlySubmitted()) {
-      this.submissionError = 'Thanks. Please wait a minute or two before sending another questionnaire.';
+      this.submissionError =
+        'Thanks. Please wait a minute or two before sending another questionnaire.';
       return;
     }
 
@@ -93,7 +108,8 @@ export class QuestionnaireComponent {
         previousSheltieOwnership: formValue.previousSheltieOwnership,
         homeSummary: formValue.homeSummary,
         returnToBreederAgreement: formValue.returnToBreederAgreement,
-        breedingContractAcknowledgement: formValue.breedingContractAcknowledgement,
+        breedingContractAcknowledgement:
+          formValue.breedingContractAcknowledgement,
       },
     };
 
@@ -108,7 +124,9 @@ export class QuestionnaireComponent {
     });
   }
 
-  private composeSummary(formValue: ReturnType<typeof this.questionnaireForm.getRawValue>): string {
+  private composeSummary(
+    formValue: ReturnType<typeof this.questionnaireForm.getRawValue>,
+  ): string {
     const summaryLines = [
       `Interest: ${formValue.interest}`,
       `Sex preference: ${formValue.sexPreference}`,
@@ -142,16 +160,26 @@ export class QuestionnaireComponent {
   }
 
   private rememberSubmission() {
-    globalThis.localStorage?.setItem('aspenleaf:lastInquiryAt', String(Date.now()));
+    globalThis.localStorage?.setItem(
+      'aspenleaf:lastInquiryAt',
+      String(Date.now()),
+    );
   }
 
   private wasRecentlySubmitted(): boolean {
-    const rawValue = globalThis.localStorage?.getItem('aspenleaf:lastInquiryAt');
+    const rawValue = globalThis.localStorage?.getItem(
+      'aspenleaf:lastInquiryAt',
+    );
     const lastSubmittedAt = rawValue ? Number(rawValue) : 0;
-    return Number.isFinite(lastSubmittedAt) && Date.now() - lastSubmittedAt < this.repeatSubmissionDelayMs;
+    return (
+      Number.isFinite(lastSubmittedAt) &&
+      Date.now() - lastSubmittedAt < this.repeatSubmissionDelayMs
+    );
   }
 
-  showError(controlName: keyof typeof this.questionnaireForm.controls): boolean {
+  showError(
+    controlName: keyof typeof this.questionnaireForm.controls,
+  ): boolean {
     const control = this.questionnaireForm.controls[controlName];
     return !!control && control.invalid && (control.touched || control.dirty);
   }

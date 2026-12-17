@@ -1,24 +1,17 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { FooterComponent } from './footer.component';
 
 describe('FooterComponent', () => {
-  let component: FooterComponent;
-  let fixture: ComponentFixture<FooterComponent>;
-
-  beforeEach(async(() => {
+  it('keeps general contact available in the footer', () => {
     TestBed.configureTestingModule({
       imports: [FooterComponent],
-    }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(FooterComponent);
-    component = fixture.componentInstance;
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(FooterComponent);
+    const view: HTMLElement = fixture.nativeElement;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(view.querySelector('a[href="/contact"]')).not.toBeNull();
   });
 });
