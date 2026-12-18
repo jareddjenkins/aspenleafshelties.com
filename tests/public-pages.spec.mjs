@@ -83,6 +83,9 @@ test('mobile menu opens, closes with Escape and navigates to the FAQ', async ({ 
   await page.setViewportSize({ width: 390, height: 844 });
   await loadPage(page, '/');
   const menu = page.getByRole('button', { name: 'Toggle navigation menu' });
+  const target = await menu.boundingBox();
+  expect(target.width).toBeGreaterThanOrEqual(44);
+  expect(target.height).toBeGreaterThanOrEqual(44);
   await menu.click();
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Escape');

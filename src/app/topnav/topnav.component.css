@@ -45,6 +45,10 @@
 }
 
 .menu-toggle {
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
   color: inherit;
   display: none;
 }
