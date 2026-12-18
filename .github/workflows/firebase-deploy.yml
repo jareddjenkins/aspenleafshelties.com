@@ -6,6 +6,9 @@ on:
       - main
     paths-ignore:
       - AGENTS.md
+      - README.md
+      - docs/firestore-model.md
+      - ".vscode/**"
   workflow_dispatch:
 
 jobs:
