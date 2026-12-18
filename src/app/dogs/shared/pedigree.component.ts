@@ -1,7 +1,17 @@
-import { Component, computed, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { PedigreeAncestor } from '../model/dog';
 
 @Component({
+  imports: [NgTemplateOutlet],
   selector: 'app-pedigree',
   templateUrl: './pedigree.component.html',
   styleUrl: './pedigree.component.css',
@@ -10,6 +20,29 @@ export class PedigreeComponent {
   readonly ancestors = input.required<PedigreeAncestor[]>();
   readonly expanded = input(false);
   readonly opened = linkedSignal(() => this.expanded());
+  readonly wide = toSignal(
+    inject(BreakpointObserver).observe('(min-width: 48rem)'),
+  );
+  readonly byPosition = computed(
+    () => new Map(this.ancestors().map((dog) => [dog.position, dog])),
+  );
+  readonly branches = linkedSignal(() => {
+    this.ancestors();
+    return new Set<number>();
+  });
+
+  toggleParents(position: number): void {
+    this.branches.update((current) => {
+      const next = new Set(current);
+      if (next.has(position)) {
+        next.delete(position);
+      } else {
+        next.add(position);
+      }
+      return next;
+    });
+  }
+
   readonly generations = computed(() => {
     const labels = [
       'Parents',

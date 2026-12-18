@@ -38,3 +38,7 @@ summary { cursor: pointer; font-weight: 600; padding-block: .65rem; }
   .pedigree-ancestor + .pedigree-ancestor { margin: 0; }
   .pedigree-side { display: none; }
 }
+
+.pedigree-parents { display: grid; gap: .45rem; padding: 0; margin: .5rem 0; list-style: none; }
+.pedigree-parents .pedigree-parents { padding-inline-start: .45rem; border-inline-start: 2px solid var(--mat-sys-outline-variant, #c7d0c8); }
+.parent-toggle { display: block; min-height: 44px; margin-top: .2rem; padding-inline: .75rem; cursor: pointer; }
