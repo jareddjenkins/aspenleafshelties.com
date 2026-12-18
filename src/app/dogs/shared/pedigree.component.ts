@@ -6,12 +6,13 @@ import {
   linkedSignal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { PedigreeAncestor } from '../model/dog';
 
 @Component({
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, MatButtonModule],
   selector: 'app-pedigree',
   templateUrl: './pedigree.component.html',
   styleUrl: './pedigree.component.css',

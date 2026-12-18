@@ -40,7 +40,7 @@
                       {{ ancestor.name || 'Unknown ancestor' }}
                     }
                     @if (byPosition().has(index * 2)) {
-                      <button type="button" class="parent-toggle" (click)="toggleParents(index)"
+                      <button matButton="outlined" type="button" class="parent-toggle" (click)="toggleParents(index)"
                         [attr.aria-expanded]="branches().has(index)"
                         [attr.aria-label]="(branches().has(index) ? 'Hide parents of ' : 'Show parents of ') + (ancestor.name || 'unknown ancestor')">
                         {{ branches().has(index) ? 'Hide parents' : 'Show parents' }}
