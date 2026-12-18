@@ -8,5 +8,8 @@
       </a>
     }
     <app-dogs [dog]="dog" imageVariant="detail" clickTarget="none"></app-dogs>
+    @if (dog.pedigree?.length) {
+      <app-pedigree [ancestors]="dog.pedigree!"></app-pedigree>
+    }
   </div>
 }

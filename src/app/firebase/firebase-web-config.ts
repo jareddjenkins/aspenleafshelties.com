@@ -13,6 +13,7 @@ export interface FirebaseEmulatorServiceConfig {
 }
 
 export interface FirebaseEmulatorConfig {
+  functions?: FirebaseEmulatorServiceConfig;
   auth?: FirebaseEmulatorServiceConfig;
   firestore?: FirebaseEmulatorServiceConfig;
   storage?: FirebaseEmulatorServiceConfig;

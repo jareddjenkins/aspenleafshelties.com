@@ -13,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { Dog, pedigreeLink } from '../../model/dog';
+import { Dog } from '../../model/dog';
 import { DogStatus } from '../../model/dog';
 import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
@@ -27,6 +27,8 @@ import {
   DEFAULT_DOG_IMAGE_URL,
   getPreferredDogImage,
 } from '../../shared/dog-image';
+import { PedigreeComponent } from '../../shared/pedigree.component';
+import { PedigreeImportService } from '../../../firebase/pedigree-import.service';
 import { DogsComponent } from '../../dogs.component';
 
 @Component({
@@ -36,6 +38,7 @@ import { DogsComponent } from '../../dogs.component';
   imports: [
     DatePipe,
     DogsComponent,
+    PedigreeComponent,
     FormsModule,
     ImageCropperComponent,
     MatButtonModule,
@@ -47,6 +50,7 @@ import { DogsComponent } from '../../dogs.component';
   standalone: true,
 })
 export class EditdogComponent implements OnInit, OnDestroy {
+  private readonly pedigreeImport = inject(PedigreeImportService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dogService = inject(DogService);
@@ -70,6 +74,33 @@ export class EditdogComponent implements OnInit, OnDestroy {
   readonly fallbackImage = DEFAULT_DOG_IMAGE_URL;
   dog: Dog;
   isDraft = false;
+  pedigreeHtml = '';
+  pedigreeError = '';
+  importingPedigree = false;
+
+  async previewPedigree(): Promise<void> {
+    const dog = this.dog;
+    this.importingPedigree = true;
+    this.pedigreeError = '';
+    try {
+      const pedigree = await this.pedigreeImport.parse(this.pedigreeHtml);
+      if (this.dog === dog) {
+        dog.pedigree = pedigree;
+        this.pedigreeHtml = '';
+        this.markUnsavedChanges();
+      }
+    } catch (error) {
+      this.pedigreeError =
+        error instanceof Error ? error.message : 'Could not read the export.';
+    } finally {
+      this.importingPedigree = false;
+    }
+  }
+
+  removePedigree(): void {
+    this.dog.pedigree = [];
+    this.markUnsavedChanges();
+  }
   //imagecropper
   imageChangedEvent: Event | null = null;
   croppedImage: string | null = null;
@@ -663,7 +694,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
       price: this.dogPrice ?? '',
       sireName: this.dog?.sireName ?? '',
       damName: this.dog?.damName ?? '',
-      pedigreeUrl: this.dog?.pedigreeUrl ?? '',
+      pedigree: this.dog?.pedigree ?? [],
       comments: this.dog?.comments ?? '',
       accomplishments: this.dog?.accomplishments,
       pageNames: this.selectedPageNames,
@@ -697,6 +728,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   private getValidationMessage(): string {
+    if (this.importingPedigree || this.pedigreeHtml.trim()) {
+      return 'Preview or clear the pasted pedigree HTML before saving.';
+    }
     if (!this.dog?.rname?.trim()) {
       return 'Registered name is required.';
     }
@@ -707,10 +741,6 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
     if (this.dog?.gender !== true && this.dog?.gender !== false) {
       return 'Gender is required.';
-    }
-
-    if (this.dog.pedigreeUrl?.trim() && !pedigreeLink(this.dog.pedigreeUrl)) {
-      return 'Enter the full pedigree link starting with https:// or leave it blank.';
     }
 
     if (this.dog.accomplishments.some((entry) => !entry.title.trim())) {

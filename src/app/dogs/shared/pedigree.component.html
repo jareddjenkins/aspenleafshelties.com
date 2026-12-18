@@ -1,0 +1,71 @@
+<details class="pedigree" [open]="opened()" (toggle)="opened.set(disclosure.open)" #disclosure>
+  <summary>{{ opened() ? 'Hide pedigree' : 'Show pedigree' }}</summary>
+  @if (opened()) {
+    @if (wide()?.matches) {
+    <div class="pedigree-key">
+      <span data-side="Sire">Sire’s side</span>
+      <span data-side="Dam">Dam’s side</span>
+    </div>
+    <div class="pedigree-grid" [style.--columns]="generations().length" aria-label="Pedigree">
+      @for (generation of generations(); track generation.label) {
+        <section class="pedigree-generation" [style.--column]="generation.column">
+          <h3>{{ generation.label }}</h3>
+          @for (ancestor of generation.ancestors; track ancestor.position) {
+            <div class="pedigree-ancestor" [attr.data-side]="ancestor.side" [style.--row]="ancestor.row" [style.--span]="ancestor.span">
+              <div class="pedigree-name">
+                <span class="pedigree-side">{{ ancestor.side }}{{ generation.column === 1 ? '' : '’s side' }}</span>
+                @if (ancestor.url) {
+                  <a [href]="ancestor.url">{{ ancestor.name || 'Unknown ancestor' }}</a>
+                } @else {
+                  {{ ancestor.name || 'Unknown ancestor' }}
+                }
+              </div>
+              @if (ancestor.photo) {
+                <img [src]="ancestor.photo" alt="" width="100" height="100" loading="lazy"
+                  referrerpolicy="no-referrer" (error)="photo.hidden = true" #photo />
+              }
+            </div>
+          }
+        </section>
+      }
+    </div>
+    } @else {
+      <ng-template #parents let-position>
+        <ul class="pedigree-parents">
+          @for (index of [position * 2, position * 2 + 1]; track index) {
+            @if (byPosition().get(index); as ancestor) {
+              <li [attr.data-side]="index === 2 ? 'Sire' : index === 3 ? 'Dam' : null">
+                <div class="pedigree-ancestor">
+                  <div class="pedigree-name">
+                    <span class="pedigree-side">{{ index % 2 === 0 ? 'Sire' : 'Dam' }}</span>
+                    @if (ancestor.url) {
+                      <a [href]="ancestor.url">{{ ancestor.name || 'Unknown ancestor' }}</a>
+                    } @else {
+                      {{ ancestor.name || 'Unknown ancestor' }}
+                    }
+                    @if (byPosition().has(index * 2)) {
+                      <button matButton="outlined" type="button" class="parent-toggle" (click)="toggleParents(index)"
+                        [attr.aria-expanded]="branches().has(index)"
+                        [attr.aria-label]="(branches().has(index) ? 'Hide parents of ' : 'Show parents of ') + (ancestor.name || 'unknown ancestor')">
+                        {{ branches().has(index) ? 'Hide parents' : 'Show parents' }}
+                      </button>
+                    }
+                  </div>
+                  @if (ancestor.photo) {
+                    <img [src]="ancestor.photo" alt="" width="56" height="56" loading="lazy"
+                      referrerpolicy="no-referrer" (error)="photo.hidden = true" #photo />
+                  }
+                </div>
+                @if (branches().has(index)) {
+                  <ng-container [ngTemplateOutlet]="parents" [ngTemplateOutletContext]="{ $implicit: index }" />
+                }
+              </li>
+            }
+          }
+        </ul>
+      </ng-template>
+      <ng-container [ngTemplateOutlet]="parents" [ngTemplateOutletContext]="{ $implicit: 1 }" />
+    }
+    <p class="pedigree-credit">Pedigree from <a href="https://www.pedigreelines.com/">Sheltie Pedigree Lines</a></p>
+  }
+</details>

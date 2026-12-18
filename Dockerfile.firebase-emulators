@@ -14,4 +14,4 @@ RUN ARCH="$(dpkg --print-architecture)" \
   && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
   && rm /tmp/node.tar.xz
 
-RUN npm install -g firebase-tools@latest
+RUN npm install -g firebase-tools@15.40.0

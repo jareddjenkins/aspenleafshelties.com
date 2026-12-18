@@ -298,3 +298,18 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { parsePedigree } = require('./pedigree');
+
+exports.previewPedigree = onCall({ region: 'us-central1' }, (request) => {
+  const editors = ['jareddjenkins@gmail.com', 'aspenleafshelties@gmail.com'];
+  if (!editors.includes(request.auth?.token.email)) {
+    throw new HttpsError('permission-denied', 'Sign in with an editor account.');
+  }
+  try {
+    return parsePedigree(request.data?.html);
+  } catch (error) {
+    throw new HttpsError('invalid-argument', error.message);
+  }
+});

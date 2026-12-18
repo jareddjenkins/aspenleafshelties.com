@@ -25,6 +25,7 @@ import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
 
 type FirestoreDogPayloadValue =
   | Dog['accomplishments']
+  | NonNullable<Dog['pedigree']>
   | string
   | number
   | Date
@@ -275,16 +276,16 @@ export class FirestoreAdminDataService {
       updatedAt: serverTimestamp(),
     };
 
+    if (dog.pedigree?.length) {
+      payload['pedigree'] = dog.pedigree;
+    } else if (removeMissingFields && dog.pedigree) {
+      payload['pedigree'] = deleteField();
+    }
+
     this.setOptionalTextField(
       payload,
       'comments',
       dog.comments,
-      removeMissingFields,
-    );
-    this.setOptionalTextField(
-      payload,
-      'pedigreeUrl',
-      dog.pedigreeUrl,
       removeMissingFields,
     );
     this.setOptionalDateField(payload, 'dob', dog.dob, removeMissingFields);
