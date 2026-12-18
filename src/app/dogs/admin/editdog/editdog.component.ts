@@ -13,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { Dog } from '../../model/dog';
+import { Dog, pedigreeLink } from '../../model/dog';
 import { DogStatus } from '../../model/dog';
 import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
@@ -663,6 +663,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
       price: this.dogPrice ?? '',
       sireName: this.dog?.sireName ?? '',
       damName: this.dog?.damName ?? '',
+      pedigreeUrl: this.dog?.pedigreeUrl ?? '',
       comments: this.dog?.comments ?? '',
       accomplishments: this.dog?.accomplishments,
       pageNames: this.selectedPageNames,
@@ -706,6 +707,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
     if (this.dog?.gender !== true && this.dog?.gender !== false) {
       return 'Gender is required.';
+    }
+
+    if (this.dog.pedigreeUrl?.trim() && !pedigreeLink(this.dog.pedigreeUrl)) {
+      return 'Enter the full pedigree link starting with https:// or leave it blank.';
     }
 
     if (this.dog.accomplishments.some((entry) => !entry.title.trim())) {

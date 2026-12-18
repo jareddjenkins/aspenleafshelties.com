@@ -281,6 +281,12 @@ export class FirestoreAdminDataService {
       dog.comments,
       removeMissingFields,
     );
+    this.setOptionalTextField(
+      payload,
+      'pedigreeUrl',
+      dog.pedigreeUrl,
+      removeMissingFields,
+    );
     this.setOptionalDateField(payload, 'dob', dog.dob, removeMissingFields);
     this.setOptionalStringField(
       payload,
