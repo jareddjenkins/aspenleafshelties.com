@@ -40,6 +40,18 @@ summary { cursor: pointer; font-weight: 600; padding-block: .65rem; }
 }
 
 .pedigree-parents { display: grid; gap: .45rem; padding: 0; margin: .5rem 0; list-style: none; }
-.pedigree-parents .pedigree-parents { padding-inline-start: .45rem; border-inline-start: 2px solid var(--mat-sys-outline-variant, #c7d0c8); }
+.pedigree-parents .pedigree-parents { padding-inline-start: .45rem; border-inline-start: 2px solid var(--branch-accent); }
 .pedigree-parents .pedigree-name { display: grid; justify-items: start; }
 .parent-toggle { margin-block-start: .35rem; }
+
+[data-side="Sire"] { --branch-accent: var(--mat-sys-primary); }
+[data-side="Dam"] { --branch-accent: var(--mat-sys-tertiary); }
+.pedigree-key { display: flex; gap: 1rem; font-size: .875rem; }
+.pedigree-key span {
+  border-inline-start: .25rem solid var(--branch-accent);
+  padding-inline-start: .45rem;
+}
+.pedigree-grid .pedigree-ancestor {
+  background: color-mix(in srgb, var(--branch-accent) 8%, var(--mat-sys-surface));
+  border-inline-start: 3px solid color-mix(in srgb, var(--branch-accent) 65%, var(--mat-sys-surface));
+}

@@ -2,12 +2,16 @@
   <summary>{{ opened() ? 'Hide pedigree' : 'Show pedigree' }}</summary>
   @if (opened()) {
     @if (wide()?.matches) {
+    <div class="pedigree-key">
+      <span data-side="Sire">Sire’s side</span>
+      <span data-side="Dam">Dam’s side</span>
+    </div>
     <div class="pedigree-grid" [style.--columns]="generations().length" aria-label="Pedigree">
       @for (generation of generations(); track generation.label) {
         <section class="pedigree-generation" [style.--column]="generation.column">
           <h3>{{ generation.label }}</h3>
           @for (ancestor of generation.ancestors; track ancestor.position) {
-            <div class="pedigree-ancestor" [style.--row]="ancestor.row" [style.--span]="ancestor.span">
+            <div class="pedigree-ancestor" [attr.data-side]="ancestor.side" [style.--row]="ancestor.row" [style.--span]="ancestor.span">
               <div class="pedigree-name">
                 <span class="pedigree-side">{{ ancestor.side }}{{ generation.column === 1 ? '' : '’s side' }}</span>
                 @if (ancestor.url) {
@@ -30,7 +34,7 @@
         <ul class="pedigree-parents">
           @for (index of [position * 2, position * 2 + 1]; track index) {
             @if (byPosition().get(index); as ancestor) {
-              <li>
+              <li [attr.data-side]="index === 2 ? 'Sire' : index === 3 ? 'Dam' : null">
                 <div class="pedigree-ancestor">
                   <div class="pedigree-name">
                     <span class="pedigree-side">{{ index % 2 === 0 ? 'Sire' : 'Dam' }}</span>
