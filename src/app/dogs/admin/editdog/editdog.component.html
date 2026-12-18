@@ -78,9 +78,15 @@
 
           <details class="dog-form__field-full panel">
             <summary>Pedigree import</summary>
+            <ol>
+              <li>Sign in to <a href="https://pedigreelines.com/" target="_blank" rel="noopener">Sheltie Pedigree Lines</a> and select <strong>My... → Dogs</strong>.</li>
+              <li>Find your dog and open <strong>4–8 Generations Pedigree</strong> on the right.</li>
+              <li>Choose 4 to 8 generations in the dropdown and click <strong>Show Pedigree HTML</strong>.</li>
+              <li>Copy the HTML, paste it below, and click <strong>Preview pedigree</strong>. Review the chart and save the dog.</li>
+            </ol>
             <mat-form-field appearance="outline" class="pedigree-import-field">
               <mat-label>Sheltie Pedigree Lines HTML</mat-label>
-              <textarea matInput rows="4" maxlength="60000" name="pedigreeHtml"
+              <textarea matInput rows="4" maxlength="1000000" name="pedigreeHtml"
                 [(ngModel)]="pedigreeHtml" [disabled]="importingPedigree || isSaving"></textarea>
             </mat-form-field>
             <div class="cluster">

@@ -1,7 +1,7 @@
 <details class="pedigree" [open]="opened()" (toggle)="opened.set(disclosure.open)" #disclosure>
   <summary>{{ opened() ? 'Hide pedigree' : 'Show pedigree' }}</summary>
   @if (opened()) {
-    <div class="pedigree-grid" aria-label="Four-generation pedigree">
+    <div class="pedigree-grid" [style.--columns]="generations().length" aria-label="Pedigree">
       @for (generation of generations(); track generation.label) {
         <section class="pedigree-generation" [style.--column]="generation.column">
           <h3>{{ generation.label }}</h3>

@@ -16,10 +16,15 @@ export class PedigreeComponent {
       'Grandparents',
       'Great-grandparents',
       'Fourth generation',
+      'Fifth generation',
+      'Sixth generation',
+      'Seventh generation',
+      'Eighth generation',
     ];
-    return labels.map((label, column) => {
+    const depth = Math.log2(this.ancestors().length + 2) - 1;
+    return labels.slice(0, depth).map((label, column) => {
       const first = 2 << column;
-      const span = 8 >> column;
+      const span = 2 ** (depth - column - 1);
       return {
         label,
         column: column + 1,

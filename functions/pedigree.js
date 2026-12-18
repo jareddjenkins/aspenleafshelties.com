@@ -28,26 +28,27 @@ function providerUrl(value, path) {
 }
 
 function parsePedigree(html) {
-  if (typeof html !== 'string' || html.length > 60000) {
-    throw new Error('Paste the four-generation HTML export from Sheltie Pedigree Lines.');
+  if (typeof html !== 'string' || html.length > 1000000) {
+    throw new Error('Paste a 4–8 generation HTML export from Sheltie Pedigree Lines.');
   }
   const tables = descendants(parseFragment(html), 'table');
   const table = tables.find((item) => attr(item, 'id') === 'pedigreeTable');
   const rows = table ? descendants(table, 'tr') : [];
-  if (rows.length !== 16) {
-    throw new Error('The export must contain four generations.');
+  const generations = Math.log2(rows.length);
+  if (!Number.isInteger(generations) || generations < 4 || generations > 8) {
+    throw new Error('The export must contain 4 to 8 generations.');
   }
 
-  const ends = [0, 0, 0, 0];
+  const ends = Array(generations).fill(0);
   const ancestors = [];
   rows.forEach((row, rowIndex) => {
     const cells = (row.childNodes ?? []).filter((node) => node.tagName === 'td');
     cells.forEach((cell) => {
       const column = ends.indexOf(rowIndex);
-      const span = 8 >> column;
+      const span = rows.length >> (column + 1);
       if (column < 0 || rowIndex % span !== 0 ||
           Number(attr(cell, 'rowspan') ?? 1) !== span || attr(cell, 'colspan')) {
-        throw new Error('The pedigree rows do not match the four-generation layout.');
+        throw new Error('The pedigree rows do not match the selected generation count.');
       }
       ends[column] += span;
       const link = descendants(cell, 'a').find((anchor) => text(anchor).trim());

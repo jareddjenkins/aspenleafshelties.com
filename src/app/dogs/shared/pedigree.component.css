@@ -22,7 +22,8 @@ summary { cursor: pointer; font-weight: 600; padding-block: .65rem; }
 @media (min-width: 48rem) {
   .pedigree-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-x: auto;
+    grid-template-columns: repeat(var(--columns), minmax(9rem, 1fr));
     gap: .25rem;
   }
   .pedigree-generation { display: contents; }
