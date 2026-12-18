@@ -68,6 +68,10 @@ export class AppComponent implements OnInit {
     rawUrl.search = '';
     rawUrl.hash = '';
     const url = rawUrl.toString();
+    const socialImage = new URL(
+      data['socialImage'] || this.defaultSocialImage,
+      this.siteUrl,
+    ).toString();
 
     this.titleService.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });
@@ -79,7 +83,7 @@ export class AppComponent implements OnInit {
     this.meta.updateTag({ property: 'og:site_name', content: this.siteName });
     this.meta.updateTag({
       property: 'og:image',
-      content: this.defaultSocialImage,
+      content: socialImage,
     });
     this.meta.updateTag({
       name: 'twitter:card',
@@ -89,7 +93,7 @@ export class AppComponent implements OnInit {
     this.meta.updateTag({ name: 'twitter:description', content: description });
     this.meta.updateTag({
       name: 'twitter:image',
-      content: this.defaultSocialImage,
+      content: socialImage,
     });
     this.upsertCanonical(url);
   }

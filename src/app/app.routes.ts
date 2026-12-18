@@ -12,10 +12,10 @@ export const routes: Routes = [
     path: 'home',
     component: HomeComponent,
     data: {
-      title:
-        'Aspenleaf Shelties | Shetland Sheepdog Breeder in Georgia Near Atlanta',
+      title: 'Aspenleaf Shelties | Shetland Sheepdog Breeder in Georgia',
       description:
-        'Aspenleaf Shelties is a small Shetland Sheepdog breeder in Dewy Rose, Georgia serving families across Atlanta, Athens, Augusta, and beyond with AKC show and family Shelties.',
+        'We raise Shetland Sheepdogs in our home in Dewy Rose, Georgia, and compete in AKC conformation and performance events. Meet our dogs and see available Shelties.',
+      socialImage: '/assets/images/conway-social-preview.jpg',
     },
   },
   {
