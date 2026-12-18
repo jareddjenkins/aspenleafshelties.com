@@ -66,9 +66,15 @@ Use one responsive design system across desktop, tablet, and mobile. Before addi
 - Preserve comfortable padding inside buttons, form fields, and other touch controls. Let photos use the full content width. Stack related content in reading order.
 - On desktop, use the existing centered 1200px container and keep long prose around 60–70 characters per line. Keep headings and paragraphs together when a neighboring photo is taller.
 
+## Testing expectations
+
+- Include automated tests with every feature, bug fix, and change to existing behavior. Add a new case or update an existing one to exercise the change. For a bug fix, cover the scenario that previously failed.
+- Assert what users or callers can observe. For example, expanding the sire’s branch should reveal his parents and leave the dam’s branch in its current state. The test should still pass after a layout refactor that preserves that behavior.
+- Prefer accessible controls, visible content, and saved results for assertions. Reserve exact coordinates, spacing, colors, and DOM structure for requirements that depend on those details. When order or placement carries meaning, test the relationship directly, such as which ancestors belong to each parent.
+
 ## Review before shipping
 
 - Review the full diff for accidental changes, duplicated rules, dead code, and unnecessary dependencies. Check other pages that use any modified shared component or style.
-- Run the project's documented build and relevant lint, type, and test checks. Add or update focused tests when behavior changes. Report what ran, what failed, and what remains unverified.
+- Run the project's documented build and relevant lint, type, and test checks. Report what ran, what failed, and what remains unverified.
 - Check affected views at 320px, 390px, 768px, and 1440px. Verify text alignment, wrapping, photo crops, keyboard focus, and touch targets. Check that all availability categories are visible without horizontal scrolling.
 - Follow the inquiry path from Home, Available, Puppy Process, and FAQ. Confirm that placement links reach the questionnaire and that visitors who need help can still find Contact. Check both populated and empty availability views.
