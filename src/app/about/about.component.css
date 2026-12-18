@@ -6,3 +6,8 @@
 .about-banner {
   max-height: 28rem;
 }
+
+.snow-banner {
+  min-height: 7.5rem;
+  object-position: 35% center;
+}
