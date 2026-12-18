@@ -52,6 +52,6 @@ summary { cursor: pointer; font-weight: 600; padding-block: .65rem; }
   padding-inline-start: .45rem;
 }
 .pedigree-grid .pedigree-ancestor {
-  background: color-mix(in srgb, var(--branch-accent) 15%, var(--mat-sys-surface));
-  border-inline-start: 3px solid color-mix(in srgb, var(--branch-accent) 80%, var(--mat-sys-surface));
+  background: color-mix(in srgb, var(--branch-accent) 8%, var(--mat-sys-surface));
+  border-inline-start: 4px solid color-mix(in srgb, var(--branch-accent) 80%, var(--mat-sys-surface));
 }
