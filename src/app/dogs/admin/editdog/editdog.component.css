@@ -56,3 +56,5 @@ h3 {
   justify-self: start;
   --mat-sys-primary: var(--mat-sys-error);
 }
+
+.pedigree-import-field { width: 100%; margin-block-start: .75rem; }

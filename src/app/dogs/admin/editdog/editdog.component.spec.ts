@@ -76,17 +76,6 @@ describe('EditdogComponent accomplishments', () => {
     );
   });
 
-  it('rejects unsafe pedigree links and allows clearing the field', () => {
-    editor.dog.pedigreeUrl = 'javascript:alert(1)';
-    editor.markUnsavedChanges();
-    expect(editor.hasUnsavedChanges).toBeTrue();
-    editor.save();
-    expect(updateDog).not.toHaveBeenCalled();
-    editor.dog.pedigreeUrl = '';
-    editor.markUnsavedChanges();
-    expect(editor.hasUnsavedChanges).toBeFalse();
-  });
-
   it('clears only the link for a renamed parent', () => {
     editor.dog.sireName = 'Another sire';
     editor.save();

@@ -2,7 +2,7 @@ import { Component, Input, OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 
-import { Dog, pedigreeLink } from './model/dog';
+import { Dog } from './model/dog';
 import {
   DEFAULT_DOG_IMAGE_URL,
   getPreferredDogImage,
@@ -106,12 +106,6 @@ export class DogsComponent implements OnChanges {
 
   get callName(): string {
     return this.normalizedText(this.dog?.cname);
-  }
-
-  get pedigreeUrl(): string {
-    return this.clickTarget === 'none'
-      ? pedigreeLink(this.dog?.pedigreeUrl)
-      : '';
   }
 
   get sireName(): string {

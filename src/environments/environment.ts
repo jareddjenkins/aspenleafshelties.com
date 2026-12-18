@@ -20,6 +20,7 @@ export const environment: EnvironmentConfig = {
     appId: '1:demo:web:local',
   } satisfies FirebaseWebConfig,
   firebaseEmulators: {
+    functions: { host: '127.0.0.1', port: 5001 },
     auth: {
       host: '127.0.0.1',
       port: 9099,

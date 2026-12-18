@@ -76,11 +76,30 @@
             />
           </mat-form-field>
 
-          <mat-form-field appearance="outline" class="dog-form__field-full">
-            <mat-label>Pedigree URL (optional)</mat-label>
-            <input matInput type="url" name="pedigreeUrl" placeholder="https://dogs.pedigreeonline.com/…"
-              [(ngModel)]="dog.pedigreeUrl" (ngModelChange)="markUnsavedChanges()" />
-          </mat-form-field>
+          <details class="dog-form__field-full panel">
+            <summary>Pedigree import</summary>
+            <mat-form-field appearance="outline" class="pedigree-import-field">
+              <mat-label>Sheltie Pedigree Lines HTML</mat-label>
+              <textarea matInput rows="4" maxlength="60000" name="pedigreeHtml"
+                [(ngModel)]="pedigreeHtml" [disabled]="importingPedigree || isSaving"></textarea>
+            </mat-form-field>
+            <div class="cluster">
+              <button mat-stroked-button type="button" (click)="previewPedigree()"
+                [disabled]="!pedigreeHtml.trim() || importingPedigree || isSaving">
+                {{ importingPedigree ? 'Reading pedigree…' : 'Preview pedigree' }}
+              </button>
+              @if (dog.pedigree?.length) {
+                <button mat-button type="button" (click)="removePedigree()"
+                  [disabled]="importingPedigree || isSaving">Remove pedigree</button>
+              }
+            </div>
+            @if (pedigreeError) {
+              <p role="alert">{{ pedigreeError }}</p>
+            }
+            @if (dog.pedigree?.length) {
+              <app-pedigree [ancestors]="dog.pedigree!" [expanded]="true"></app-pedigree>
+            }
+          </details>
 
           <mat-form-field appearance="outline" class="dog-form__field-full">
             <mat-label>Description</mat-label>

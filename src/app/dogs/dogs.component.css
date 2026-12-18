@@ -9,7 +9,7 @@
   overflow-wrap: anywhere;
 }
 
-.dog-card h2 a::after {
+.dog-card a::after {
   content: '';
   position: absolute;
   inset: 0;

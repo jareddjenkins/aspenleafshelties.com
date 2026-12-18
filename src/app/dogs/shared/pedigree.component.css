@@ -1,0 +1,39 @@
+:host { display: block; min-width: 0; }
+summary { cursor: pointer; font-weight: 600; padding-block: .65rem; }
+.pedigree-grid { margin-block-start: .5rem; }
+.pedigree-generation h3 { font-size: 1rem; margin: 1rem 0 .5rem; }
+.pedigree-ancestor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  border: 1px solid var(--mat-sys-outline-variant, #c7d0c8);
+  padding: .55rem;
+  overflow-wrap: anywhere;
+}
+.pedigree-ancestor + .pedigree-ancestor { margin-block-start: .35rem; }
+.pedigree-ancestor img {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+}
+.pedigree-side { display: block; font-size: .75rem; }
+.pedigree-credit { font-size: .875rem; }
+@media (min-width: 48rem) {
+  .pedigree-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .25rem;
+  }
+  .pedigree-generation { display: contents; }
+  .pedigree-generation h3 { grid-column: var(--column); grid-row: 1; margin: .25rem; }
+  .pedigree-ancestor {
+    grid-column: var(--column);
+    grid-row: var(--row) / span var(--span);
+    flex-direction: column-reverse;
+    justify-content: center;
+    text-align: center;
+  }
+  .pedigree-ancestor + .pedigree-ancestor { margin: 0; }
+  .pedigree-side { display: none; }
+}

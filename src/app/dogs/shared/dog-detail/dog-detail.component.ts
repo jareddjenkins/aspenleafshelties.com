@@ -5,6 +5,7 @@ import { DOCUMENT, Location } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 
 import { Dog } from '../../model/dog';
+import { PedigreeComponent } from '../pedigree.component';
 import { DogsComponent } from '../../dogs.component';
 import {
   DEFAULT_DOG_IMAGE_URL,
@@ -16,7 +17,7 @@ import {
   selector: 'app-dog-detail',
   templateUrl: './dog-detail.component.html',
   styleUrls: ['./dog-detail.component.css'],
-  imports: [DogsComponent, RouterLink],
+  imports: [DogsComponent, PedigreeComponent, RouterLink],
   standalone: true,
 })
 export class DogDetailComponent implements OnInit {
