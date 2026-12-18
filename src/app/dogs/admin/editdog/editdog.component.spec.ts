@@ -9,10 +9,12 @@ import { NEVER, of } from 'rxjs';
 import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
 import { FirestoreAdminDataService } from '../../../firebase/firestore-admin-data.service';
+import { PedigreeImportService } from '../../../firebase/pedigree-import.service';
 import { EditdogComponent } from './editdog.component';
 
-describe('EditdogComponent accomplishments', () => {
+describe('EditdogComponent', () => {
   let editor: EditdogComponent;
+  let parse: jasmine.Spy;
   let updateDog: jasmine.Spy;
 
   beforeEach(() => {
@@ -27,11 +29,13 @@ describe('EditdogComponent accomplishments', () => {
       damId: 'mother',
       accomplishments: [],
     };
+    parse = jasmine.createSpy('parse');
     updateDog = jasmine.createSpy('updateDog').and.returnValue(NEVER);
     TestBed.configureTestingModule({
       imports: [EditdogComponent],
       providers: [
         provideRouter([]),
+        { provide: PedigreeImportService, useValue: { parse } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -74,6 +78,34 @@ describe('EditdogComponent accomplishments', () => {
         ],
       }),
     );
+  });
+
+  it('previews a structured pedigree and persists it only on save', async () => {
+    const pedigree = [{ position: 2, name: 'Sire', url: '', photo: '' }];
+    parse.and.resolveTo(pedigree);
+    editor.pedigreeHtml = '<table>fixture</table>';
+    await editor.previewPedigree();
+    expect(parse).toHaveBeenCalledWith('<table>fixture</table>');
+    expect(editor.hasUnsavedChanges).toBeTrue();
+    expect(updateDog).not.toHaveBeenCalled();
+    expect(editor.pedigreeHtml).toBe('');
+    editor.save();
+    expect(updateDog).toHaveBeenCalledWith(
+      jasmine.objectContaining({ pedigree }),
+    );
+    expect(updateDog.calls.mostRecent().args[0].pedigreeHtml).toBeUndefined();
+  });
+
+  it('retains the existing pedigree when a replacement fails to parse', async () => {
+    const original = [{ position: 2, name: 'Sire', url: '', photo: '' }];
+    editor.dog.pedigree = original;
+    editor.pedigreeHtml = 'incomplete';
+    parse.and.rejectWith(new Error('Missing rows'));
+    await editor.previewPedigree();
+    expect(editor.pedigreeError).toBe('Missing rows');
+    expect(editor.dog.pedigree).toEqual(original);
+    editor.save();
+    expect(updateDog).not.toHaveBeenCalled();
   });
 
   it('clears only the link for a renamed parent', () => {
