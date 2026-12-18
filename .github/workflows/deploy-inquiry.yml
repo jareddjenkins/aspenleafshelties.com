@@ -1,7 +1,16 @@
-name: Deploy inquiry notification
+name: Deploy Firebase function
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Function to deploy
+        type: choice
+        required: true
+        default: sendInquiryNotification
+        options:
+          - sendInquiryNotification
+          - previewPedigree
 
 concurrency: deploy-inquiry-notification
 
@@ -13,7 +22,8 @@ jobs:
       github.ref == 'refs/heads/main' &&
       github.actor == github.repository_owner &&
       github.triggering_actor == github.repository_owner &&
-      github.run_attempt == '1'
+      github.run_attempt == '1' &&
+      (inputs.target == 'sendInquiryNotification' || inputs.target == 'previewPedigree')
     environment: inquiry-production
     permissions:
       contents: read
@@ -46,10 +56,14 @@ jobs:
             package-lock.json
             functions/package-lock.json
 
-      - name: Install the locked Firebase CLI and notification dependencies
+      - name: Install the locked Firebase CLI and Functions dependencies
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm ci --prefix functions --ignore-scripts --engine-strict --no-audit --no-fund
+
+      - name: Test pedigree import
+        if: inputs.target == 'previewPedigree'
+        run: node --test functions/pedigree.test.js
 
       - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
@@ -59,6 +73,7 @@ jobs:
       - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
 
       - name: Check SMTP secret metadata
+        if: inputs.target == 'sendInquiryNotification'
         run: |
           state=$(gcloud secrets versions describe latest --secret=INQUIRY_EMAIL_CONFIG \
             --project="$PROJECT_ID" --format='value(state)')
@@ -67,12 +82,15 @@ jobs:
             exit 1
           fi
 
-      - name: Deploy only the inquiry trigger
+      - name: Deploy the selected function
+        env:
+          TARGET: ${{ inputs.target }}
         run: |
           node_modules/.bin/firebase deploy --non-interactive --project "$PROJECT_ID" \
-            --only functions:sendInquiryNotification
+            --only "functions:$TARGET"
 
-      - name: Verify the deployed function
+      - name: Verify the deployed inquiry trigger
+        if: inputs.target == 'sendInquiryNotification'
         run: |
           gcloud functions describe sendInquiryNotification --gen2 --region=us-central1 \
             --project="$PROJECT_ID" \
@@ -80,3 +98,15 @@ jobs:
             jq -e 'select(.state == "ACTIVE" and .buildConfig.runtime == "nodejs24"
               and .eventTrigger.eventType == "google.cloud.firestore.document.v1.created"
               and (.eventTrigger.eventFilters | tostring | contains("inquiries/{inquiryId}")))'
+
+      - name: Verify pedigree preview accepts the website preflight
+        if: inputs.target == 'previewPedigree'
+        run: |
+          headers=$(mktemp)
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 4 \
+            --request OPTIONS --header 'Origin: https://aspenleafshelties.com' \
+            --header 'Access-Control-Request-Method: POST' \
+            --header 'Access-Control-Request-Headers: authorization,content-type' \
+            --dump-header "$headers" --output /dev/null \
+            "https://us-central1-${PROJECT_ID}.cloudfunctions.net/previewPedigree"
+          tr -d '\r' < "$headers" | grep -Eiq '^access-control-allow-origin: (https://aspenleafshelties\.com|\*)$'
