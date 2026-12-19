@@ -66,15 +66,18 @@ Hosting now deploys the prerendered Angular output from `dist/aspenleafshelties/
 
 Firebase Storage rules now live in [storage.rules](/Users/jaredjenkins/repos/aspenleafshelties.com/storage.rules). The current rule set is intentionally open as a temporary migration step so image uploads work while the site moves to the new bucket. `./scripts/firebase-deploy.sh` deploys Hosting, Storage rules, and Firestore rules.
 
-## Inquiry Notifications
+## Firebase Functions releases
 
-The public questionnaire saves to the `inquiries` collection in Firestore. Email notification logic lives in [functions/index.js](/Users/jaredjenkins/repos/aspenleafshelties.com/functions/index.js).
+After merging, the repository owner opens **Actions → Deploy Firebase function → Run workflow**, selects `main`, and chooses one function. Start a fresh run to retry. Every release runs the Functions tests, deploys the selected export, and verifies its active state and runtime.
 
-### Owner release
+| Target | Function-specific release checks |
+| --- | --- |
+| `sendInquiryNotification` | Checks SMTP secret metadata before deploying and verifies the Firestore trigger afterward. |
+| `previewPedigree` | Checks that the deployed callable accepts the production website’s browser preflight. |
 
-The repository owner reviews and merges the pull request, then starts **Deploy inquiry notification** on `main` from GitHub Actions. Start a fresh run to retry. The workflow accepts only the owner's manual dispatch. The regular Hosting workflow continues to deploy Hosting and Firestore rules on pushes to `main`.
+To add a function that uses this release process, add its exported name to the workflow’s target choices and job allowlist. Add any function-specific checks under a matching target condition. The existing workflow filename and environment are referenced by the Google trust condition below.
 
-The notification workflow checks the latest version of `INQUIRY_EMAIL_CONFIG` using metadata, deploys only `sendInquiryNotification`, then verifies its runtime and Firestore trigger. The runtime reads a JSON object with `host`, `port`, `secure`, `user`, `pass`, `from` and `to` from the `INQUIRY_EMAIL_CONFIG` secret in Secret Manager. Keep its value out of source control, pull requests and chat. Each new `inquiries` document triggers an email and receives a `notification` status.
+The inquiry notification reads a JSON object with `host`, `port`, `secure`, `user`, `pass`, `from` and `to` from the `INQUIRY_EMAIL_CONFIG` secret in Secret Manager. Keep its value out of source control, pull requests and chat. Each new `inquiries` document triggers an email and receives a `notification` status.
 
 ### Owner setup before enabling releases
 
