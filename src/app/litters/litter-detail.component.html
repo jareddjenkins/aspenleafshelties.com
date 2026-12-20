@@ -1,13 +1,15 @@
 @if (route.data | async; as page) {
   @let litter = page["litter"];
   <section class="container section public-page stack">
-    <a
-      class="text-link standalone-link"
-      routerLink="/litters"
-      [queryParams]="{ tab: litter?.stage?.toLowerCase() }"
-    >
-      ← Litters
-    </a>
+    <app-detail-share [pageTitle]="litter ? litter.title || 'Litter' : undefined">
+      <a
+        class="text-link standalone-link"
+        routerLink="/litters"
+        [queryParams]="{ tab: litter?.stage?.toLowerCase() }"
+      >
+        ← Litters
+      </a>
+    </app-detail-share>
     @if (litter) {
       <app-litter-profile #profile [litter]="litter" [detail]="true" [initialPhotoId]="route.snapshot.queryParamMap.get('photo')" />
       @if (litter.updates.length) {

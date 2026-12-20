@@ -3,10 +3,13 @@ import {
   ElementRef,
   Input,
   OnChanges,
+  OnDestroy,
+  inject,
   ViewChild,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
+import { PhotoSelection } from './photo-selection';
 import { GalleryPhoto } from './gallery-photo';
 
 @Component({
@@ -15,11 +18,12 @@ import { GalleryPhoto } from './gallery-photo';
   templateUrl: './photo-gallery.component.html',
   styleUrl: './photo-gallery.component.css',
 })
-export class PhotoGalleryComponent implements OnChanges {
+export class PhotoGalleryComponent implements OnChanges, OnDestroy {
+  private readonly selection = inject(PhotoSelection, { optional: true });
+
   @Input({ required: true }) photos: GalleryPhoto[];
   @Input({ required: true }) name: string;
   @Input({ required: true }) alt: string;
-  @Input({ required: true }) pagePath: string[];
   @Input({ required: true }) fallback: string;
   @Input() initialPhotoId: string | null = null;
 
@@ -35,8 +39,6 @@ export class PhotoGalleryComponent implements OnChanges {
   }
 
   selectedPhotoIndex = 0;
-  copiedPhotoLink = false;
-  manualPhotoLink = '';
 
   get selectedPhoto(): GalleryPhoto | undefined {
     return this.photos[this.selectedPhotoIndex];
@@ -50,42 +52,13 @@ export class PhotoGalleryComponent implements OnChanges {
   }
 
   selectPhoto(index: number): void {
-    this.copiedPhotoLink = false;
-    this.manualPhotoLink = '';
     this.selectedPhotoIndex = index;
+    if (this.selection) this.selection.id = this.selectedPhoto?.id ?? null;
     this.imageLoadFailed = false;
   }
 
-  async sharePhoto(): Promise<void> {
-    const photo = this.selectedPhoto;
-    if (!photo) return;
-    const url = new URL(
-      this.pagePath.map(encodeURIComponent).join('/'),
-      document.baseURI,
-    );
-    url.searchParams.set('photo', photo.id);
-    this.copiedPhotoLink = false;
-    this.manualPhotoLink = '';
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: this.name, url: url.href });
-        return;
-      } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') return;
-      }
-    }
-
-    try {
-      if (navigator.clipboard) {
-        await navigator.clipboard.writeText(url.href);
-        if (this.selectedPhoto === photo) this.copiedPhotoLink = true;
-        return;
-      }
-    } catch {
-      // A browser may deny clipboard access even on HTTPS.
-    }
-    if (this.selectedPhoto === photo) this.manualPhotoLink = url.href;
+  ngOnDestroy(): void {
+    if (this.selection) this.selection.id = null;
   }
 
   stepPhoto(direction: number): void {

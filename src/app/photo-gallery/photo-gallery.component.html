@@ -30,7 +30,7 @@
         @if (selectedPhoto?.comment) {
           <p class="photo-caption viewer-caption">{{ selectedPhoto.comment }}</p>
         }
-        <ng-container [ngTemplateOutlet]="galleryControls" />
+        <ng-container [ngTemplateOutlet]="photoCount" />
       </dialog>
     }
   </div>
@@ -39,7 +39,7 @@
   }
 </figure>
 @if (selectedPhoto?.detailUrl) {
-  <ng-container [ngTemplateOutlet]="galleryControls" />
+  <ng-container [ngTemplateOutlet]="photoCount" />
 }
 <ng-template #sideArrows>
   @if (photos.length > 1) {
@@ -51,22 +51,9 @@
     </button>
   }
 </ng-template>
-<ng-template #galleryControls>
-  <div class="gallery-tools">
-    @if (photos.length > 1) {
-      <span class="photo-position" aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ photos.length }}</span>
-    }
-    @if (selectedPhoto) {
-      <button matButton type="button" class="share-photo" (click)="sharePhoto()">Share photo</button>
-    }
-  </div>
-  @if (copiedPhotoLink) {
-    <p class="share-feedback" role="status">Photo link copied.</p>
-  }
-  @if (manualPhotoLink) {
-    <label class="photo-link">Copy photo link
-      <input #link type="text" readonly [value]="manualPhotoLink" (click)="link.select()" (focus)="link.select()" />
-    </label>
+<ng-template #photoCount>
+  @if (photos.length > 1) {
+    <p class="photo-position" aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ photos.length }}</p>
   }
 </ng-template>
 @if (photos.length > 1) {

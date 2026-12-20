@@ -11,7 +11,7 @@
   </header>
   @if (detail && photos.length) {
     <app-photo-gallery class="profile__image-wrap" [photos]="photos" [name]="litter.title" [alt]="litter.title"
-      [pagePath]="['litters', litter.id]" [initialPhotoId]="initialPhotoId" [fallback]="fallback" />
+      [initialPhotoId]="initialPhotoId" [fallback]="fallback" />
   } @else {
     <div class="profile__image-wrap">
       <img

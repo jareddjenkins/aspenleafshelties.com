@@ -117,30 +117,10 @@ button.photo-side {
   object-fit: contain;
 }
 
-.gallery-tools {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: .25rem;
+.photo-position {
+  margin: .25rem 0 0;
   color: var(--mat-sys-on-surface-variant);
-}
-
-.photo-position,
-.share-feedback,
-.photo-link {
   font: var(--mat-sys-body-small);
-}
-
-.share-photo { margin-inline-start: auto; }
-
-.photo-link {
-  display: grid;
-  gap: .25rem;
-}
-
-.photo-link input {
-  min-width: 0;
-  padding: .5rem;
 }
 
 .photo-viewer .viewer-caption {

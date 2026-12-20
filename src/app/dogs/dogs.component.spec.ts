@@ -118,7 +118,7 @@ describe('DogsComponent', () => {
     );
   });
 
-  it('shares the selected photo by stable ID and falls back to the default if the photo was removed', async () => {
+  it('opens a photo by stable ID and falls back to the default if it was removed', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],
       providers: [provideRouter([])],
@@ -143,22 +143,6 @@ describe('DogsComponent', () => {
       'in the park',
     );
 
-    const original = Object.getOwnPropertyDescriptor(navigator, 'share');
-    const share = jasmine.createSpy('share').and.resolveTo();
-    Object.defineProperty(navigator, 'share', {
-      configurable: true,
-      value: share,
-    });
-    try {
-      view.querySelector<HTMLButtonElement>('.share-photo').click();
-      await fixture.whenStable();
-      const url = new URL(share.calls.mostRecent().args[0].url);
-      expect(url.pathname).toBe('/detail/scout');
-      expect(url.searchParams.get('photo')).toBe('in the park');
-    } finally {
-      if (original) Object.defineProperty(navigator, 'share', original);
-      else Reflect.deleteProperty(navigator, 'share');
-    }
     fixture.componentRef.setInput('dog', {
       id: 'scout',
       cname: 'Scout',

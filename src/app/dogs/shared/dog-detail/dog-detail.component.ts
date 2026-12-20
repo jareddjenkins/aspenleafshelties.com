@@ -1,3 +1,5 @@
+import { DetailShareComponent } from '../../../detail-share/detail-share.component';
+import { PhotoSelection } from '../../../photo-gallery/photo-selection';
 import { Component, OnInit, Input, inject } from '@angular/core';
 
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -17,7 +19,8 @@ import {
   selector: 'app-dog-detail',
   templateUrl: './dog-detail.component.html',
   styleUrls: ['./dog-detail.component.css'],
-  imports: [DogsComponent, PedigreeComponent, RouterLink],
+  providers: [PhotoSelection],
+  imports: [DetailShareComponent, DogsComponent, PedigreeComponent, RouterLink],
   standalone: true,
 })
 export class DogDetailComponent implements OnInit {

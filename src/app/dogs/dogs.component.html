@@ -23,7 +23,7 @@
       }
       @if (imageVariant === 'detail' && galleryPhotos.length) {
         <app-photo-gallery [photos]="galleryPhotos" [name]="displayName" [alt]="imageAltText"
-          [fallback]="fallback" [pagePath]="['detail', dog.id]" [initialPhotoId]="initialPhotoId" />
+          [fallback]="fallback" [initialPhotoId]="initialPhotoId" />
       } @else {
         <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()"
           [attr.width]="imageVariant === 'detail' ? 1400 : 640" [attr.height]="imageVariant === 'detail' ? 1400 : 640"
