@@ -18,95 +18,16 @@
     </header>
 
     <div class="profile__image-wrap">
-      <figure>
-        <div class="profile-photo">
-          @if (showStatusBanner && statusLabel) {
-            <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
-              {{ statusLabel }}
-            </span>
-          }
-          <img
-            [src]="imageUrl"
-            [alt]="imageAltText"
-            (error)="handleImageError()"
-            [attr.width]="imageVariant === 'detail' ? 1400 : 640"
-            [attr.height]="imageVariant === 'detail' ? 1400 : 640"
-            [attr.loading]="imageLoading"
-            [attr.decoding]="imageDecoding"
-            [attr.fetchpriority]="imageFetchPriority"
-            sizes="(max-width: 800px) 100vw, 48vw"
-          />
-          @if (canViewPhoto) {
-            <button class="open-photo" type="button" aria-label="View photo" aria-haspopup="dialog"
-              (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" (click)="viewer.showModal()"></button>
-            <ng-container [ngTemplateOutlet]="sideArrows" />
-            <!-- Arrow keys bubble from the native dialog's focused buttons. -->
-            <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
-            <dialog #viewer class="photo-viewer" [attr.aria-label]="'Photos of ' + displayName"
-              (keydown.arrowleft)="stepPhoto(-1); $event.preventDefault()"
-              (keydown.arrowright)="stepPhoto(1); $event.preventDefault()">
-              <div class="viewer-toolbar">
-                <strong>{{ displayName }}</strong>
-                <button matButton type="button" (click)="viewer.close()">Close</button>
-              </div>
-              <div class="viewer-image">
-                @if (viewer.open) {
-                  <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()"
-                    (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" />
-                  <ng-container [ngTemplateOutlet]="sideArrows" />
-                }
-              </div>
-              @if (selectedPhoto?.comment) {
-                <p class="profile__comment viewer-caption">{{ selectedPhoto.comment }}</p>
-              }
-              <ng-container [ngTemplateOutlet]="galleryControls" />
-            </dialog>
-          }
-        </div>
-        @if (selectedPhoto?.comment) {
-          <figcaption class="profile__comment" aria-live="polite"><span class="caption-label">Photo caption</span>{{ selectedPhoto.comment }}</figcaption>
-        }
-      </figure>
-      @if (canViewPhoto) {
-        <ng-container [ngTemplateOutlet]="galleryControls" />
+      @if (showStatusBanner && statusLabel) {
+        <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">{{ statusLabel }}</span>
       }
-      <ng-template #sideArrows>
-        @if (dog.photos?.length > 1) {
-          <button matIconButton class="photo-side previous" type="button" aria-label="Previous photo" (click)="stepPhoto(-1)">
-            <span class="side-mark" aria-hidden="true"></span>
-          </button>
-          <button matIconButton class="photo-side next" type="button" aria-label="Next photo" (click)="stepPhoto(1)">
-            <span class="side-mark" aria-hidden="true"></span>
-          </button>
-        }
-      </ng-template>
-      <ng-template #galleryControls>
-        <div class="gallery-tools">
-          @if (dog.photos?.length > 1) {
-            <span class="photo-position" aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ dog.photos.length }}</span>
-          }
-          @if (selectedPhoto) {
-            <button matButton type="button" class="share-photo" (click)="sharePhoto()">Share photo</button>
-          }
-        </div>
-        @if (copiedPhotoLink) {
-          <p class="share-feedback" role="status">Photo link copied.</p>
-        }
-        @if (manualPhotoLink) {
-          <label class="photo-link">Copy photo link
-            <input #link type="text" readonly [value]="manualPhotoLink" (click)="link.select()" (focus)="link.select()" />
-          </label>
-        }
-      </ng-template>
-      @if (imageVariant === 'detail' && dog.photos?.length > 1) {
-        <div class="cluster photo-picker" role="group" [attr.aria-label]="'Photos of ' + displayName">
-          @for (photo of dog.photos; track photo.id; let i = $index) {
-            <button type="button" (click)="selectPhoto(i)" [attr.aria-pressed]="selectedPhotoIndex === i"
-              [attr.aria-label]="'Show photo ' + (i + 1) + (photo.comment ? ', ' + photo.comment : '')">
-              <img [src]="photo.cardUrl" alt="" width="64" height="64" loading="lazy" />
-            </button>
-          }
-        </div>
+      @if (imageVariant === 'detail' && galleryPhotos.length) {
+        <app-photo-gallery [photos]="galleryPhotos" [name]="displayName" [alt]="imageAltText"
+          [fallback]="fallback" [pagePath]="['detail', dog.id]" [initialPhotoId]="initialPhotoId" />
+      } @else {
+        <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()"
+          [attr.width]="imageVariant === 'detail' ? 1400 : 640" [attr.height]="imageVariant === 'detail' ? 1400 : 640"
+          [attr.loading]="imageLoading" [attr.decoding]="imageDecoding" [attr.fetchpriority]="imageFetchPriority" />
       }
     </div>
 

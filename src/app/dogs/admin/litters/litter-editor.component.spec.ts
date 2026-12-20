@@ -54,6 +54,27 @@ describe('Litter editor', () => {
     expect(current.updates[0].note).toContain('born');
   });
 
+  it('changes the cover and removes a photo without deleting its dated note', async () => {
+    const editor = TestBed.createComponent(
+      LitterEditorComponent,
+    ).componentInstance;
+    editor.addUpdate();
+    editor.addUpdate();
+    const [first, second] = editor.litter.updates;
+    Object.assign(first, { photo: 'first.jpg', caption: 'First photo' });
+    Object.assign(second, { photo: 'second.jpg', note: 'Eyes open today.' });
+    editor.setCover(first);
+    editor.setCover(second);
+    expect(first.isCover).toBeFalsy();
+    expect(second.isCover).toBeTrue();
+    editor.removePhoto(second, document.createElement('input'));
+    await editor.save();
+    const [saved] = writer.save.calls.mostRecent().args;
+    expect(saved.updates[1].note).toBe('Eyes open today.');
+    expect(saved.updates[1].photo).toBe('');
+    expect(saved.updates[1].isCover).toBeFalsy();
+  });
+
   it('keeps an empty update from being published', async () => {
     const editor = TestBed.createComponent(
       LitterEditorComponent,

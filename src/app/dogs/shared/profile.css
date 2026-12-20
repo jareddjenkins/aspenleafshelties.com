@@ -26,8 +26,7 @@
   position: relative;
 }
 
-.profile__image-wrap > img,
-.profile__image-wrap .profile-photo > img {
+.profile__image-wrap > img {
   border-radius: var(--photo-radius);
   aspect-ratio: 1;
   display: block;

@@ -10,5 +10,5 @@ import { LitterProfileComponent } from './litter-profile.component';
   styleUrls: ['./litter-detail.component.css'],
 })
 export class LitterDetailComponent {
-  readonly data = inject(ActivatedRoute).data;
+  readonly route = inject(ActivatedRoute);
 }

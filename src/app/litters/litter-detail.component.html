@@ -1,4 +1,4 @@
-@if (data | async; as page) {
+@if (route.data | async; as page) {
   @let litter = page["litter"];
   <section class="container section public-page stack">
     <a
@@ -9,7 +9,7 @@
       ← Litters
     </a>
     @if (litter) {
-      <app-litter-profile [litter]="litter" [detail]="true" />
+      <app-litter-profile #profile [litter]="litter" [detail]="true" [initialPhotoId]="route.snapshot.queryParamMap.get('photo')" />
       @if (litter.updates.length) {
         <section class="divided stack prose">
           <h2>Litter updates</h2>
@@ -23,12 +23,10 @@
               }
               @if (update.photo) {
                 <figure>
-                  <img
-                    class="photo"
-                    loading="lazy"
-                    [src]="update.photo"
-                    [alt]="update.caption || litter.title"
-                  />
+                  <button type="button" class="update-photo" aria-haspopup="dialog"
+                    [attr.aria-label]="'Enlarge photo: ' + (update.caption || litter.title)" (click)="profile.openUpdatePhoto(update)">
+                    <img class="photo" loading="lazy" [src]="update.photo" [alt]="update.caption || litter.title" />
+                  </button>
                 </figure>
               }
             </article>

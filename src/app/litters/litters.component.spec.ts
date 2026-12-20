@@ -63,6 +63,47 @@ describe('Litter pages', () => {
     }
   });
 
+  it('opens the litter gallery on its cover, a shared photo, or a dated update', async () => {
+    const update = litter.updates[0];
+    litter.updates.push(
+      {
+        ...update,
+        photo: 'park.jpg',
+        photoPath: 'litters/autumn/park.webp',
+        caption: 'Day at the park',
+      },
+      {
+        ...update,
+        photo: 'home.jpg',
+        photoPath: 'litters/autumn/home.webp',
+        caption: 'At home',
+        isCover: true,
+      },
+    );
+    await harness.navigateByUrl('/litters/autumn');
+    const page = harness.routeNativeElement;
+    expect(page.querySelector('figcaption').textContent).toContain('At home');
+    await harness.navigateByUrl('/litters/autumn?photo=park.webp');
+    expect(page.querySelector('figcaption').textContent).toContain(
+      'Day at the park',
+    );
+    expect(page.querySelector('.photo-position').textContent).toContain(
+      '2 of 2',
+    );
+    page
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label="Enlarge photo: At home"]',
+      )
+      .click();
+    harness.detectChanges();
+    const viewer = page.querySelector('dialog');
+    expect(viewer.open).toBeTrue();
+    expect(viewer.innerText).toContain('At home');
+    viewer.close();
+    await harness.navigateByUrl('/litters/autumn?photo=removed');
+    expect(page.querySelector('figcaption').textContent).toContain('At home');
+  });
+
   it('shows just the sire and links to his profile when known', async () => {
     await harness.navigateByUrl('/litters/autumn');
     expect(

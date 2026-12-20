@@ -10,3 +10,12 @@ article + article {
 article p {
   white-space: pre-line;
 }
+
+.update-photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
