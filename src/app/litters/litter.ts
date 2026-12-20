@@ -11,6 +11,7 @@ export interface LitterUpdate {
   note: string;
   photo: string;
   photoPath: string;
+  isCover?: boolean;
   caption: string;
 }
 
@@ -53,4 +54,15 @@ export function compareLitters(a: Litter, b: Litter): number {
     date ||
     a.title.localeCompare(b.title)
   );
+}
+
+export function litterCover(litter: Litter): LitterUpdate | undefined {
+  return (
+    litter.updates.find((update) => update.photo && update.isCover) ??
+    litter.updates.find((update) => update.photo)
+  );
+}
+
+export function litterPhotoId(update: LitterUpdate): string {
+  return update.photoPath?.split('/').pop() || update.photo.split(/[?#]/)[0];
 }

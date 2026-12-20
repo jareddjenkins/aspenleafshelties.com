@@ -13,8 +13,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { Dog } from '../../model/dog';
-import { DogStatus } from '../../model/dog';
+import { Dog, DogPhoto, DogStatus } from '../../model/dog';
 import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
 import { FirestoreAdminDataService } from '../../../firebase/firestore-admin-data.service';
@@ -23,10 +22,7 @@ import {
   AdminHeaderBanner,
   AdminHeaderService,
 } from '../admin-header.service';
-import {
-  DEFAULT_DOG_IMAGE_URL,
-  getPreferredDogImage,
-} from '../../shared/dog-image';
+import { DEFAULT_DOG_IMAGE_URL, getDogPhotos } from '../../shared/dog-image';
 import { PedigreeComponent } from '../../shared/pedigree.component';
 import { PedigreeImportService } from '../../../firebase/pedigree-import.service';
 import { DogsComponent } from '../../dogs.component';
@@ -70,7 +66,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
   private savedSireName = '';
   private savedDamName = '';
 
-  readonly imageFor = getPreferredDogImage;
+  readonly commentDrafts: Record<string, string> = {};
+  isEditingPhoto = false;
   readonly fallbackImage = DEFAULT_DOG_IMAGE_URL;
   dog: Dog;
   isDraft = false;
@@ -151,6 +148,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.dogService.getDog(id).subscribe((dog) => {
       this.isDraft = false;
       this.dog = dog;
+      if (dog) dog.photos = getDogPhotos(dog);
       this.dogDob = this.toDateInputValue(dog?.dob);
       this.dogPrice = this.toPriceInputValue(dog?.price);
       this.captureSavedSnapshot();
@@ -285,71 +283,113 @@ export class EditdogComponent implements OnInit, OnDestroy {
     });
   }
 
-  onUpload() {
-    if (this.isDraft || !this.dog.id) {
-      this.imageStatusMessage = 'Save the dog record before uploading images.';
-      this.imageStatusTone = 'warning';
-      this.syncAdminHeader();
-      return;
-    }
+  get photoControlsDisabled(): boolean {
+    return (
+      this.isDraft ||
+      this.isSaving ||
+      this.isDeleting ||
+      this.isUploading ||
+      this.isEditingPhoto
+    );
+  }
 
-    if (!this.croppedImageBlob) {
-      return;
-    }
+  async onUpload(): Promise<void> {
+    if (this.photoControlsDisabled || !this.croppedImageBlob) return;
 
     this.isUploading = true;
     this.syncImageStatusBanner();
+    try {
+      const [card, detail] = await Promise.all([
+        this.resizeImageBlob(
+          this.croppedImageBlob,
+          EditdogComponent.CARD_IMAGE_SIZE,
+        ),
+        this.resizeImageBlob(
+          this.croppedImageBlob,
+          EditdogComponent.DETAIL_IMAGE_SIZE,
+        ),
+      ]);
+      this.dog.photos = await this.firestoreAdminDataService.uploadDogImage(
+        this.dog.id,
+        { card, detail },
+      );
+      this.imageChangedEvent = null;
+      this.croppedImage = null;
+      this.croppedImageBlob = null;
+      this.showTemporaryImageStatus('Photo added to the gallery.', 'success');
+    } catch (error) {
+      console.error(error);
+      this.imageStatusMessage = 'Unable to upload the photo. Please try again.';
+      this.imageStatusTone = 'error';
+    } finally {
+      this.isUploading = false;
+      this.syncAdminHeader();
+    }
+  }
+
+  async savePhoto(
+    photo: DogPhoto,
+    action: 'default' | 'comment' | 'remove',
+  ): Promise<void> {
+    if (this.photoControlsDisabled) return;
+
+    if (
+      action === 'remove' &&
+      !window.confirm(`Remove this photo from ${this.dog.cname}’s gallery?`)
+    )
+      return;
+
+    this.isEditingPhoto = true;
+    this.clearImageBannerTimeout();
+    this.imageStatusMessage = 'Saving photo…';
+    this.imageStatusTone = 'info';
     this.syncAdminHeader();
-    Promise.all([
-      this.resizeImageBlob(
-        this.croppedImageBlob,
-        EditdogComponent.CARD_IMAGE_SIZE,
-      ),
-      this.resizeImageBlob(
-        this.croppedImageBlob,
-        EditdogComponent.DETAIL_IMAGE_SIZE,
-      ),
-    ])
-      .then(([cardImage, detailImage]) =>
-        this.firestoreAdminDataService
-          .uploadDogImage(this.dog.id, { card: cardImage, detail: detailImage })
-          .subscribe(
-            (uploadedImages) => {
-              this.dog.profileCardImageUrl = uploadedImages.cardUrl;
-              this.dog.profileDetailImageUrl = uploadedImages.detailUrl;
-              this.dog.profileCardImagePath = uploadedImages.cardPath;
-              this.dog.profileDetailImagePath = uploadedImages.detailPath;
-              this.dog.profileImageUrl = uploadedImages.detailUrl;
-              this.isUploading = false;
-              this.imageChangedEvent = null;
-              this.croppedImage = null;
-              this.croppedImageBlob = null;
-              this.showTemporaryImageStatus(
-                'Image uploaded and saved.',
-                'success',
-              );
-            },
-            (error) => {
-              console.error(error);
-              this.isUploading = false;
-              this.imageStatusMessage =
-                'Unable to upload the image right now. Please try again.';
-              this.imageStatusTone = 'error';
-              this.syncAdminHeader();
-            },
-          ),
-      )
-      .catch((error) => {
-        console.error(error);
-        this.isUploading = false;
-        this.imageStatusMessage = 'Unable to prepare the image for upload.';
-        this.imageStatusTone = 'error';
-        this.syncAdminHeader();
-      });
+    try {
+      if (action === 'remove') {
+        const result = await this.firestoreAdminDataService.removePhoto(
+          this.dog.id,
+          photo,
+        );
+        this.dog.photos = result.photos;
+        delete this.commentDrafts[photo.id];
+        this.showTemporaryImageStatus(
+          result.cleanupIncomplete
+            ? 'Photo removed. Some stored image files could not be deleted.'
+            : 'Photo removed from the gallery.',
+          result.cleanupIncomplete ? 'info' : 'success',
+        );
+        return;
+      }
+      if (action === 'default') {
+        this.dog.photos = await this.firestoreAdminDataService.setDefaultPhoto(
+          this.dog.id,
+          photo.id,
+        );
+      } else {
+        this.dog.photos = await this.firestoreAdminDataService.savePhotoComment(
+          this.dog.id,
+          photo.id,
+          this.commentDrafts[photo.id],
+        );
+        delete this.commentDrafts[photo.id];
+      }
+      this.showTemporaryImageStatus('Photo changes saved.', 'success');
+    } catch (error) {
+      console.error(error);
+      this.imageStatusMessage =
+        'Unable to save the photo changes. Please try again.';
+      this.imageStatusTone = 'error';
+    } finally {
+      this.isEditingPhoto = false;
+      this.syncAdminHeader();
+    }
   }
 
   fileChangeEvent(event: Event): void {
+    this.croppedImage = null;
+    this.croppedImageBlob = null;
     this.imageChangedEvent = event;
+    this.syncImageStatusBanner();
   }
   imageCropped(event: ImageCroppedEvent) {
     this.croppedImage = event.objectUrl ?? null;
@@ -364,7 +404,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
     // cropper ready
   }
   loadImageFailed() {
-    // show message
+    this.imageStatusMessage =
+      'Unable to read this file. Choose a JPEG or PNG photo.';
+    this.imageStatusTone = 'error';
+    this.syncAdminHeader();
   }
 
   updateDob(value: string) {
@@ -618,7 +661,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
       actions.push({
         label: 'Save',
         pendingLabel: 'Saving...',
-        disabled: this.isSaving || this.isDeleting,
+        disabled:
+          this.isSaving ||
+          this.isDeleting ||
+          this.isUploading ||
+          this.isEditingPhoto,
         busy: this.isSaving,
         handler: () => this.save(),
       });
@@ -628,7 +675,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
       actions.push({
         label: 'Upload Image',
         pendingLabel: 'Uploading...',
-        disabled: this.isUploading || this.isDeleting,
+        disabled: this.photoControlsDisabled,
         busy: this.isUploading,
         handler: () => this.onUpload(),
       });
@@ -646,7 +693,8 @@ export class EditdogComponent implements OnInit, OnDestroy {
       this.imageStatusMessage &&
       (hasPendingUpload ||
         this.imageStatusTone === 'error' ||
-        this.imageStatusTone === 'info')
+        this.imageStatusTone === 'info' ||
+        this.imageStatusTone === 'success')
     ) {
       banners.push({
         label: 'Images',

@@ -23,12 +23,11 @@
 }
 
 .profile__image-wrap {
-  border-radius: var(--photo-radius);
-  overflow: hidden;
   position: relative;
 }
 
-.profile__image-wrap img {
+.profile__image-wrap > img {
+  border-radius: var(--photo-radius);
   aspect-ratio: 1;
   display: block;
   height: auto;
@@ -77,6 +76,7 @@
 }
 
 .profile__comment {
+  white-space: pre-line;
   line-height: 1.7;
   margin: 0;
 }

@@ -18,7 +18,9 @@ const pages = [
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', error => expect.soft(error.message, 'Uncaught browser error').toBe(''));
   page.on('console', message => {
-    if (message.type() === 'error') {
+    if (message.type() === 'warning') {
+      expect.soft(message.text()).not.toMatch(/NG05001|NG0505/);
+    } else if (message.type() === 'error') {
       expect.soft(message.text()).not.toMatch(/NG\d{4,5}/);
     }
   });
@@ -32,6 +34,7 @@ async function loadPage(page, path, component) {
   if (component) {
     const html = await response.text();
     expect(new RegExp(`<app-${component}[ >]`).test(html), `Missing prerender for ${path}`).toBe(true);
+    expect(html).toMatch(/<app-root\b[^>]*\sngh="/);
   }
   await expect(page.locator('app-root:not([ngh]) main > router-outlet + :not([ngh])')).toBeAttached();
 }
@@ -45,6 +48,14 @@ for (const [path, component] of pages) {
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
   });
 }
+
+test('opens a direct link from a client-rendered shell', async ({ page, request }) => {
+  const shell = await request.get('/index.original.html');
+  expect(await shell.text()).toContain('<app-root></app-root>');
+  await page.route('**/faq/', route => route.fulfill({ response: shell }));
+  await loadPage(page, '/faq/');
+  await expect(page.locator('main app-faq')).toBeVisible();
+});
 
 test('retired resource links lead home', async ({ request, page }) => {
   for (const path of ['/resources', '/resources/']) {
@@ -176,6 +187,12 @@ test('a listed dog opens its own profile', async ({ page }) => {
   await card.click();
   await expect(page).toHaveURL(/\/detail\/[^/]+$/);
   await expect(page.locator('app-dog-detail').getByRole('heading', { level: 1 })).toHaveText(name);
+  const share = page.getByRole('button', { name: 'Share', exact: true });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(share.locator('svg')).toBeVisible();
+    await expect(share).toHaveText(width === 390 ? '' : 'Share', { useInnerText: true });
+  }
   await page.locator('app-dog-detail').getByRole('link', { name: /Our Shelties/ }).click();
   await expect(page.locator('main app-dogs').first().getByRole('heading')).toHaveText(name);
 });

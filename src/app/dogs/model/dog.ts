@@ -1,3 +1,5 @@
+import type { GalleryPhoto } from '../../photo-gallery/gallery-photo';
+
 export type DogStatus = 'reserved' | 'sold' | null;
 
 export interface Accomplishment {
@@ -13,7 +15,14 @@ export interface PedigreeAncestor {
   photo: string;
 }
 
+export interface DogPhoto extends GalleryPhoto {
+  cardPath: string | null;
+  detailPath: string | null;
+}
+
 export interface Dog {
+  /** The first photo is the profile default. */
+  photos?: DogPhoto[];
   pedigree?: PedigreeAncestor[];
   id: string;
   cname: string;

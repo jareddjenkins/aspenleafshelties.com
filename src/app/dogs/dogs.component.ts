@@ -1,10 +1,12 @@
 import { Component, Input, OnChanges } from '@angular/core';
+import { PhotoGalleryComponent } from '../photo-gallery/photo-gallery.component';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 
-import { Dog } from './model/dog';
+import { Dog, DogPhoto } from './model/dog';
 import {
   DEFAULT_DOG_IMAGE_URL,
+  getDogPhotos,
   getPreferredDogImage,
   isUsableDogImageUrl,
 } from './shared/dog-image';
@@ -13,7 +15,7 @@ import {
   selector: 'app-dogs',
   templateUrl: './dogs.component.html',
   styleUrls: ['./shared/profile.css', './dogs.component.css'],
-  imports: [DatePipe, CurrencyPipe, RouterLink],
+  imports: [DatePipe, CurrencyPipe, RouterLink, PhotoGalleryComponent],
   standalone: true,
 })
 export class DogsComponent implements OnChanges {
@@ -30,6 +32,10 @@ export class DogsComponent implements OnChanges {
 
   @Input() clickTarget: 'detail' | 'edit' | 'none' = 'detail';
 
+  @Input() initialPhotoId: string | null = null;
+
+  galleryPhotos: DogPhoto[] = [];
+  readonly fallback = DEFAULT_DOG_IMAGE_URL;
   private imageLoadFailed = false;
 
   get profileLink(): string | null {
@@ -42,6 +48,17 @@ export class DogsComponent implements OnChanges {
 
   ngOnChanges(): void {
     this.imageLoadFailed = false;
+    this.galleryPhotos =
+      this.imageVariant === 'detail' && this.dog
+        ? getDogPhotos(this.dog).map((photo) =>
+            photo.detailUrl
+              ? photo
+              : {
+                  ...photo,
+                  detailUrl: getPreferredDogImage(this.dog, 'detail'),
+                },
+          )
+        : [];
   }
 
   get statusLabel(): string | null {
@@ -118,6 +135,26 @@ export class DogsComponent implements OnChanges {
 
   get comments(): string {
     return this.normalizedText(this.dog?.comments);
+  }
+
+  get commentExcerpt(): string | null {
+    if (
+      this.imageVariant !== 'card' ||
+      this.clickTarget !== 'detail' ||
+      !this.dog?.id
+    ) {
+      return null;
+    }
+
+    // Capture 240 characters and the next character, including paragraph breaks.
+    const match = /^(.{240})(.)/su.exec(this.comments);
+    if (!match) return null;
+
+    const [, prefix, nextCharacter] = match;
+    const excerpt = /\s/.test(nextCharacter)
+      ? prefix
+      : prefix.replace(/\s+\S*$/, '');
+    return excerpt.trimEnd() + '…';
   }
 
   get hasDob(): boolean {

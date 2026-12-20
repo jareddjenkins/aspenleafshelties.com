@@ -9,6 +9,7 @@
   text-transform: uppercase;
   top: 1rem;
   pointer-events: none;
+  z-index: 1;
 }
 
 .dog-card__status-banner.is-sold {
@@ -48,4 +49,10 @@
   letter-spacing: 0.04em;
   margin-bottom: 0.35rem;
   text-transform: uppercase;
+}
+
+/* Keep this link above the heading link that covers the card. */
+.profile-read-more {
+  justify-self: start;
+  z-index: 2;
 }

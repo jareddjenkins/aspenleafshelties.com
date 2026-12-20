@@ -59,7 +59,7 @@
         </div>
       }
       <h2>Photos and updates</h2>
-      <p class="hint">The latest dated photo also appears on the litter listing.</p>
+      <p class="hint">The cover appears on the litter listing and opens the gallery. By default, it’s the latest dated photo.</p>
       <div><button mat-stroked-button type="button" (click)="addUpdate()">Add update</button></div>
       @for (entry of litter.updates; track entry) {
         <section class="stack panel">
@@ -97,8 +97,13 @@
           @if (entry.photo || files.has(entry)) {
             <mat-form-field appearance="outline">
               <mat-label>Photo description</mat-label>
-              <input matInput [ngModelOptions]="{ standalone: true }" [(ngModel)]="entry.caption" />
+              <textarea matInput rows="3" [ngModelOptions]="{ standalone: true }" [(ngModel)]="entry.caption"></textarea>
             </mat-form-field>
+            <label>
+              <input type="checkbox" [checked]="entry.isCover" (change)="setCover(entry.isCover ? null : entry)" />
+              Use as cover photo
+            </label>
+            <div><button mat-button type="button" (click)="removePhoto(entry, upload)">Remove photo</button></div>
           }
           <div><button mat-button type="button" (click)="removeUpdate(entry)">Remove update</button></div>
         </section>

@@ -84,6 +84,23 @@ export class LitterEditorComponent implements OnInit, OnDestroy {
     this.files.delete(entry);
   }
 
+  setCover(entry: LitterUpdate | null) {
+    for (const update of this.litter!.updates) {
+      if (update === entry) update.isCover = true;
+      else delete update.isCover;
+    }
+  }
+
+  removePhoto(entry: LitterUpdate, input: HTMLInputElement) {
+    this.files.delete(entry);
+    input.value = '';
+    entry.photo = '';
+    entry.photoPath = '';
+    entry.caption = '';
+    delete entry.isCover;
+    if (!entry.note.trim()) this.removeUpdate(entry);
+  }
+
   selectPhoto(entry: LitterUpdate, input: HTMLInputElement) {
     const file = input.files?.[0];
     if (file) this.files.set(entry, file);

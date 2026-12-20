@@ -9,17 +9,22 @@
       </h2>
     }
   </header>
-  <div class="profile__image-wrap">
-    <img
-      #image
-      [src]="cover?.photo || fallback"
-      [alt]="cover ? cover.caption || litter.title : ''"
-      (error)="useFallback(image)"
-      width="640"
-      height="640"
-      [attr.loading]="first || detail ? 'eager' : 'lazy'"
-    />
-  </div>
+  @if (detail && photos.length) {
+    <app-photo-gallery class="profile__image-wrap" [photos]="photos" [name]="litter.title" [alt]="litter.title"
+      [initialPhotoId]="initialPhotoId" [fallback]="fallback" />
+  } @else {
+    <div class="profile__image-wrap">
+      <img
+        #image
+        [src]="cover?.photo || fallback"
+        [alt]="cover ? cover.caption || litter.title : ''"
+        (error)="useFallback(image)"
+        width="640"
+        height="640"
+        [attr.loading]="first || detail ? 'eager' : 'lazy'"
+      />
+    </div>
+  }
   <div class="profile__content">
     @if (litter.description) {
       <p class="profile__comment">{{ litter.description }}</p>

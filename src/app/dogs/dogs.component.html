@@ -19,21 +19,16 @@
 
     <div class="profile__image-wrap">
       @if (showStatusBanner && statusLabel) {
-        <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
-          {{ statusLabel }}
-        </span>
+        <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">{{ statusLabel }}</span>
       }
-      <img
-        [src]="imageUrl"
-        [alt]="imageAltText"
-        (error)="handleImageError()"
-        [attr.width]="imageVariant === 'detail' ? 1400 : 640"
-        [attr.height]="imageVariant === 'detail' ? 1400 : 640"
-        [attr.loading]="imageLoading"
-        [attr.decoding]="imageDecoding"
-        [attr.fetchpriority]="imageFetchPriority"
-        sizes="(max-width: 800px) 100vw, 48vw"
-      />
+      @if (imageVariant === 'detail' && galleryPhotos.length) {
+        <app-photo-gallery [photos]="galleryPhotos" [name]="displayName" [alt]="imageAltText"
+          [fallback]="fallback" [initialPhotoId]="initialPhotoId" />
+      } @else {
+        <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()"
+          [attr.width]="imageVariant === 'detail' ? 1400 : 640" [attr.height]="imageVariant === 'detail' ? 1400 : 640"
+          [attr.loading]="imageLoading" [attr.decoding]="imageDecoding" [attr.fetchpriority]="imageFetchPriority" />
+      }
     </div>
 
     <div class="profile__content">
@@ -42,7 +37,12 @@
       }
 
       @if (comments) {
-        <p class="profile__comment">{{ comments }}</p>
+        @let excerpt = commentExcerpt;
+        <p class="profile__comment">{{ excerpt ?? comments }}</p>
+        @if (excerpt) {
+          <a class="text-link standalone-link profile-read-more" [routerLink]="profileLink"
+            [queryParams]="fromAvailable ? { from: 'available' } : null">Read more about {{ displayName || 'this dog' }}</a>
+        }
       }
 
       @if (imageVariant === 'detail') {
@@ -53,7 +53,9 @@
                 <span>{{ entry.date }}</span>
               }
               <strong>{{ entry.title }}</strong>
-              {{ entry.note }}
+              @if (entry.note) {
+                <p class="profile__comment">{{ entry.note }}</p>
+              }
             </div>
           }
         }
