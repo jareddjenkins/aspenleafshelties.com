@@ -37,12 +37,13 @@
             sizes="(max-width: 800px) 100vw, 48vw"
           />
           @if (canViewPhoto) {
-            <button class="open-photo" type="button" aria-haspopup="dialog" (click)="viewer.showModal()">
+            <button class="open-photo" type="button" aria-haspopup="dialog"
+              (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" (click)="viewer.showModal()">
               <span>View photo</span>
             </button>
             <ng-template #photoArrows>
-              <button type="button" class="photo-arrow previous" aria-label="Previous photo" (click)="stepPhoto(-1)">←</button>
-              <button type="button" class="photo-arrow next" aria-label="Next photo" (click)="stepPhoto(1)">→</button>
+              <button type="button" class="photo-arrow previous" aria-label="Previous photo" (click)="stepPhoto(-1)">←<span class="arrow-label"> Previous</span></button>
+              <button type="button" class="photo-arrow next" aria-label="Next photo" (click)="stepPhoto(1)"><span class="arrow-label">Next </span>→</button>
             </ng-template>
             @if (dog.photos?.length > 1) {
               <span class="photo-position" aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ dog.photos.length }}</span>
@@ -59,7 +60,8 @@
               </div>
               <div class="viewer-image">
                 @if (viewer.open) {
-                  <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()" />
+                  <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()"
+                    (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" />
                 }
                 @if (dog.photos?.length > 1) {
                   <ng-container [ngTemplateOutlet]="photoArrows" />
@@ -72,7 +74,7 @@
           }
         </div>
         @if (selectedPhoto?.comment) {
-          <figcaption class="profile__comment" aria-live="polite">{{ selectedPhoto.comment }}</figcaption>
+          <figcaption class="profile__comment" aria-live="polite"><span class="caption-label">Photo caption</span>{{ selectedPhoto.comment }}</figcaption>
         }
       </figure>
       @if (imageVariant === 'detail' && dog.photos?.length > 1) {

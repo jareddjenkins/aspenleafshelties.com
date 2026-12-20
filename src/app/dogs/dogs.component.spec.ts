@@ -118,6 +118,62 @@ describe('DogsComponent', () => {
     );
   });
 
+  it('swipes between photos while allowing a vertical scroll or a tap on the photo', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      accomplishments: [],
+      photos: ['Portrait', 'In the park'].map((comment) => ({
+        id: comment,
+        cardUrl: comment,
+        detailUrl: comment,
+        comment,
+      })),
+    });
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    fixture.detectChanges();
+    const photo = view.querySelector<HTMLButtonElement>(
+      'button[aria-haspopup="dialog"]',
+    );
+    function gesture(endX: number, endY: number) {
+      const start = new Touch({
+        identifier: 1,
+        target: photo,
+        clientX: 150,
+        clientY: 100,
+      });
+      const end = new Touch({
+        identifier: 1,
+        target: photo,
+        clientX: endX,
+        clientY: endY,
+      });
+      photo.dispatchEvent(new TouchEvent('touchstart', { touches: [start] }));
+      const event = new TouchEvent('touchend', {
+        changedTouches: [end],
+        cancelable: true,
+      });
+      photo.dispatchEvent(event);
+      fixture.detectChanges();
+      return event.defaultPrevented;
+    }
+    expect(gesture(145, 100)).toBeFalse();
+    expect(gesture(70, 220)).toBeFalse();
+    expect(view.querySelector('figcaption')?.textContent).toContain('Portrait');
+    expect(gesture(50, 105)).toBeTrue();
+    expect(view.querySelector('figcaption')?.textContent).toContain(
+      'In the park',
+    );
+    expect(gesture(230, 105)).toBeTrue();
+    expect(view.querySelector('figcaption')?.textContent).toContain('Portrait');
+  });
+
   it('opens the selected photo, cycles in either direction and closes the viewer', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],

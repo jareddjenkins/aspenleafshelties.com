@@ -57,6 +57,33 @@ export class DogsComponent implements OnChanges {
     }
   }
 
+  private swipeStart?: Touch;
+
+  startSwipe(event: TouchEvent): void {
+    this.swipeStart = event.touches.length === 1 ? event.touches[0] : undefined;
+  }
+
+  endSwipe(event: TouchEvent): void {
+    const start = this.swipeStart;
+    this.swipeStart = undefined;
+    const end = event.changedTouches[0];
+    if (
+      !start ||
+      !end ||
+      start.identifier !== end.identifier ||
+      !(this.dog.photos?.length > 1)
+    )
+      return;
+
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy)) return;
+
+    // A horizontal swipe on the photo button must not also open the viewer.
+    if (event.cancelable) event.preventDefault();
+    this.stepPhoto(dx < 0 ? 1 : -1);
+  }
+
   private imageLoadFailed = false;
 
   get profileLink(): string | null {

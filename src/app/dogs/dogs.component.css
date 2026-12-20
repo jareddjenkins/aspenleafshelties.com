@@ -11,6 +11,16 @@
   position: relative;
 }
 
+.arrow-label,
+.caption-label {
+  display: none;
+}
+
+.open-photo,
+.viewer-image img {
+  touch-action: pan-y pinch-zoom;
+}
+
 .open-photo {
   position: absolute;
   inset: 0;
@@ -169,4 +179,51 @@
 .profile-read-more {
   justify-self: start;
   z-index: 2;
+}
+
+/* The profile stacks at 800px. Give the controls their own row on narrow screens. */
+@media (max-width: 799px) {
+  .profile-photo {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+
+  .profile-photo > img,
+  .profile-photo > .open-photo,
+  .profile-photo > .dog-card__status-banner {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  .profile-photo > .photo-arrow,
+  .profile-photo > .photo-position {
+    position: static;
+    grid-row: 2;
+    margin-top: .5rem;
+    transform: none;
+    font-size: 1rem;
+  }
+
+  .profile-photo > .previous { grid-column: 1; }
+  .profile-photo > .next { grid-column: 3; }
+  .profile-photo > .photo-arrow .arrow-label { display: inline; }
+
+  .profile-photo > .photo-position {
+    grid-column: 2;
+    text-align: center;
+    border: 0;
+    padding-inline: .25rem;
+  }
+
+  .profile__image-wrap figcaption {
+    margin-top: .75rem;
+    padding-bottom: .75rem;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .caption-label {
+    display: block;
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
 }
