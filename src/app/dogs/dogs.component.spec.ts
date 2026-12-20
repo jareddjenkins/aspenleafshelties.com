@@ -267,7 +267,8 @@ describe('DogsComponent', () => {
     click('.profile-photo > button[aria-label="Next photo"]');
     expect(view.innerText).toContain('Photo 1 of 3');
     click('button[aria-label="Show photo 3, Park"]');
-    click('button[aria-haspopup="dialog"]');
+    expect(view.innerText).not.toContain('View photo');
+    click('button[aria-label="View photo"]');
     const viewer = view.querySelector('dialog');
     expect(viewer.open).toBeTrue();
     expectArrowsBesidePhoto(viewer);

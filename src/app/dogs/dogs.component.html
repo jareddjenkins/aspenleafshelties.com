@@ -37,10 +37,8 @@
             sizes="(max-width: 800px) 100vw, 48vw"
           />
           @if (canViewPhoto) {
-            <button class="open-photo" type="button" aria-haspopup="dialog"
-              (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" (click)="viewer.showModal()">
-              <span>View photo</span>
-            </button>
+            <button class="open-photo" type="button" aria-label="View photo" aria-haspopup="dialog"
+              (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" (click)="viewer.showModal()"></button>
             <ng-container [ngTemplateOutlet]="sideArrows" />
             <!-- Arrow keys bubble from the native dialog's focused buttons. -->
             <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
