@@ -14,7 +14,7 @@ import {
 import { AdminHeaderService, AdminHeaderState } from './admin-header.service';
 import { ListdogsComponent } from './listdogs/listdogs.component';
 
-type AdminNavItem = 'dogs' | 'pages' | 'create';
+type AdminNavItem = 'dogs' | 'litters' | 'pages' | 'create';
 
 @Component({
   selector: 'app-admin',
@@ -93,6 +93,8 @@ export class AdminComponent {
           (currentPath.startsWith('/admin/editdog/') &&
             currentPath !== '/admin/editdog/new')
         );
+      case 'litters':
+        return currentPath.startsWith('/admin/litters');
       case 'pages':
         return currentPath === '/admin/pages';
       case 'create':

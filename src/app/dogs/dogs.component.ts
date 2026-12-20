@@ -12,7 +12,7 @@ import {
 @Component({
   selector: 'app-dogs',
   templateUrl: './dogs.component.html',
-  styleUrls: ['./dogs.component.css'],
+  styleUrls: ['./shared/profile.css', './dogs.component.css'],
   imports: [DatePipe, CurrencyPipe, RouterLink],
   standalone: true,
 })
