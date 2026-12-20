@@ -57,7 +57,12 @@
       }
 
       @if (comments) {
-        <p class="profile__comment">{{ comments }}</p>
+        @let excerpt = commentExcerpt;
+        <p class="profile__comment">{{ excerpt ?? comments }}</p>
+        @if (excerpt) {
+          <a class="text-link standalone-link profile-read-more" [routerLink]="profileLink"
+            [queryParams]="fromAvailable ? { from: 'available' } : null">Read more about {{ displayName || 'this dog' }}</a>
+        }
       }
 
       @if (imageVariant === 'detail') {

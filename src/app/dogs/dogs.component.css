@@ -79,3 +79,9 @@
   margin-bottom: 0.35rem;
   text-transform: uppercase;
 }
+
+/* Keep this link above the heading link that covers the card. */
+.profile-read-more {
+  justify-self: start;
+  z-index: 2;
+}

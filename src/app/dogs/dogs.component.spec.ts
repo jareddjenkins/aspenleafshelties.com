@@ -19,6 +19,54 @@ describe('DogsComponent', () => {
     expect(link?.getAttribute('href')).toBe('/detail/example?from=available');
   });
 
+  it('links a long listing excerpt to the full description and preserves the available return path', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    const first = 'Walks in the woods. '.repeat(11).trimEnd();
+    const description =
+      first + '\n\nEspecially fond of familiar trails near home.';
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      comments: description,
+    });
+    fixture.componentRef.setInput('fromAvailable', true);
+    fixture.detectChanges();
+
+    expect(view.innerText).toContain(first + '\n\nEspecially fond of…');
+    expect(view.innerText).not.toContain('trails near home.');
+    const link = Array.from(view.querySelectorAll('a')).find((a) =>
+      a.textContent.includes('Read more about Scout'),
+    );
+    expect(link?.getAttribute('href')).toBe('/detail/scout?from=available');
+
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    fixture.detectChanges();
+    expect(view.innerText).toContain(description);
+    expect(view.innerText).not.toContain('Read more');
+  });
+
+  it('shows a complete short description without a read-more link', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      comments: 'At home.\n\nOut walking.',
+    });
+    fixture.detectChanges();
+    expect(view.innerText).toContain('At home.\n\nOut walking.');
+    expect(view.innerText).not.toContain('Read more');
+  });
+
   it('opens on the default photo and switches the larger image and its comment together', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],

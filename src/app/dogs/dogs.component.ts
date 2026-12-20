@@ -135,6 +135,26 @@ export class DogsComponent implements OnChanges {
     return this.normalizedText(this.dog?.comments);
   }
 
+  get commentExcerpt(): string | null {
+    if (
+      this.imageVariant !== 'card' ||
+      this.clickTarget !== 'detail' ||
+      !this.dog?.id
+    ) {
+      return null;
+    }
+
+    // Capture 240 characters and the next character, including paragraph breaks.
+    const match = /^(.{240})(.)/su.exec(this.comments);
+    if (!match) return null;
+
+    const [, prefix, nextCharacter] = match;
+    const excerpt = /\s/.test(nextCharacter)
+      ? prefix
+      : prefix.replace(/\s+\S*$/, '');
+    return excerpt.trimEnd() + '…';
+  }
+
   get hasDob(): boolean {
     if (!this.dog?.dob) {
       return false;
