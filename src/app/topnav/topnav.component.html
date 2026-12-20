@@ -45,7 +45,7 @@
           [routerLink]="route.path"
           routerLinkActive="active-link"
           ariaCurrentWhenActive="page"
-          [routerLinkActiveOptions]="{ exact: true }"
+          [routerLinkActiveOptions]="{ exact: route.path !== '/litters' }"
           (click)="closeMobileMenu()"
         >
           {{ route.label }}

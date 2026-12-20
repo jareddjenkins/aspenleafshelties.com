@@ -1,0 +1,111 @@
+@if (litter && dogs) {
+  <form class="stack" #editor ngNativeValidate (ngSubmit)="save()">
+    <h1 class="workspace-title">{{ litter.revision ? "Edit " + litter.title : "New litter" }}</h1>
+    <fieldset class="stack" [disabled]="saving">
+      <div class="field-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Litter name</mat-label>
+          <input matInput name="title" [(ngModel)]="litter.title" maxlength="160" required />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Litter stage</mat-label>
+          <select matNativeControl name="stage" [(ngModel)]="litter.stage">
+            @for (stage of stages; track stage) {
+              <option [value]="stage">{{ stage }}</option>
+            }
+          </select>
+        </mat-form-field>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <textarea matInput name="description" rows="4" [(ngModel)]="litter.description"></textarea>
+      </mat-form-field>
+      <div class="field-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Expected date</mat-label>
+          <input matInput type="date" name="expected" [(ngModel)]="litter.expected" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Birth date</mat-label>
+          <input matInput type="date" name="born" [(ngModel)]="litter.born" />
+        </mat-form-field>
+      </div>
+      <h2>Parents</h2>
+      <p class="hint">Include whichever parents you want to share. For an outside sire, enter his name.</p>
+      @for (role of roles; track role) {
+        <div class="field-row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ role === "sire" ? "Sire profile" : "Dam profile" }}</mat-label>
+            <select
+              matNativeControl
+              [name]="role"
+              [ngModel]="litter[role].id || ''"
+              (ngModelChange)="selectParent(role, $event)"
+            >
+              <option value="">No linked profile</option>
+              @for (dog of dogs; track dog.id) {
+                @if (dog.gender === (role === "sire")) {
+                  <option [value]="dog.id">{{ dog.rname || dog.cname }}</option>
+                }
+              }
+            </select>
+          </mat-form-field>
+          @if (!litter[role].id) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ role === "sire" ? "Sire name" : "Dam name" }}</mat-label>
+              <input matInput [name]="role + 'Name'" [(ngModel)]="litter[role].name" />
+            </mat-form-field>
+          }
+        </div>
+      }
+      <h2>Photos and updates</h2>
+      <p class="hint">The latest dated photo also appears on the litter listing.</p>
+      <div><button mat-stroked-button type="button" (click)="addUpdate()">Add update</button></div>
+      @for (entry of litter.updates; track entry) {
+        <section class="stack panel">
+          <mat-form-field appearance="outline">
+            <mat-label>Update date</mat-label>
+            <input
+              matInput
+              type="date"
+              [ngModelOptions]="{ standalone: true }"
+              [(ngModel)]="entry.date"
+              required
+            />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Update note</mat-label>
+            <textarea
+              matInput
+              rows="3"
+              [ngModelOptions]="{ standalone: true }"
+              [(ngModel)]="entry.note"
+            ></textarea>
+          </mat-form-field>
+          @if (entry.photo) {
+            <img [src]="entry.photo" [alt]="entry.caption || 'Saved litter photo'" />
+          }
+          <label>
+            Photo
+            <input
+              #upload
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="selectPhoto(entry, upload)"
+            />
+          </label>
+          @if (entry.photo || files.has(entry)) {
+            <mat-form-field appearance="outline">
+              <mat-label>Photo description</mat-label>
+              <input matInput [ngModelOptions]="{ standalone: true }" [(ngModel)]="entry.caption" />
+            </mat-form-field>
+          }
+          <div><button mat-button type="button" (click)="removeUpdate(entry)">Remove update</button></div>
+        </section>
+      }
+    </fieldset>
+  </form>
+} @else {
+  <p role="alert">This litter or its parent profiles could not be loaded.</p>
+  <a class="text-link standalone-link" routerLink="/admin/litters">Return to litters</a>
+}

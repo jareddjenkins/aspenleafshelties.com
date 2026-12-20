@@ -10,7 +10,7 @@
   padding-block: var(--section-space);
 }
 
-.profile-list app-dogs + app-dogs {
+.profile-list > * + * {
   border-top: 1px solid var(--mat-sys-outline-variant);
   margin-top: var(--section-space);
   padding-top: var(--section-space);

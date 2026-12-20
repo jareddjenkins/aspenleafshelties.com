@@ -59,8 +59,12 @@ export class AppComponent implements OnInit {
       }),
       {},
     );
-    const title = data['title'] || this.siteName;
+    const litter = this.isAdminRoute ? null : data['litter'];
+    const title = litter
+      ? `${litter.title} | ${this.siteName}`
+      : data['title'] || this.siteName;
     const description =
+      litter?.description ||
       data['description'] ||
       'Aspenleaf Shelties is a small Shetland Sheepdog breeder in Dewy Rose, Georgia.';
     const robots = data['robots'] || 'index, follow';

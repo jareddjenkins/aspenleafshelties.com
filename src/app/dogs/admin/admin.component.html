@@ -65,6 +65,7 @@
         </header>
         <nav class="container cluster" aria-label="Admin sections">
           <a routerLink="/admin" [attr.aria-current]="isNavItemActive('dogs') ? 'page' : null">Dogs</a>
+          <a routerLink="/admin/litters" [attr.aria-current]="isNavItemActive('litters') ? 'page' : null">Litters</a>
           <a routerLink="/admin/pages" [attr.aria-current]="isNavItemActive('pages') ? 'page' : null"
             >Pages</a
           >

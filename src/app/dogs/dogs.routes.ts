@@ -1,4 +1,10 @@
-import { CanActivateFn, CanMatchFn, Router, Routes } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  CanActivateFn,
+  CanMatchFn,
+  Router,
+  Routes,
+} from '@angular/router';
 import { inject } from '@angular/core';
 
 import { AvailableComponent } from './available/available.component';
@@ -13,6 +19,10 @@ import {
   girlsPageResolver,
   showPuppiesResolver,
 } from './public-dog.resolvers';
+
+import { LitterReader } from '../litters/litter-reader.service';
+import { LittersComponent } from '../litters/litters.component';
+import { LitterDetailComponent } from '../litters/litter-detail.component';
 
 const questionnaireEnabledRedirect = () =>
   environment.questionnaireEnabled || inject(Router).parseUrl('/contact');
@@ -34,6 +44,36 @@ export const DOGS_ROUTES: Routes = [
       title: 'Our Shelties | Aspenleaf Shelties Georgia Sheltie Breeder',
       description:
         'Meet the boys and girls of Aspenleaf Shelties, a Dewy Rose, Georgia Shetland Sheepdog breeder focused on quality, temperament, sound structure, and family-raised Shelties.',
+    },
+  },
+  {
+    path: 'litters',
+    component: LittersComponent,
+    resolve: {
+      litters: () =>
+        inject(LitterReader)
+          .list()
+          .catch(() => null),
+    },
+    data: {
+      title: 'Litters | Aspenleaf Shelties',
+      description:
+        'Meet our current, upcoming and past Sheltie litters, with photos and updates from Aspenleaf.',
+    },
+  },
+  {
+    path: 'litters/:id',
+    component: LitterDetailComponent,
+    resolve: {
+      litter: (route: ActivatedRouteSnapshot) =>
+        inject(LitterReader)
+          .detail(route.params['id'])
+          .catch(() => null),
+    },
+    data: {
+      title: 'Litter details | Aspenleaf Shelties',
+      description:
+        'Parents, photos and updates from an Aspenleaf Shelties litter.',
     },
   },
   {
