@@ -41,6 +41,7 @@
               (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" (click)="viewer.showModal()">
               <span>View photo</span>
             </button>
+            <ng-container [ngTemplateOutlet]="sideArrows" />
             <!-- Arrow keys bubble from the native dialog's focused buttons. -->
             <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
             <dialog #viewer class="photo-viewer" [attr.aria-label]="'Photos of ' + displayName"
@@ -54,6 +55,7 @@
                 @if (viewer.open) {
                   <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()"
                     (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" />
+                  <ng-container [ngTemplateOutlet]="sideArrows" />
                 }
               </div>
               @if (selectedPhoto?.comment) {
@@ -70,12 +72,20 @@
       @if (canViewPhoto) {
         <ng-container [ngTemplateOutlet]="galleryControls" />
       }
+      <ng-template #sideArrows>
+        @if (dog.photos?.length > 1) {
+          <button matIconButton class="photo-side previous" type="button" aria-label="Previous photo" (click)="stepPhoto(-1)">
+            <span class="side-mark" aria-hidden="true"></span>
+          </button>
+          <button matIconButton class="photo-side next" type="button" aria-label="Next photo" (click)="stepPhoto(1)">
+            <span class="side-mark" aria-hidden="true"></span>
+          </button>
+        }
+      </ng-template>
       <ng-template #galleryControls>
         <div class="gallery-tools">
           @if (dog.photos?.length > 1) {
-            <button matIconButton type="button" aria-label="Previous photo" (click)="stepPhoto(-1)"><span aria-hidden="true">‹</span></button>
             <span class="photo-position" aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ dog.photos.length }}</span>
-            <button matIconButton type="button" aria-label="Next photo" (click)="stepPhoto(1)"><span aria-hidden="true">›</span></button>
           }
           @if (selectedPhoto) {
             <button matButton type="button" class="share-photo" (click)="sharePhoto()">Share photo</button>

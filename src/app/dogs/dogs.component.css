@@ -6,10 +6,53 @@
   margin-top: .5rem;
 }
 
+/* Empty side tracks collapse for a profile with one photo. */
 .profile-photo,
 .viewer-image {
   position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
 }
+
+.profile-photo > img,
+.profile-photo > .open-photo,
+.profile-photo > .dog-card__status-banner,
+.viewer-image > img {
+  grid-area: 1 / 2 / 2 / 3;
+}
+
+button.photo-side {
+  grid-row: 1;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.photo-side.previous { grid-column: 1; }
+.photo-side.next { grid-column: 3; }
+
+.side-mark {
+  display: grid;
+  align-items: center;
+  width: .75rem;
+  height: 2rem;
+  border-inline-end: 1px solid currentColor;
+}
+
+.side-mark::after {
+  content: '';
+  width: .4rem;
+  height: .4rem;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.next .side-mark { transform: rotate(180deg); }
 
 .caption-label {
   display: none;
@@ -75,10 +118,6 @@
   flex-wrap: wrap;
   margin-top: .25rem;
   color: var(--mat-sys-on-surface-variant);
-}
-
-.gallery-tools button[matIconButton] span[aria-hidden] {
-  font: 1.5rem/1 sans-serif;
 }
 
 .photo-position,

@@ -248,20 +248,29 @@ describe('DogsComponent', () => {
       view.querySelector<HTMLButtonElement>(selector).click();
       fixture.detectChanges();
     };
+    const expectArrowsBesidePhoto = (container: Element) => {
+      const image = container.querySelector('img').getBoundingClientRect();
+      const previous = container
+        .querySelector('[aria-label="Previous photo"]')
+        .getBoundingClientRect();
+      const next = container
+        .querySelector('[aria-label="Next photo"]')
+        .getBoundingClientRect();
+      expect(previous.right).toBeLessThanOrEqual(image.left);
+      expect(next.left).toBeGreaterThanOrEqual(image.right);
+    };
+    expectArrowsBesidePhoto(view.querySelector('.profile-photo'));
     expect(view.innerText).toContain('Photo 1 of 3');
-    click(
-      '.profile__image-wrap > .gallery-tools button[aria-label="Previous photo"]',
-    );
+    click('.profile-photo > button[aria-label="Previous photo"]');
     expect(view.innerText).toContain('Photo 3 of 3');
     expect(view.querySelector('figcaption')?.textContent).toContain('Park');
-    click(
-      '.profile__image-wrap > .gallery-tools button[aria-label="Next photo"]',
-    );
+    click('.profile-photo > button[aria-label="Next photo"]');
     expect(view.innerText).toContain('Photo 1 of 3');
     click('button[aria-label="Show photo 3, Park"]');
     click('button[aria-haspopup="dialog"]');
     const viewer = view.querySelector('dialog');
     expect(viewer.open).toBeTrue();
+    expectArrowsBesidePhoto(viewer);
     expect(viewer.innerText).toContain('Photo 3 of 3');
     click('dialog button[aria-label="Next photo"]');
     expect(viewer.innerText).toContain('Portrait');
@@ -272,6 +281,29 @@ describe('DogsComponent', () => {
     expect(viewer.innerText).toContain('Park');
     click('.viewer-toolbar button');
     expect(viewer.open).toBeFalse();
+  });
+
+  it('only shows side navigation for multiple photos', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    for (const photos of [
+      [],
+      [{ id: 'portrait', detailUrl: 'portrait.jpg' }],
+    ]) {
+      fixture.componentRef.setInput('dog', { id: 'scout', photos });
+      fixture.detectChanges();
+      view.querySelector<HTMLButtonElement>('.open-photo')?.click();
+      fixture.detectChanges();
+      expect(
+        view.querySelector('button[aria-label="Previous photo"]'),
+      ).toBeNull();
+      expect(view.querySelector('button[aria-label="Next photo"]')).toBeNull();
+    }
   });
 
   it('preserves line breaks and blank lines in descriptions, photo comments and accomplishment notes', () => {
