@@ -45,15 +45,17 @@
         <p class="profile__comment">{{ comments }}</p>
       }
 
-      @for (entry of dog.accomplishments; track entry) {
-        @if (entry.title.trim()) {
-          <div class="achievement">
-            @if (entry.date) {
-              <span>{{ entry.date }}</span>
-            }
-            <strong>{{ entry.title }}</strong>
-            {{ entry.note }}
-          </div>
+      @if (imageVariant === 'detail') {
+        @for (entry of dog.accomplishments; track entry) {
+          @if (entry.title.trim()) {
+            <div class="achievement">
+              @if (entry.date) {
+                <span>{{ entry.date }}</span>
+              }
+              <strong>{{ entry.title }}</strong>
+              {{ entry.note }}
+            </div>
+          }
         }
       }
 
