@@ -1,4 +1,5 @@
 import { Component, Input, OnChanges } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 
@@ -13,7 +14,13 @@ import {
   selector: 'app-dogs',
   templateUrl: './dogs.component.html',
   styleUrls: ['./shared/profile.css', './dogs.component.css'],
-  imports: [DatePipe, CurrencyPipe, RouterLink, NgTemplateOutlet],
+  imports: [
+    DatePipe,
+    CurrencyPipe,
+    RouterLink,
+    NgTemplateOutlet,
+    MatButtonModule,
+  ],
   standalone: true,
 })
 export class DogsComponent implements OnChanges {
@@ -30,7 +37,11 @@ export class DogsComponent implements OnChanges {
 
   @Input() clickTarget: 'detail' | 'edit' | 'none' = 'detail';
 
+  @Input() initialPhotoId: string | null = null;
+
   selectedPhotoIndex = 0;
+  copiedPhotoLink = false;
+  manualPhotoLink = '';
 
   get selectedPhoto(): DogPhoto | undefined {
     return this.imageVariant === 'detail'
@@ -39,8 +50,42 @@ export class DogsComponent implements OnChanges {
   }
 
   selectPhoto(index: number): void {
+    this.copiedPhotoLink = false;
+    this.manualPhotoLink = '';
     this.selectedPhotoIndex = index;
     this.imageLoadFailed = false;
+  }
+
+  async sharePhoto(): Promise<void> {
+    const photo = this.selectedPhoto;
+    if (!photo) return;
+    const url = new URL(
+      'detail/' + encodeURIComponent(this.dog.id),
+      document.baseURI,
+    );
+    url.searchParams.set('photo', photo.id);
+    this.copiedPhotoLink = false;
+    this.manualPhotoLink = '';
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: this.displayName, url: url.href });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url.href);
+        if (this.selectedPhoto === photo) this.copiedPhotoLink = true;
+        return;
+      }
+    } catch {
+      // A browser may deny clipboard access even on HTTPS.
+    }
+    if (this.selectedPhoto === photo) this.manualPhotoLink = url.href;
   }
 
   get canViewPhoto(): boolean {
@@ -95,7 +140,10 @@ export class DogsComponent implements OnChanges {
   }
 
   ngOnChanges(): void {
-    this.selectPhoto(0);
+    const index = this.dog?.photos?.findIndex(
+      (photo) => photo.id === this.initialPhotoId,
+    );
+    this.selectPhoto(Math.max(0, index ?? 0));
   }
 
   get statusLabel(): string | null {

@@ -118,6 +118,56 @@ describe('DogsComponent', () => {
     );
   });
 
+  it('shares the selected photo by stable ID and falls back to the default if the photo was removed', async () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    const photos = ['portrait', 'in the park'].map((id) => ({
+      id,
+      comment: id,
+      detailUrl: id + '.jpg',
+      cardUrl: id + '.jpg',
+    }));
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      photos,
+    });
+    fixture.componentRef.setInput('initialPhotoId', 'in the park');
+    fixture.detectChanges();
+    expect(view.querySelector('figcaption').textContent).toContain(
+      'in the park',
+    );
+
+    const original = Object.getOwnPropertyDescriptor(navigator, 'share');
+    const share = jasmine.createSpy('share').and.resolveTo();
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: share,
+    });
+    try {
+      view.querySelector<HTMLButtonElement>('.share-photo').click();
+      await fixture.whenStable();
+      const url = new URL(share.calls.mostRecent().args[0].url);
+      expect(url.pathname).toBe('/detail/scout');
+      expect(url.searchParams.get('photo')).toBe('in the park');
+    } finally {
+      if (original) Object.defineProperty(navigator, 'share', original);
+      else Reflect.deleteProperty(navigator, 'share');
+    }
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      photos: [photos[0]],
+    });
+    fixture.detectChanges();
+    expect(view.querySelector('figcaption').textContent).toContain('portrait');
+  });
+
   it('swipes between photos while allowing a vertical scroll or a tap on the photo', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],
@@ -199,10 +249,14 @@ describe('DogsComponent', () => {
       fixture.detectChanges();
     };
     expect(view.innerText).toContain('Photo 1 of 3');
-    click('.profile-photo > button[aria-label="Previous photo"]');
+    click(
+      '.profile__image-wrap > .gallery-tools button[aria-label="Previous photo"]',
+    );
     expect(view.innerText).toContain('Photo 3 of 3');
     expect(view.querySelector('figcaption')?.textContent).toContain('Park');
-    click('.profile-photo > button[aria-label="Next photo"]');
+    click(
+      '.profile__image-wrap > .gallery-tools button[aria-label="Next photo"]',
+    );
     expect(view.innerText).toContain('Photo 1 of 3');
     click('button[aria-label="Show photo 3, Park"]');
     click('button[aria-haspopup="dialog"]');

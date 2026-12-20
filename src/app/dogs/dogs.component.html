@@ -41,35 +41,25 @@
               (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" (click)="viewer.showModal()">
               <span>View photo</span>
             </button>
-            <ng-template #photoArrows>
-              <button type="button" class="photo-arrow previous" aria-label="Previous photo" (click)="stepPhoto(-1)">←<span class="arrow-label"> Previous</span></button>
-              <button type="button" class="photo-arrow next" aria-label="Next photo" (click)="stepPhoto(1)"><span class="arrow-label">Next </span>→</button>
-            </ng-template>
-            @if (dog.photos?.length > 1) {
-              <span class="photo-position" aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ dog.photos.length }}</span>
-              <ng-container [ngTemplateOutlet]="photoArrows" />
-            }
             <!-- Arrow keys bubble from the native dialog's focused buttons. -->
             <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
             <dialog #viewer class="photo-viewer" [attr.aria-label]="'Photos of ' + displayName"
               (keydown.arrowleft)="stepPhoto(-1); $event.preventDefault()"
               (keydown.arrowright)="stepPhoto(1); $event.preventDefault()">
               <div class="viewer-toolbar">
-                <span aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ dog.photos?.length || 1 }}</span>
-                <button type="button" (click)="viewer.close()">Close</button>
+                <strong>{{ displayName }}</strong>
+                <button matButton type="button" (click)="viewer.close()">Close</button>
               </div>
               <div class="viewer-image">
                 @if (viewer.open) {
                   <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()"
                     (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)" />
                 }
-                @if (dog.photos?.length > 1) {
-                  <ng-container [ngTemplateOutlet]="photoArrows" />
-                }
               </div>
               @if (selectedPhoto?.comment) {
                 <p class="profile__comment viewer-caption">{{ selectedPhoto.comment }}</p>
               }
+              <ng-container [ngTemplateOutlet]="galleryControls" />
             </dialog>
           }
         </div>
@@ -77,6 +67,29 @@
           <figcaption class="profile__comment" aria-live="polite"><span class="caption-label">Photo caption</span>{{ selectedPhoto.comment }}</figcaption>
         }
       </figure>
+      @if (canViewPhoto) {
+        <ng-container [ngTemplateOutlet]="galleryControls" />
+      }
+      <ng-template #galleryControls>
+        <div class="gallery-tools">
+          @if (dog.photos?.length > 1) {
+            <button matIconButton type="button" aria-label="Previous photo" (click)="stepPhoto(-1)"><span aria-hidden="true">‹</span></button>
+            <span class="photo-position" aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ dog.photos.length }}</span>
+            <button matIconButton type="button" aria-label="Next photo" (click)="stepPhoto(1)"><span aria-hidden="true">›</span></button>
+          }
+          @if (selectedPhoto) {
+            <button matButton type="button" class="share-photo" (click)="sharePhoto()">Share photo</button>
+          }
+        </div>
+        @if (copiedPhotoLink) {
+          <p class="share-feedback" role="status">Photo link copied.</p>
+        }
+        @if (manualPhotoLink) {
+          <label class="photo-link">Copy photo link
+            <input #link type="text" readonly [value]="manualPhotoLink" (click)="link.select()" (focus)="link.select()" />
+          </label>
+        }
+      </ng-template>
       @if (imageVariant === 'detail' && dog.photos?.length > 1) {
         <div class="cluster photo-picker" role="group" [attr.aria-label]="'Photos of ' + displayName">
           @for (photo of dog.photos; track photo.id; let i = $index) {

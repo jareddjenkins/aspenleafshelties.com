@@ -21,7 +21,7 @@ import {
   standalone: true,
 })
 export class DogDetailComponent implements OnInit {
-  private readonly route = inject(ActivatedRoute);
+  protected readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
   private readonly titleService = inject(Title);
   private readonly meta = inject(Meta);
