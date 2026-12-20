@@ -118,6 +118,46 @@ describe('DogsComponent', () => {
     );
   });
 
+  it('opens the selected photo, cycles in either direction and closes the viewer', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      accomplishments: [],
+      photos: ['Portrait', 'Show', 'Park'].map((comment) => ({
+        id: comment,
+        detailUrl: comment + '-full',
+        cardUrl: comment + '-small',
+        comment,
+      })),
+    });
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    fixture.detectChanges();
+    const click = (selector: string) => {
+      view.querySelector<HTMLButtonElement>(selector).click();
+      fixture.detectChanges();
+    };
+    click('button[aria-label="Show photo 3, Park"]');
+    click('button[aria-haspopup="dialog"]');
+    const viewer = view.querySelector('dialog');
+    expect(viewer.open).toBeTrue();
+    expect(viewer.innerText).toContain('Photo 3 of 3');
+    click('button[aria-label="Next photo"]');
+    expect(viewer.innerText).toContain('Portrait');
+    expect(viewer.querySelector('img')?.getAttribute('src')).toBe(
+      'Portrait-full',
+    );
+    click('button[aria-label="Previous photo"]');
+    expect(viewer.innerText).toContain('Park');
+    click('.viewer-toolbar button');
+    expect(viewer.open).toBeFalse();
+  });
+
   it('preserves line breaks and blank lines in descriptions, photo comments and accomplishment notes', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],

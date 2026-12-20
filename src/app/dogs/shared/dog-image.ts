@@ -12,7 +12,7 @@ export function isUsableDogImageUrl(
 // Older records have a single profile photo. Include it when the gallery is
 // first edited so an upload or a new default never displaces the original.
 export function getDogPhotos(dog: Partial<Dog>): DogPhoto[] {
-  if (dog.photos?.length) {
+  if (dog.photos) {
     return dog.photos;
   }
 
@@ -40,6 +40,9 @@ export function getPreferredDogImage(
   if (!dog) {
     return '';
   }
+
+  // An explicitly empty gallery also clears the admin preview's legacy image.
+  if (dog.photos?.length === 0) return '';
 
   const photo = dog.photos?.[0];
   if (variant === 'detail') {

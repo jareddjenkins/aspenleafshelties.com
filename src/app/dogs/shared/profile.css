@@ -27,7 +27,7 @@
 }
 
 .profile__image-wrap > img,
-.profile__image-wrap figure > img {
+.profile__image-wrap .profile-photo > img {
   border-radius: var(--photo-radius);
   aspect-ratio: 1;
   display: block;

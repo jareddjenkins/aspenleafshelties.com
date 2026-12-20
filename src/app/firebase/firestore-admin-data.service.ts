@@ -101,11 +101,49 @@ export class FirestoreAdminDataService {
     photoId: string,
     comment: string,
   ): Promise<DogPhoto[]> {
-    return this.updatePhotos(id, (photos) =>
-      photos.map((photo) =>
+    return this.updatePhotos(id, (photos) => {
+      if (!photos.some((photo) => photo.id === photoId)) {
+        throw new Error('This photo is no longer available.');
+      }
+      return photos.map((photo) =>
         photo.id === photoId ? { ...photo, comment: comment.trim() } : photo,
+      );
+    });
+  }
+
+  async removePhoto(
+    id: string,
+    photo: DogPhoto,
+  ): Promise<{ photos: DogPhoto[]; cleanupIncomplete: boolean }> {
+    const photos = await this.updatePhotos(id, (current) =>
+      current.filter((item) => item.id !== photo.id),
+    );
+
+    // Only clean up this dog's files after the public gallery change commits.
+    const keep = new Set(photos.flatMap((item) => this.photoPaths(item)));
+    const paths = this.photoPaths(photo).filter(
+      (path) => path.startsWith(`dogs/${id}/`) && !keep.has(path),
+    );
+    const deleted = await Promise.allSettled(
+      [...new Set(paths)].map(async (path) =>
+        deleteObject(ref(this.requireStorage(), path)),
       ),
     );
+    const cleanupIncomplete = deleted.some(
+      (result) =>
+        result.status === 'rejected' &&
+        !this.isStorageObjectMissingError(result.reason),
+    );
+    return { photos, cleanupIncomplete };
+  }
+
+  private photoPaths(photo: DogPhoto): string[] {
+    return [
+      photo.cardPath,
+      photo.detailPath,
+      this.extractStoragePathFromUrl(photo.cardUrl),
+      this.extractStoragePathFromUrl(photo.detailUrl),
+    ].filter((path): path is string => !!path);
   }
 
   setDefaultPhoto(id: string, photoId: string): Promise<DogPhoto[]> {
@@ -177,11 +215,11 @@ export class FirestoreAdminDataService {
       const first = photos[0];
       transaction.update(dogRef, {
         photos,
-        profileImageUrl: first.detailUrl,
-        profileCardImageUrl: first.cardUrl,
-        profileDetailImageUrl: first.detailUrl,
-        profileCardImagePath: first.cardPath,
-        profileDetailImagePath: first.detailPath,
+        profileImageUrl: first?.detailUrl ?? deleteField(),
+        profileCardImageUrl: first?.cardUrl ?? deleteField(),
+        profileDetailImageUrl: first?.detailUrl ?? deleteField(),
+        profileCardImagePath: first?.cardPath ?? deleteField(),
+        profileDetailImagePath: first?.detailPath ?? deleteField(),
         updatedAt: serverTimestamp(),
       });
       return photos;
@@ -266,12 +304,7 @@ export class FirestoreAdminDataService {
     if (dogSnapshot.exists()) {
       const dogData = dogSnapshot.data() as Partial<Dog>;
       const imagePaths = [
-        ...(dogData.photos ?? []).flatMap((photo) => [
-          photo.cardPath,
-          photo.detailPath,
-          this.extractStoragePathFromUrl(photo.cardUrl),
-          this.extractStoragePathFromUrl(photo.detailUrl),
-        ]),
+        ...(dogData.photos ?? []).flatMap((photo) => this.photoPaths(photo)),
         dogData.profileCardImagePath,
         dogData.profileDetailImagePath,
         this.extractStoragePathFromUrl(dogData.profileCardImageUrl),

@@ -329,9 +329,15 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
   async savePhoto(
     photo: DogPhoto,
-    action: 'default' | 'comment',
+    action: 'default' | 'comment' | 'remove',
   ): Promise<void> {
     if (this.photoControlsDisabled) return;
+
+    if (
+      action === 'remove' &&
+      !window.confirm(`Remove this photo from ${this.dog.cname}’s gallery?`)
+    )
+      return;
 
     this.isEditingPhoto = true;
     this.clearImageBannerTimeout();
@@ -339,6 +345,21 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.imageStatusTone = 'info';
     this.syncAdminHeader();
     try {
+      if (action === 'remove') {
+        const result = await this.firestoreAdminDataService.removePhoto(
+          this.dog.id,
+          photo,
+        );
+        this.dog.photos = result.photos;
+        delete this.commentDrafts[photo.id];
+        this.showTemporaryImageStatus(
+          result.cleanupIncomplete
+            ? 'Photo removed. Some stored image files could not be deleted.'
+            : 'Photo removed from the gallery.',
+          result.cleanupIncomplete ? 'info' : 'success',
+        );
+        return;
+      }
       if (action === 'default') {
         this.dog.photos = await this.firestoreAdminDataService.setDefaultPhoto(
           this.dog.id,

@@ -43,6 +43,20 @@ export class DogsComponent implements OnChanges {
     this.imageLoadFailed = false;
   }
 
+  get canViewPhoto(): boolean {
+    return (
+      this.imageVariant === 'detail' &&
+      !!getPreferredDogImage(this.dog, 'detail')
+    );
+  }
+
+  stepPhoto(direction: number): void {
+    const count = this.dog.photos?.length ?? 0;
+    if (count > 1) {
+      this.selectPhoto((this.selectedPhotoIndex + direction + count) % count);
+    }
+  }
+
   private imageLoadFailed = false;
 
   get profileLink(): string | null {

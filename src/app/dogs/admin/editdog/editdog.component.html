@@ -241,6 +241,8 @@
                   @if (i > 0) {
                     <button mat-button type="button" (click)="savePhoto(photo, 'default')">Set as default</button>
                   }
+                  <button mat-button type="button" (click)="savePhoto(photo, 'remove')"
+                    [attr.aria-label]="'Remove photo ' + (i + 1)">Remove photo</button>
                 </div>
               </fieldset>
             }

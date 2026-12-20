@@ -19,22 +19,51 @@
 
     <div class="profile__image-wrap">
       <figure>
-        @if (showStatusBanner && statusLabel) {
-          <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
-            {{ statusLabel }}
-          </span>
-        }
-        <img
-          [src]="imageUrl"
-          [alt]="imageAltText"
-          (error)="handleImageError()"
-          [attr.width]="imageVariant === 'detail' ? 1400 : 640"
-          [attr.height]="imageVariant === 'detail' ? 1400 : 640"
-          [attr.loading]="imageLoading"
-          [attr.decoding]="imageDecoding"
-          [attr.fetchpriority]="imageFetchPriority"
-          sizes="(max-width: 800px) 100vw, 48vw"
-        />
+        <div class="profile-photo">
+          @if (showStatusBanner && statusLabel) {
+            <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
+              {{ statusLabel }}
+            </span>
+          }
+          <img
+            [src]="imageUrl"
+            [alt]="imageAltText"
+            (error)="handleImageError()"
+            [attr.width]="imageVariant === 'detail' ? 1400 : 640"
+            [attr.height]="imageVariant === 'detail' ? 1400 : 640"
+            [attr.loading]="imageLoading"
+            [attr.decoding]="imageDecoding"
+            [attr.fetchpriority]="imageFetchPriority"
+            sizes="(max-width: 800px) 100vw, 48vw"
+          />
+          @if (canViewPhoto) {
+            <button class="open-photo" type="button" aria-haspopup="dialog" (click)="viewer.showModal()">
+              <span>View photo</span>
+            </button>
+            <!-- Arrow keys bubble from the native dialog's focused buttons. -->
+            <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+            <dialog #viewer class="photo-viewer" [attr.aria-label]="'Photos of ' + displayName"
+              (keydown.arrowleft)="stepPhoto(-1); $event.preventDefault()"
+              (keydown.arrowright)="stepPhoto(1); $event.preventDefault()">
+              <div class="viewer-toolbar">
+                <span aria-live="polite">Photo {{ selectedPhotoIndex + 1 }} of {{ dog.photos?.length || 1 }}</span>
+                <button type="button" (click)="viewer.close()">Close</button>
+              </div>
+              <div class="viewer-image">
+                @if (viewer.open) {
+                  <img [src]="imageUrl" [alt]="imageAltText" (error)="handleImageError()" />
+                }
+                @if (dog.photos?.length > 1) {
+                  <button type="button" class="previous" aria-label="Previous photo" (click)="stepPhoto(-1)">←</button>
+                  <button type="button" class="next" aria-label="Next photo" (click)="stepPhoto(1)">→</button>
+                }
+              </div>
+              @if (selectedPhoto?.comment) {
+                <p class="profile__comment viewer-caption">{{ selectedPhoto.comment }}</p>
+              }
+            </dialog>
+          }
+        </div>
         @if (selectedPhoto?.comment) {
           <figcaption class="profile__comment" aria-live="polite">{{ selectedPhoto.comment }}</figcaption>
         }
