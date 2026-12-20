@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 
 import { Dog, DogPhoto } from './model/dog';
 import {
@@ -13,7 +13,7 @@ import {
   selector: 'app-dogs',
   templateUrl: './dogs.component.html',
   styleUrls: ['./shared/profile.css', './dogs.component.css'],
-  imports: [DatePipe, CurrencyPipe, RouterLink],
+  imports: [DatePipe, CurrencyPipe, RouterLink, NgTemplateOutlet],
   standalone: true,
 })
 export class DogsComponent implements OnChanges {

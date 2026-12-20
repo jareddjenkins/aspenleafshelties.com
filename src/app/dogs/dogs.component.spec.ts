@@ -142,17 +142,23 @@ describe('DogsComponent', () => {
       view.querySelector<HTMLButtonElement>(selector).click();
       fixture.detectChanges();
     };
+    expect(view.innerText).toContain('Photo 1 of 3');
+    click('.profile-photo > button[aria-label="Previous photo"]');
+    expect(view.innerText).toContain('Photo 3 of 3');
+    expect(view.querySelector('figcaption')?.textContent).toContain('Park');
+    click('.profile-photo > button[aria-label="Next photo"]');
+    expect(view.innerText).toContain('Photo 1 of 3');
     click('button[aria-label="Show photo 3, Park"]');
     click('button[aria-haspopup="dialog"]');
     const viewer = view.querySelector('dialog');
     expect(viewer.open).toBeTrue();
     expect(viewer.innerText).toContain('Photo 3 of 3');
-    click('button[aria-label="Next photo"]');
+    click('dialog button[aria-label="Next photo"]');
     expect(viewer.innerText).toContain('Portrait');
     expect(viewer.querySelector('img')?.getAttribute('src')).toBe(
       'Portrait-full',
     );
-    click('button[aria-label="Previous photo"]');
+    click('dialog button[aria-label="Previous photo"]');
     expect(viewer.innerText).toContain('Park');
     click('.viewer-toolbar button');
     expect(viewer.open).toBeFalse();

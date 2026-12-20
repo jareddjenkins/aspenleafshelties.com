@@ -25,6 +25,8 @@
 }
 
 .open-photo span,
+.photo-position,
+.photo-arrow,
 .photo-viewer button {
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
@@ -54,6 +56,7 @@
   margin-bottom: .5rem;
 }
 
+.photo-arrow,
 .photo-viewer button {
   cursor: pointer;
   min-height: var(--tap-target);
@@ -67,15 +70,22 @@
   object-fit: contain;
 }
 
-.viewer-image button {
+.photo-position {
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  pointer-events: none;
+}
+
+.photo-arrow {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   font-size: 1.25rem;
 }
 
-.viewer-image .previous { left: .5rem; }
-.viewer-image .next { right: .5rem; }
+.photo-arrow.previous { left: .5rem; }
+.photo-arrow.next { right: .5rem; }
 
 .photo-viewer .viewer-caption {
   margin-top: .5rem;
