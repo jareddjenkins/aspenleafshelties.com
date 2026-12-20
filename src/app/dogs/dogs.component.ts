@@ -2,7 +2,7 @@ import { Component, Input, OnChanges } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 
-import { Dog } from './model/dog';
+import { Dog, DogPhoto } from './model/dog';
 import {
   DEFAULT_DOG_IMAGE_URL,
   getPreferredDogImage,
@@ -30,6 +30,19 @@ export class DogsComponent implements OnChanges {
 
   @Input() clickTarget: 'detail' | 'edit' | 'none' = 'detail';
 
+  selectedPhotoIndex = 0;
+
+  get selectedPhoto(): DogPhoto | undefined {
+    return this.imageVariant === 'detail'
+      ? this.dog?.photos?.[this.selectedPhotoIndex]
+      : undefined;
+  }
+
+  selectPhoto(index: number): void {
+    this.selectedPhotoIndex = index;
+    this.imageLoadFailed = false;
+  }
+
   private imageLoadFailed = false;
 
   get profileLink(): string | null {
@@ -41,7 +54,7 @@ export class DogsComponent implements OnChanges {
   }
 
   ngOnChanges(): void {
-    this.imageLoadFailed = false;
+    this.selectPhoto(0);
   }
 
   get statusLabel(): string | null {
@@ -57,7 +70,9 @@ export class DogsComponent implements OnChanges {
   }
 
   get imageUrl(): string {
-    const preferredImage = getPreferredDogImage(this.dog, this.imageVariant);
+    const preferredImage =
+      this.selectedPhoto?.detailUrl ||
+      getPreferredDogImage(this.dog, this.imageVariant);
 
     if (this.imageLoadFailed || !isUsableDogImageUrl(preferredImage)) {
       return DEFAULT_DOG_IMAGE_URL;

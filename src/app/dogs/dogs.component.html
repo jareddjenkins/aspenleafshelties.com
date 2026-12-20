@@ -17,23 +17,38 @@
       }
     </header>
 
-    <div class="dog-card__image-wrap">
-      @if (showStatusBanner && statusLabel) {
-        <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
-          {{ statusLabel }}
-        </span>
+    <div class="dog-card__media">
+      <figure class="dog-card__image-wrap">
+        @if (showStatusBanner && statusLabel) {
+          <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
+            {{ statusLabel }}
+          </span>
+        }
+        <img
+          [src]="imageUrl"
+          [alt]="imageAltText"
+          (error)="handleImageError()"
+          [attr.width]="imageVariant === 'detail' ? 1400 : 640"
+          [attr.height]="imageVariant === 'detail' ? 1400 : 640"
+          [attr.loading]="imageLoading"
+          [attr.decoding]="imageDecoding"
+          [attr.fetchpriority]="imageFetchPriority"
+          sizes="(max-width: 800px) 100vw, 48vw"
+        />
+        @if (selectedPhoto?.comment) {
+          <figcaption aria-live="polite">{{ selectedPhoto.comment }}</figcaption>
+        }
+      </figure>
+      @if (imageVariant === 'detail' && dog.photos?.length > 1) {
+        <div class="cluster photo-picker" role="group" [attr.aria-label]="'Photos of ' + displayName">
+          @for (photo of dog.photos; track photo.id; let i = $index) {
+            <button type="button" (click)="selectPhoto(i)" [attr.aria-pressed]="selectedPhotoIndex === i"
+              [attr.aria-label]="'Show photo ' + (i + 1) + (photo.comment ? ', ' + photo.comment : '')">
+              <img [src]="photo.cardUrl" alt="" width="64" height="64" loading="lazy" />
+            </button>
+          }
+        </div>
       }
-      <img
-        [src]="imageUrl"
-        [alt]="imageAltText"
-        (error)="handleImageError()"
-        [attr.width]="imageVariant === 'detail' ? 1400 : 640"
-        [attr.height]="imageVariant === 'detail' ? 1400 : 640"
-        [attr.loading]="imageLoading"
-        [attr.decoding]="imageDecoding"
-        [attr.fetchpriority]="imageFetchPriority"
-        sizes="(max-width: 800px) 100vw, 48vw"
-      />
     </div>
 
     <div class="dog-card__content">

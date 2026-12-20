@@ -8,7 +8,7 @@ import {
   getDocs,
   serverTimestamp,
   setDoc,
-  updateDoc,
+  runTransaction,
 } from 'firebase/firestore';
 import {
   deleteObject,
@@ -18,7 +18,8 @@ import {
 } from 'firebase/storage';
 import { from, Observable } from 'rxjs';
 
-import { Dog } from '../dogs/model/dog';
+import { getDogPhotos } from '../dogs/shared/dog-image';
+import { Dog, DogPhoto } from '../dogs/model/dog';
 import { DogPageDocument, PageAssignment } from '../pages';
 import { FirebaseAdminClientService } from './firebase-admin-client.service';
 import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
@@ -37,13 +38,6 @@ type FirestoreDogPayloadValue =
 
 type FirestoreDogPayload = Record<string, FirestoreDogPayloadValue>;
 
-type UploadedDogImages = {
-  cardUrl: string;
-  detailUrl: string;
-  cardPath: string;
-  detailPath: string;
-};
-
 @Injectable()
 export class FirestoreAdminDataService {
   private readonly firebaseAdminClientService = inject(
@@ -58,11 +52,68 @@ export class FirestoreAdminDataService {
     return from(this.saveDog(dog));
   }
 
-  uploadDogImage(
+  async uploadDogImage(
     id: string,
     images: { card: Blob; detail: Blob },
-  ): Observable<UploadedDogImages> {
-    return from(this.uploadProfileImage(id, images));
+  ): Promise<DogPhoto[]> {
+    const storage = this.requireStorage();
+    const photoId = doc(collection(this.requireFirestore(), 'dogs')).id;
+    const prefix = `dogs/${id}/photos/${photoId}`;
+    const cardRef = ref(storage, `${prefix}/card.webp`);
+    const detailRef = ref(storage, `${prefix}/detail.webp`);
+    const metadata = {
+      contentType: 'image/webp',
+      cacheControl: 'public,max-age=31536000,immutable',
+    };
+    try {
+      // Wait for both writes before cleaning up a partially uploaded pair.
+      const uploads = await Promise.allSettled([
+        uploadBytes(cardRef, images.card, metadata),
+        uploadBytes(detailRef, images.detail, metadata),
+      ]);
+      for (const upload of uploads) {
+        if (upload.status === 'rejected') throw upload.reason;
+      }
+      const [cardUrl, detailUrl] = await Promise.all([
+        getDownloadURL(cardRef),
+        getDownloadURL(detailRef),
+      ]);
+      const photo: DogPhoto = {
+        id: photoId,
+        cardUrl: normalizeFirebaseEmulatorUrl(cardUrl),
+        detailUrl: normalizeFirebaseEmulatorUrl(detailUrl),
+        cardPath: cardRef.fullPath,
+        detailPath: detailRef.fullPath,
+        comment: '',
+      };
+      return await this.updatePhotos(id, (photos) => [...photos, photo]);
+    } catch (error) {
+      await Promise.allSettled([
+        deleteObject(cardRef),
+        deleteObject(detailRef),
+      ]);
+      throw error;
+    }
+  }
+
+  savePhotoComment(
+    id: string,
+    photoId: string,
+    comment: string,
+  ): Promise<DogPhoto[]> {
+    return this.updatePhotos(id, (photos) =>
+      photos.map((photo) =>
+        photo.id === photoId ? { ...photo, comment: comment.trim() } : photo,
+      ),
+    );
+  }
+
+  setDefaultPhoto(id: string, photoId: string): Promise<DogPhoto[]> {
+    return this.updatePhotos(id, (photos) => {
+      const selected = photos.find((photo) => photo.id === photoId);
+      if (!selected) throw new Error('This photo is no longer available.');
+      return [selected, ...photos.filter((photo) => photo.id !== photoId)];
+    });
   }
 
   putPagesByPage(
@@ -112,49 +163,29 @@ export class FirestoreAdminDataService {
     return dog;
   }
 
-  private async uploadProfileImage(
+  private async updatePhotos(
     id: string,
-    images: { card: Blob; detail: Blob },
-  ): Promise<UploadedDogImages> {
-    const storage = this.requireStorage();
+    change: (photos: DogPhoto[]) => DogPhoto[],
+  ): Promise<DogPhoto[]> {
     const firestore = this.requireFirestore();
-    const cardPath = `dogs/${id}/card.webp`;
-    const detailPath = `dogs/${id}/detail.webp`;
-    const cardRef = ref(storage, cardPath);
-    const detailRef = ref(storage, detailPath);
-
-    await Promise.all([
-      uploadBytes(cardRef, images.card, {
-        contentType: images.card.type || 'image/webp',
-        cacheControl: 'public,max-age=31536000,immutable',
-      }),
-      uploadBytes(detailRef, images.detail, {
-        contentType: images.detail.type || 'image/webp',
-        cacheControl: 'public,max-age=31536000,immutable',
-      }),
-    ]);
-
-    const [cardUrl, detailUrl] = await Promise.all([
-      getDownloadURL(cardRef),
-      getDownloadURL(detailRef),
-    ]);
-    const normalizedCardUrl = normalizeFirebaseEmulatorUrl(cardUrl);
-    const normalizedDetailUrl = normalizeFirebaseEmulatorUrl(detailUrl);
-    await updateDoc(doc(firestore, 'dogs', id), {
-      profileImageUrl: normalizedDetailUrl,
-      profileCardImageUrl: normalizedCardUrl,
-      profileDetailImageUrl: normalizedDetailUrl,
-      profileCardImagePath: cardPath,
-      profileDetailImagePath: detailPath,
-      updatedAt: serverTimestamp(),
+    const dogRef = doc(firestore, 'dogs', id);
+    return runTransaction(firestore, async (transaction) => {
+      const snapshot = await transaction.get(dogRef);
+      if (!snapshot.exists())
+        throw new Error('This dog is no longer available.');
+      const photos = change(getDogPhotos(snapshot.data()));
+      const first = photos[0];
+      transaction.update(dogRef, {
+        photos,
+        profileImageUrl: first.detailUrl,
+        profileCardImageUrl: first.cardUrl,
+        profileDetailImageUrl: first.detailUrl,
+        profileCardImagePath: first.cardPath,
+        profileDetailImagePath: first.detailPath,
+        updatedAt: serverTimestamp(),
+      });
+      return photos;
     });
-
-    return {
-      cardUrl: normalizedCardUrl,
-      detailUrl: normalizedDetailUrl,
-      cardPath,
-      detailPath,
-    };
   }
 
   private async savePage(
@@ -235,6 +266,12 @@ export class FirestoreAdminDataService {
     if (dogSnapshot.exists()) {
       const dogData = dogSnapshot.data() as Partial<Dog>;
       const imagePaths = [
+        ...(dogData.photos ?? []).flatMap((photo) => [
+          photo.cardPath,
+          photo.detailPath,
+          this.extractStoragePathFromUrl(photo.cardUrl),
+          this.extractStoragePathFromUrl(photo.detailUrl),
+        ]),
         dogData.profileCardImagePath,
         dogData.profileDetailImagePath,
         this.extractStoragePathFromUrl(dogData.profileCardImageUrl),
@@ -264,6 +301,8 @@ export class FirestoreAdminDataService {
     options: { includeCreatedAt?: boolean; removeMissingFields?: boolean } = {},
   ): FirestoreDogPayload {
     const { includeCreatedAt = false, removeMissingFields = false } = options;
+    // Gallery actions own the photo fields. Saving an open profile form must
+    // preserve photos and default changes made by another editor.
     const payload: FirestoreDogPayload = {
       rname: this.normalizeRequiredText(dog.rname),
       cname: this.normalizeRequiredText(dog.cname),
@@ -317,36 +356,6 @@ export class FirestoreAdminDataService {
       payload,
       'price',
       dog.price,
-      removeMissingFields,
-    );
-    this.setOptionalTextField(
-      payload,
-      'profileImageUrl',
-      dog.profileImageUrl,
-      removeMissingFields,
-    );
-    this.setOptionalTextField(
-      payload,
-      'profileCardImageUrl',
-      dog.profileCardImageUrl,
-      removeMissingFields,
-    );
-    this.setOptionalTextField(
-      payload,
-      'profileDetailImageUrl',
-      dog.profileDetailImageUrl,
-      removeMissingFields,
-    );
-    this.setOptionalStringField(
-      payload,
-      'profileCardImagePath',
-      dog.profileCardImagePath,
-      removeMissingFields,
-    );
-    this.setOptionalStringField(
-      payload,
-      'profileDetailImagePath',
-      dog.profileDetailImagePath,
       removeMissingFields,
     );
     this.setOptionalStatusField(

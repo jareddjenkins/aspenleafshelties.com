@@ -218,22 +218,35 @@
         </form>
       </details>
       <details class="panel" open>
-        <summary>Photo</summary>
+        <summary>Photo gallery</summary>
         <div class="stack">
           @if (isDraft) {
             <p class="hint">Save the dog before adding a photo.</p>
-          } @else if (!imageChangedEvent) {
-            <img
-              class="portrait"
-              [src]="imageFor(dog) || fallbackImage"
-              alt="Current profile photo"
-              #photo
-              (error)="photo.src.endsWith(fallbackImage) || (photo.src = fallbackImage)"
-            />
+          } @else {
+            @for (photo of dog.photos; track photo.id; let i = $index) {
+              <fieldset class="gallery-photo stack" [disabled]="photoControlsDisabled">
+                <legend>Photo {{ i + 1 }}{{ i === 0 ? ' · Default' : '' }}</legend>
+                <img class="portrait" [src]="photo.cardUrl" alt="Photo {{ i + 1 }} of {{ dog.cname }}"
+                  loading="lazy" #thumbnail
+                  (error)="thumbnail.src.endsWith(fallbackImage) || (thumbnail.src = fallbackImage)" />
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Photo comment</mat-label>
+                  <textarea matInput rows="2" [ngModel]="commentDrafts[photo.id] ?? photo.comment"
+                    (ngModelChange)="commentDrafts[photo.id] = $event"></textarea>
+                </mat-form-field>
+                <div class="cluster">
+                  <button mat-stroked-button type="button" (click)="savePhoto(photo, 'comment')"
+                    [disabled]="(commentDrafts[photo.id] ?? photo.comment) === photo.comment">Save comment</button>
+                  @if (i > 0) {
+                    <button mat-button type="button" (click)="savePhoto(photo, 'default')">Set as default</button>
+                  }
+                </div>
+              </fieldset>
+            }
           }
           <div class="upload-actions">
-            <button mat-stroked-button type="button" (click)="imageInput.click()" [disabled]="isDraft">
-              Choose Image File
+            <button mat-stroked-button type="button" (click)="imageInput.value = ''; imageInput.click()" [disabled]="photoControlsDisabled">
+              Add photo
             </button>
             <input
               #imageInput
@@ -296,7 +309,7 @@
             type="button"
             class="edit-danger-zone__button"
             (click)="deleteDogRecord()"
-            [disabled]="!canDeleteDog || isDeleting"
+            [disabled]="!canDeleteDog || photoControlsDisabled"
           >
             {{ isDeleting ? 'Deleting...' : 'Delete Dog' }}
           </button>

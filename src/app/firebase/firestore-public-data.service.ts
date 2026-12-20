@@ -18,6 +18,7 @@ import { normalizeFirebaseEmulatorUrl } from './firebase-web-config';
 type DogDate = { toDate?: () => Date } | string | null;
 
 type FirestoreDogDocument = {
+  photos?: Dog['photos'];
   pedigree?: Dog['pedigree'];
   rname?: string | null;
   cname?: string | null;
@@ -186,6 +187,11 @@ export class FirestorePublicDataService {
   private toDog(id: string, data: FirestoreDogDocument): Dog {
     return {
       id,
+      photos: data.photos?.map((photo) => ({
+        ...photo,
+        cardUrl: this.normalizeImageUrl(photo.cardUrl),
+        detailUrl: this.normalizeImageUrl(photo.detailUrl),
+      })),
       pedigree: Array.isArray(data.pedigree) ? data.pedigree : undefined,
       rname: this.normalizeText(data.rname),
       cname: this.normalizeText(data.cname),

@@ -16,10 +16,13 @@ describe('EditdogComponent', () => {
   let editor: EditdogComponent;
   let parse: jasmine.Spy;
   let updateDog: jasmine.Spy;
+  let savePhotoComment: jasmine.Spy;
+  let setDefaultPhoto: jasmine.Spy;
 
   beforeEach(() => {
     const dog = {
       id: 'example',
+      profileImageUrl: 'original.jpg',
       cname: 'Example',
       rname: 'Registered name',
       gender: true,
@@ -29,6 +32,8 @@ describe('EditdogComponent', () => {
       damId: 'mother',
       accomplishments: [],
     };
+    savePhotoComment = jasmine.createSpy('savePhotoComment');
+    setDefaultPhoto = jasmine.createSpy('setDefaultPhoto');
     parse = jasmine.createSpy('parse');
     updateDog = jasmine.createSpy('updateDog').and.returnValue(NEVER);
     TestBed.configureTestingModule({
@@ -44,12 +49,40 @@ describe('EditdogComponent', () => {
         },
         { provide: DogService, useValue: { getDog: () => of(dog) } },
         { provide: DogpagesService, useValue: { getDogPages: () => of([]) } },
-        { provide: FirestoreAdminDataService, useValue: { updateDog } },
+        {
+          provide: FirestoreAdminDataService,
+          useValue: { updateDog, savePhotoComment, setDefaultPhoto },
+        },
       ],
     });
     const fixture = TestBed.createComponent(EditdogComponent);
     editor = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('edits a legacy photo and makes another photo the default without saving pending dog edits', async () => {
+    const original = editor.dog.photos[0];
+    expect(original.detailUrl).toBe('original.jpg');
+    const next = { ...original, id: 'next', detailUrl: 'next.jpg' };
+    editor.dog.photos.push(next);
+    editor.dog.cname = 'Unsaved name';
+    editor.markUnsavedChanges();
+    const captioned = { ...original, comment: 'First show' };
+    editor.commentDrafts[original.id] = captioned.comment;
+    savePhotoComment.and.resolveTo([captioned, next]);
+    await editor.savePhoto(original, 'comment');
+    expect(savePhotoComment).toHaveBeenCalledWith(
+      'example',
+      original.id,
+      'First show',
+    );
+    expect(editor.dog.photos[0].comment).toBe('First show');
+    setDefaultPhoto.and.resolveTo([next, captioned]);
+    await editor.savePhoto(next, 'default');
+    expect(setDefaultPhoto).toHaveBeenCalledWith('example', 'next');
+    expect(editor.dog.photos).toEqual([next, captioned]);
+    expect(editor.hasUnsavedChanges).toBeTrue();
+    expect(updateDog).not.toHaveBeenCalled();
   });
 
   it('rejects an empty title and tracks removal of an unsaved entry', () => {

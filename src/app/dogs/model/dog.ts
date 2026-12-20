@@ -13,7 +13,18 @@ export interface PedigreeAncestor {
   photo: string;
 }
 
+export interface DogPhoto {
+  id: string;
+  cardUrl: string;
+  detailUrl: string;
+  cardPath: string | null;
+  detailPath: string | null;
+  comment: string;
+}
+
 export interface Dog {
+  /** The first photo is the profile default. */
+  photos?: DogPhoto[];
   pedigree?: PedigreeAncestor[];
   id: string;
   cname: string;

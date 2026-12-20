@@ -23,17 +23,44 @@
 }
 
 .dog-card__image-wrap {
-  border-radius: var(--photo-radius);
-  overflow: hidden;
+  margin: 0;
   position: relative;
 }
 
 .dog-card__image-wrap img {
+  border-radius: var(--photo-radius);
   aspect-ratio: 1;
   display: block;
   height: auto;
   object-fit: cover;
   width: 100%;
+}
+
+.dog-card__image-wrap figcaption {
+  margin-top: .5rem;
+  white-space: pre-line;
+}
+
+.photo-picker {
+  margin-top: .75rem;
+  --cluster-gap: .5rem;
+}
+
+.photo-picker button {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: .5rem;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.photo-picker button[aria-pressed="true"] {
+  border-color: var(--mat-sys-primary);
+}
+
+.photo-picker img {
+  border-radius: .25rem;
+  object-fit: cover;
 }
 
 .dog-card__status-banner {
@@ -134,7 +161,7 @@
     align-items: start;
   }
 
-  .dog-card__image-wrap {
+  .dog-card__media {
     grid-column: 1;
     grid-row: 1 / 3;
   }

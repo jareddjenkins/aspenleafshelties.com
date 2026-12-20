@@ -19,6 +19,57 @@ describe('DogsComponent', () => {
     expect(link?.getAttribute('href')).toBe('/detail/example?from=available');
   });
 
+  it('opens on the default photo and switches the larger image and its comment together', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      accomplishments: [],
+      photos: [
+        {
+          id: 'show',
+          cardUrl: 'show-card',
+          detailUrl: 'show-detail',
+          comment: 'At the show',
+        },
+        {
+          id: 'park',
+          cardUrl: 'park-card',
+          detailUrl: 'park-detail',
+          comment: 'In the park',
+        },
+      ],
+    });
+    fixture.detectChanges();
+    expect(view.querySelector('img')?.getAttribute('src')).toBe('show-card');
+    expect(view.querySelector('button')).toBeNull();
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    fixture.detectChanges();
+    expect(view.querySelector('figure img')?.getAttribute('src')).toBe(
+      'show-detail',
+    );
+    expect(view.querySelector('figcaption')?.textContent).toContain(
+      'At the show',
+    );
+    const next = view.querySelector<HTMLButtonElement>(
+      'button[aria-label="Show photo 2, In the park"]',
+    );
+    next.click();
+    fixture.detectChanges();
+    expect(next.getAttribute('aria-pressed')).toBe('true');
+    expect(view.querySelector('figure img')?.getAttribute('src')).toBe(
+      'park-detail',
+    );
+    expect(view.querySelector('figcaption')?.textContent).toContain(
+      'In the park',
+    );
+  });
+
   it('shows accomplishments only in the detail view', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],
