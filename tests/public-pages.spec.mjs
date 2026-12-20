@@ -187,6 +187,12 @@ test('a listed dog opens its own profile', async ({ page }) => {
   await card.click();
   await expect(page).toHaveURL(/\/detail\/[^/]+$/);
   await expect(page.locator('app-dog-detail').getByRole('heading', { level: 1 })).toHaveText(name);
+  const share = page.getByRole('button', { name: 'Share', exact: true });
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(share.locator('svg')).toBeVisible();
+    await expect(share).toHaveText(width === 390 ? '' : 'Share', { useInnerText: true });
+  }
   await page.locator('app-dog-detail').getByRole('link', { name: /Our Shelties/ }).click();
   await expect(page.locator('main app-dogs').first().getByRole('heading')).toHaveText(name);
 });

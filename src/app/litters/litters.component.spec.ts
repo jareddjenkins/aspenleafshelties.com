@@ -1,3 +1,4 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import { TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -100,21 +101,11 @@ describe('Litter pages', () => {
     expect(viewer.open).toBeTrue();
     expect(viewer.innerText).toContain('At home');
     viewer.close();
-    const original = Object.getOwnPropertyDescriptor(navigator, 'share');
-    const share = jasmine.createSpy('share').and.resolveTo();
-    Object.defineProperty(navigator, 'share', {
-      configurable: true,
-      value: share,
-    });
-    try {
-      page.querySelector<HTMLButtonElement>('app-detail-share button').click();
-      expect(
-        new URL(share.calls.mostRecent().args[0].url).searchParams.get('photo'),
-      ).toBe('home.webp');
-    } finally {
-      if (original) Object.defineProperty(navigator, 'share', original);
-      else Reflect.deleteProperty(navigator, 'share');
-    }
+    const copy = spyOn(TestBed.inject(Clipboard), 'copy').and.returnValue(true);
+    page.querySelector<HTMLButtonElement>('app-detail-share button').click();
+    expect(
+      new URL(copy.calls.mostRecent().args[0]).searchParams.get('photo'),
+    ).toBe('home.webp');
     await harness.navigateByUrl('/litters/autumn?photo=removed');
     expect(page.querySelector('figcaption').textContent).toContain('At home');
   });

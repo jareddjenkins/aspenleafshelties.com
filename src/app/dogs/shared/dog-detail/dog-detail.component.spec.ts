@@ -1,3 +1,4 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 
@@ -47,24 +48,13 @@ describe('DogDetailComponent', () => {
     click('button[aria-label="View photo"]');
     click('dialog button[aria-label="Next photo"]');
     click('dialog .viewer-toolbar button');
-    const original = Object.getOwnPropertyDescriptor(navigator, 'share');
-    const share = jasmine.createSpy('share').and.resolveTo();
-    Object.defineProperty(navigator, 'share', {
-      configurable: true,
-      value: share,
-    });
-    try {
-      click('app-detail-share button');
-      await fixture.whenStable();
-      const { title, url } = share.calls.mostRecent().args[0];
-      expect(title).toBe('Scout');
-      expect(new URL(url).searchParams.get('photo')).toBe('park');
-      expect(view.querySelector('app-photo-gallery').textContent).not.toContain(
-        'Share',
-      );
-    } finally {
-      if (original) Object.defineProperty(navigator, 'share', original);
-      else Reflect.deleteProperty(navigator, 'share');
-    }
+    const copy = spyOn(TestBed.inject(Clipboard), 'copy').and.returnValue(true);
+    click('app-detail-share button');
+    await fixture.whenStable();
+    const [url] = copy.calls.mostRecent().args;
+    expect(new URL(url).searchParams.get('photo')).toBe('park');
+    expect(view.querySelector('app-photo-gallery').textContent).not.toContain(
+      'Share',
+    );
   });
 });
