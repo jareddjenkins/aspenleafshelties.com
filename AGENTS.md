@@ -11,6 +11,7 @@
 ## Agent contributions
 
 - Work on a branch, test with local fixtures and open a pull request. Leave approval, merge and production releases to the owner.
+- For major UI changes, share a working LAN preview before opening a pull request unless the owner explicitly asks to skip the preview or open the pull request first.
 - Do not trigger or rerun deployments, request cloud credentials, connect a production account, or change secrets, IAM, repository permissions or protection rules. Describe any required owner action in the pull request.
 - Keep production credentials out of local tests and pull request checks. Never submit a live inquiry as a test.
 
