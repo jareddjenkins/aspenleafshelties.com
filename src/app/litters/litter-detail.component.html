@@ -1,0 +1,44 @@
+@if (data | async; as page) {
+  @let litter = page["litter"];
+  <section class="container section public-page stack">
+    <a
+      class="text-link standalone-link"
+      routerLink="/litters"
+      [queryParams]="{ tab: litter?.stage?.toLowerCase() }"
+    >
+      ← Litters
+    </a>
+    @if (litter) {
+      <app-litter-profile [litter]="litter" [detail]="true" />
+      @if (litter.updates.length) {
+        <section class="divided stack prose">
+          <h2>Litter updates</h2>
+          @for (update of litter.updates; track $index) {
+            <article class="stack">
+              <h3>
+                <time [attr.datetime]="update.date">{{ update.date | date: "longDate" }}</time>
+              </h3>
+              @if (update.note) {
+                <p>{{ update.note }}</p>
+              }
+              @if (update.photo) {
+                <figure>
+                  <img
+                    class="photo"
+                    loading="lazy"
+                    [src]="update.photo"
+                    [alt]="update.caption || litter.title"
+                  />
+                </figure>
+              }
+            </article>
+          }
+        </section>
+      }
+    } @else if (litter === null) {
+      <h1>We couldn’t load this litter.</h1>
+    } @else {
+      <h1>Litter not found</h1>
+    }
+  </section>
+}

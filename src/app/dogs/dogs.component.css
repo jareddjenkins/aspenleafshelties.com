@@ -1,41 +1,3 @@
-:host {
-  display: block;
-}
-
-.dog-card {
-  display: grid;
-  gap: 1.25rem;
-  position: relative;
-  overflow-wrap: anywhere;
-}
-
-.dog-card a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.dog-card a:hover,
-.dog-card a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
-.dog-card__image-wrap {
-  border-radius: var(--photo-radius);
-  overflow: hidden;
-  position: relative;
-}
-
-.dog-card__image-wrap img {
-  aspect-ratio: 1;
-  display: block;
-  height: auto;
-  object-fit: cover;
-  width: 100%;
-}
-
 .dog-card__status-banner {
   background: var(--mat-sys-secondary-container);
   color: var(--mat-sys-on-secondary-container);
@@ -52,19 +14,6 @@
 .dog-card__status-banner.is-sold {
   background: var(--mat-sys-surface-container-high);
   color: var(--mat-sys-on-surface);
-}
-
-.dog-card__content {
-  display: grid;
-  gap: 1rem;
-}
-
-.dog-card header :is(h1, h2) {
-  color: var(--mat-sys-primary);
-  font: var(--mat-sys-headline-medium);
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  line-height: 1.1;
-  margin: 0;
 }
 
 .registered-name {
@@ -93,49 +42,10 @@
   margin: 0;
 }
 
-.dog-card__facts {
-  border-top: 1px solid var(--mat-sys-outline-variant);
-  padding-top: 1rem;
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-}
-
-.dog-card__facts div {
-  display: grid;
-  grid-template-columns: 6.75rem 1fr;
-  align-items: baseline;
-}
-
-.achievement span,
-.dog-card__facts dt {
+.achievement span {
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-label-medium);
   letter-spacing: 0.04em;
   margin-bottom: 0.35rem;
   text-transform: uppercase;
-}
-
-.dog-card__facts dd {
-  line-height: 1.6;
-  margin: 0;
-}
-
-.dog-card__comment {
-  line-height: 1.7;
-  margin: 0;
-}
-
-@media (min-width: 800px) {
-  .dog-card {
-    grid-template-columns: minmax(0, 49%) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    column-gap: var(--story-gap, var(--layout-gap));
-    align-items: start;
-  }
-
-  .dog-card__image-wrap {
-    grid-column: 1;
-    grid-row: 1 / 3;
-  }
 }

@@ -8,6 +8,7 @@ const pages = [
   ['/about/', 'about'],
   ['/contact/', 'contact'],
   ['/our-shelties/', 'our-shelties'],
+  ['/litters/', 'litters'],
   ['/available/', 'available'],
   ['/getting-a-sheltie/', 'getting-a-sheltie'],
   ['/faq/', 'faq'],

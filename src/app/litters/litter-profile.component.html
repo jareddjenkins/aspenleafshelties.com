@@ -1,0 +1,59 @@
+<article class="profile">
+  <header>
+    @if (detail) {
+      <h1>{{ litter.title }}</h1>
+      <p>{{ litter.stage }} litter</p>
+    } @else {
+      <h2>
+        <a [routerLink]="['/litters', litter.id]">{{ litter.title }}</a>
+      </h2>
+    }
+  </header>
+  <div class="profile__image-wrap">
+    <img
+      #image
+      [src]="cover?.photo || fallback"
+      [alt]="cover ? cover.caption || litter.title : ''"
+      (error)="useFallback(image)"
+      width="640"
+      height="640"
+      [attr.loading]="first || detail ? 'eager' : 'lazy'"
+    />
+  </div>
+  <div class="profile__content">
+    @if (litter.description) {
+      <p class="profile__comment">{{ litter.description }}</p>
+    }
+    @if (litter.sire.name || litter.dam.name || litter.expected || litter.born) {
+      <dl class="profile__facts">
+        @for (role of ["Sire", "Dam"]; track role) {
+          @let parent = role === "Sire" ? litter.sire : litter.dam;
+          @if (parent.name) {
+            <div>
+              <dt>{{ role }}</dt>
+              <dd>
+                @if (detail && parent.id) {
+                  <a class="text-link" [routerLink]="['/detail', parent.id]">{{ parent.name }}</a>
+                } @else {
+                  {{ parent.name }}
+                }
+              </dd>
+            </div>
+          }
+        }
+        @if (litter.expected && (detail || !litter.born)) {
+          <div>
+            <dt>Expected</dt>
+            <dd>{{ litter.expected | date: "longDate" }}</dd>
+          </div>
+        }
+        @if (litter.born) {
+          <div>
+            <dt>Born</dt>
+            <dd>{{ litter.born | date: "longDate" }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  </div>
+</article>

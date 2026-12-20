@@ -1,0 +1,12 @@
+figure {
+  margin: 0;
+  max-width: var(--reading-width);
+}
+
+article + article {
+  margin-top: var(--layout-gap);
+}
+
+article p {
+  white-space: pre-line;
+}

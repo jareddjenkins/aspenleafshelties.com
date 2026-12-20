@@ -1,5 +1,5 @@
 @if (dog) {
-  <article class="dog-card">
+  <article class="profile">
     <header>
       @if (imageVariant === 'detail') {
         <h1>{{ displayName }}</h1>
@@ -17,7 +17,7 @@
       }
     </header>
 
-    <div class="dog-card__image-wrap">
+    <div class="profile__image-wrap">
       @if (showStatusBanner && statusLabel) {
         <span class="dog-card__status-banner" [class.is-sold]="dog.status === 'sold'">
           {{ statusLabel }}
@@ -36,13 +36,13 @@
       />
     </div>
 
-    <div class="dog-card__content">
+    <div class="profile__content">
       @if (hasPrice) {
         <p class="dog-card__price">{{ dog.price | currency: 'USD' : 'symbol' : '1.0-0' }}</p>
       }
 
       @if (comments) {
-        <p class="dog-card__comment">{{ comments }}</p>
+        <p class="profile__comment">{{ comments }}</p>
       }
 
       @for (entry of dog.accomplishments; track entry) {
@@ -58,7 +58,7 @@
       }
 
       @if (hasDob || sireName || damName) {
-        <dl class="dog-card__facts">
+        <dl class="profile__facts">
           @if (hasDob) {
             <div>
               <dt>Date of Birth</dt>
