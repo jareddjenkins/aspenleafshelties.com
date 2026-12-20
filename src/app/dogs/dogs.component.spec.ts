@@ -70,6 +70,34 @@ describe('DogsComponent', () => {
     );
   });
 
+  it('preserves line breaks and blank lines in descriptions, photo comments and accomplishment notes', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    const description =
+      'Scout loves walks.\nEspecially in the woods.\n\nAt home she likes a nap.';
+    const comment = 'At the show.\n\nWith her handler.';
+    const note = 'First in her class.\n\nJudge’s comments follow.';
+    fixture.componentRef.setInput('dog', {
+      id: 'scout',
+      cname: 'Scout',
+      comments: description,
+      photos: [{ id: 'show', comment }],
+      accomplishments: [{ title: 'First win', date: '', note }],
+    });
+    fixture.detectChanges();
+    expect(view.innerText).toContain(description);
+
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    fixture.detectChanges();
+    for (const text of [description, comment, note]) {
+      expect(view.innerText).toContain(text);
+    }
+  });
+
   it('shows accomplishments only in the detail view', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],

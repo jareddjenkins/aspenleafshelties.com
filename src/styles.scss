@@ -111,6 +111,10 @@ h6 {
   text-transform: uppercase;
 }
 
+.profile__comment {
+  white-space: pre-line;
+}
+
 .prose :is(p, li) {
   line-height: 1.7;
 }

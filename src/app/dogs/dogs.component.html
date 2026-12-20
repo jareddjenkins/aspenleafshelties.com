@@ -36,7 +36,7 @@
           sizes="(max-width: 800px) 100vw, 48vw"
         />
         @if (selectedPhoto?.comment) {
-          <figcaption aria-live="polite">{{ selectedPhoto.comment }}</figcaption>
+          <figcaption class="profile__comment" aria-live="polite">{{ selectedPhoto.comment }}</figcaption>
         }
       </figure>
       @if (imageVariant === 'detail' && dog.photos?.length > 1) {
@@ -57,7 +57,7 @@
       }
 
       @if (comments) {
-        <p class="dog-card__comment">{{ comments }}</p>
+        <p class="profile__comment">{{ comments }}</p>
       }
 
       @if (imageVariant === 'detail') {
@@ -68,7 +68,9 @@
                 <span>{{ entry.date }}</span>
               }
               <strong>{{ entry.title }}</strong>
-              {{ entry.note }}
+              @if (entry.note) {
+                <p class="profile__comment">{{ entry.note }}</p>
+              }
             </div>
           }
         }

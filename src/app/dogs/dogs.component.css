@@ -38,7 +38,6 @@
 
 .dog-card__image-wrap figcaption {
   margin-top: .5rem;
-  white-space: pre-line;
 }
 
 .photo-picker {
@@ -148,7 +147,7 @@
   margin: 0;
 }
 
-.dog-card__comment {
+.dog-card__content > .profile__comment {
   line-height: 1.7;
   margin: 0;
 }
