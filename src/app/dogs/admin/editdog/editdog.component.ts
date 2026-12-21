@@ -1,5 +1,11 @@
 import { DOG_PAGES } from '../dog-pages';
-import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  OnDestroy,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,7 +15,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ImageCroppedEvent } from 'ngx-image-cropper';
 import { ImageCropperComponent } from 'ngx-image-cropper';
-import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin } from 'rxjs';
+import { PageAssignment } from '../../../pages';
 
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -47,6 +55,7 @@ import { DogsComponent } from '../../dogs.component';
   standalone: true,
 })
 export class EditdogComponent implements OnInit, OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly pedigreeImport = inject(PedigreeImportService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -63,7 +72,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
   readonly pageOptions = DOG_PAGES;
   private formBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private imageBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private savedSnapshot = '';
+  private savedSnapshot: string | null = null;
+  // Keep explicit checkbox changes until Firestore confirms the whole save.
+  private readonly pageChanges = new Map<string, boolean>();
   private savedSireName = '';
   private savedDamName = '';
 
@@ -146,16 +157,29 @@ export class EditdogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.dogService.getDog(id).subscribe((dog) => {
-      this.isDraft = false;
-      this.dog = dog;
-      if (dog) dog.photos = getDogPhotos(dog);
-      this.dogDob = this.toDateInputValue(dog?.dob);
-      this.dogPrice = this.toPriceInputValue(dog?.price);
-      this.captureSavedSnapshot();
-      this.loadActivePages(dog?.id);
-      this.syncAdminHeader();
-    });
+    forkJoin({
+      dog: this.dogService.getDog(id),
+      pages: this.dogpagesService.getDogPages(),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ dog, pages }) => {
+          this.isDraft = false;
+          this.dog = dog;
+          if (dog) dog.photos = getDogPhotos(dog);
+          this.dogDob = this.toDateInputValue(dog?.dob);
+          this.dogPrice = this.toPriceInputValue(dog?.price);
+          this.setActivePages(id, pages);
+          this.captureSavedSnapshot();
+          this.syncAdminHeader();
+        },
+        error: () => {
+          this.formStatusMessage =
+            'Could not load the dog and its site pages. Reload to try again.';
+          this.formStatusTone = 'error';
+          this.syncAdminHeader();
+        },
+      });
   }
 
   public toggleInput() {
@@ -172,10 +196,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.markUnsavedChanges();
   }
 
-  save() {
+  async save(): Promise<void> {
+    if (this.isSaving) return;
     this.syncDobFromInput();
     this.syncPriceFromInput();
-    this.selectedPageNames = this.getAllowedSelectedPageNames();
+    this.setSelectedPages(this.getAllowedSelectedPageNames());
 
     const validationMessage = this.getValidationMessage();
     if (validationMessage) {
@@ -198,53 +223,38 @@ export class EditdogComponent implements OnInit, OnDestroy {
       damId:
         this.dog.damName.trim() === this.savedDamName ? this.dog.damId : null,
     };
-    const saveRequest = this.isDraft
-      ? this.firestoreAdminDataService.addDog(dog)
-      : this.firestoreAdminDataService.updateDog(dog);
-
-    saveRequest.subscribe({
-      next: async (savedDog) => {
-        const wasDraft = this.isDraft;
-        try {
-          await this.persistPageAssignments(savedDog.id);
-          this.dog = savedDog;
-          this.activePageNames = this.getSelectedPageDisplayNames();
-          if (wasDraft) {
-            this.isDraft = false;
-            this.router.navigate(['/admin/editdog', savedDog.id], {
-              replaceUrl: true,
-            });
-            this.syncImageStatusBanner();
-          }
-          this.isSaving = false;
-          this.captureSavedSnapshot();
-          this.showTemporaryFormStatus(
-            wasDraft ? 'Dog record created.' : 'Changes saved.',
-            'success',
-          );
-          this.syncAdminHeader();
-        } catch (error) {
-          console.error(error);
-          this.isSaving = false;
-          this.formStatusMessage =
-            error instanceof Error
-              ? error.message
-              : 'Dog saved, but page assignments could not be updated.';
-          this.formStatusTone = 'error';
-          this.syncAdminHeader();
-        }
-      },
-      error: (error) => {
-        console.error(error);
-        this.isSaving = false;
-        this.formStatusMessage =
-          error instanceof Error
-            ? error.message
-            : 'Unable to save changes right now. Please try again.';
-        this.formStatusTone = 'error';
-        this.syncAdminHeader();
-      },
-    });
+    const wasDraft = this.isDraft;
+    try {
+      await this.firestoreAdminDataService.saveDog(
+        dog,
+        new Map(this.pageChanges),
+      );
+      if (this.destroyRef.destroyed) return;
+      this.dog = dog;
+      this.activePageNames = this.getSelectedPageDisplayNames();
+      this.isDraft = false;
+      this.captureSavedSnapshot();
+      if (wasDraft) {
+        this.router.navigate(['/admin/editdog', dog.id], { replaceUrl: true });
+        this.syncImageStatusBanner();
+      }
+      this.showTemporaryFormStatus(
+        wasDraft ? 'Dog record created.' : 'Changes saved.',
+        'success',
+      );
+    } catch (error) {
+      // A lost acknowledgement can leave even the original form values needing a retry.
+      this.savedSnapshot = null;
+      this.hasUnsavedChanges = true;
+      this.formStatusMessage =
+        error instanceof Error
+          ? error.message
+          : 'Unable to save changes right now. Please try again.';
+      this.formStatusTone = 'error';
+    } finally {
+      this.isSaving = false;
+      if (!this.destroyRef.destroyed) this.syncAdminHeader();
+    }
   }
 
   deleteDogRecord(): void {
@@ -426,7 +436,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
   updateGender(value: boolean | null) {
     this.dog.gender = value === true || value === false ? value : null;
-    this.selectedPageNames = this.getAllowedSelectedPageNames(true);
+    this.setSelectedPages(this.getAllowedSelectedPageNames(true));
     this.markUnsavedChanges();
   }
 
@@ -451,15 +461,24 @@ export class EditdogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.selectedPageNames = checked
-      ? [...this.selectedPageNames, pageName]
-      : this.selectedPageNames.filter(
-          (selectedPageName) => selectedPageName !== pageName,
-        );
-    this.selectedPageNames = this.pageOptions
-      .map((page) => page.value)
-      .filter((page) => this.selectedPageNames.includes(page));
+    this.setSelectedPages(
+      this.pageOptions
+        .map((page) => page.value)
+        .filter((value) =>
+          value === pageName ? checked : this.isPageSelected(value),
+        ),
+    );
     this.markUnsavedChanges();
+  }
+
+  private setSelectedPages(names: string[]): void {
+    for (const { value } of this.pageOptions) {
+      const selected = names.includes(value);
+      if (selected !== this.isPageSelected(value)) {
+        this.pageChanges.set(value, selected);
+      }
+    }
+    this.selectedPageNames = names;
   }
 
   markUnsavedChanges() {
@@ -646,6 +665,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
   }
 
   private captureSavedSnapshot() {
+    this.pageChanges.clear();
     this.savedSireName = this.dog?.sireName?.trim() ?? '';
     this.savedDamName = this.dog?.damName?.trim() ?? '';
     this.savedSnapshot = this.buildDogSnapshot();
@@ -807,7 +827,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
   private createDraftDog(): Dog {
     return {
-      id: '',
+      id: this.firestoreAdminDataService.newDogId(),
       rname: '',
       cname: '',
       comments: '',
@@ -828,77 +848,24 @@ export class EditdogComponent implements OnInit, OnDestroy {
     };
   }
 
-  private loadActivePages(dogId: string | undefined): void {
-    if (!dogId) {
-      this.activePageNames = [];
-      this.selectedPageNames = [];
-      this.captureSavedSnapshot();
-      return;
-    }
-
-    this.dogpagesService.getDogPages().subscribe((pages) => {
-      this.activePageNames = pages
-        .filter((page) => page.dogId === dogId)
-        .map((page) => this.toDisplayPageName(page.pageName))
-        .filter(
-          (pageName, index, allPageNames) =>
-            allPageNames.indexOf(pageName) === index,
-        )
-        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
-      this.selectedPageNames = this.pageOptions
-        .map((page) => page.value)
-        .filter((pageName) =>
-          pages.some(
-            (page) =>
-              page.dogId === dogId &&
-              this.normalizePageName(page.pageName) === pageName,
-          ),
-        );
-      this.captureSavedSnapshot();
-      this.syncAdminHeader();
-    });
-  }
-
-  private async persistPageAssignments(dogId: string): Promise<void> {
-    const allPages = await firstValueFrom(this.dogpagesService.getDogPages());
-    const pageUpdates = this.pageOptions.map((pageOption) => {
-      const existingAssignments = allPages.filter(
-        (page) => this.normalizePageName(page.pageName) === pageOption.value,
-      );
-      const wantsPage = this.selectedPageNames.includes(pageOption.value);
-      const alreadyOnPage = existingAssignments.some(
-        (page) => page.dogId === dogId,
-      );
-
-      if (wantsPage === alreadyOnPage) {
-        return null;
-      }
-
-      const updatedAssignments = wantsPage
-        ? [
-            ...existingAssignments,
-            {
-              dogId,
-              pageName: pageOption.value,
-              sortId: existingAssignments.length,
-            },
-          ]
-        : existingAssignments.filter((page) => page.dogId !== dogId);
-
-      return firstValueFrom(
-        this.firestoreAdminDataService.putPagesByPage(
-          pageOption.value,
-          updatedAssignments.map((page, index) => ({
-            ...page,
-            sortId: index,
-          })),
+  private setActivePages(dogId: string, pages: PageAssignment[]): void {
+    this.activePageNames = pages
+      .filter((page) => page.dogId === dogId)
+      .map((page) => this.toDisplayPageName(page.pageName))
+      .filter(
+        (pageName, index, allPageNames) =>
+          allPageNames.indexOf(pageName) === index,
+      )
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    this.selectedPageNames = this.pageOptions
+      .map((page) => page.value)
+      .filter((pageName) =>
+        pages.some(
+          (page) =>
+            page.dogId === dogId &&
+            this.normalizePageName(page.pageName) === pageName,
         ),
       );
-    });
-
-    await Promise.all(
-      pageUpdates.filter((update): update is Promise<void> => Boolean(update)),
-    );
   }
 
   private getSelectedPageDisplayNames(): string[] {

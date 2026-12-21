@@ -4,7 +4,7 @@
     <div class="editor">
       <details class="panel" open>
         <summary>Dog details</summary>
-        <form class="dog-form">
+        <form class="dog-form" [inert]="isSaving">
           <mat-form-field appearance="outline">
             <mat-label>Registered name</mat-label>
             <input

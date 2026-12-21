@@ -3,8 +3,9 @@ import {
   ActivatedRoute,
   convertToParamMap,
   provideRouter,
+  Router,
 } from '@angular/router';
-import { NEVER, of } from 'rxjs';
+import { of } from 'rxjs';
 
 import { DogService } from '../../../dog.service';
 import { DogpagesService } from '../../../dogpages.service';
@@ -16,7 +17,7 @@ describe('EditdogComponent', () => {
   let editor: EditdogComponent;
   let fixture: ComponentFixture<EditdogComponent>;
   let parse: jasmine.Spy;
-  let updateDog: jasmine.Spy;
+  let saveDog: jasmine.Spy;
   let savePhotoComment: jasmine.Spy;
   let setDefaultPhoto: jasmine.Spy;
   let removePhoto: jasmine.Spy;
@@ -39,7 +40,9 @@ describe('EditdogComponent', () => {
     setDefaultPhoto = jasmine.createSpy('setDefaultPhoto');
     removePhoto = jasmine.createSpy('removePhoto');
     parse = jasmine.createSpy('parse');
-    updateDog = jasmine.createSpy('updateDog').and.returnValue(NEVER);
+    saveDog = jasmine
+      .createSpy('saveDog')
+      .and.returnValue(new Promise<void>(() => {}));
     TestBed.configureTestingModule({
       imports: [EditdogComponent],
       providers: [
@@ -56,7 +59,10 @@ describe('EditdogComponent', () => {
         {
           provide: FirestoreAdminDataService,
           useValue: {
-            updateDog,
+            newDogId: jasmine
+              .createSpy('newDogId')
+              .and.returnValues('new-draft', 'second-draft'),
+            saveDog,
             savePhotoComment,
             setDefaultPhoto,
             removePhoto,
@@ -67,6 +73,70 @@ describe('EditdogComponent', () => {
     fixture = TestBed.createComponent(EditdogComponent);
     editor = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('retries the same new profile and its selected pages after an unconfirmed save', async () => {
+    spyOn(
+      TestBed.inject(ActivatedRoute).snapshot.paramMap,
+      'get',
+    ).and.returnValue(null);
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(
+      true,
+    );
+    editor.getDog();
+    Object.assign(editor.dog, {
+      cname: 'Scout',
+      rname: 'Example Scout',
+      gender: true,
+    });
+    editor.onPageSelectionChange('boys', true);
+    editor.onPageSelectionChange('available', true);
+    const committedIds = new Set<string>();
+    saveDog.and.callFake(async (dog) => {
+      committedIds.add(dog.id);
+      if (saveDog.calls.count() === 1) throw new Error('Save not confirmed.');
+    });
+    const first = editor.save();
+    await editor.save();
+    await first;
+    expect(saveDog).toHaveBeenCalledTimes(1);
+    expect(editor.hasUnsavedChanges).toBeTrue();
+    expect(editor.formStatusMessage).toBe('Save not confirmed.');
+    expect(navigate).not.toHaveBeenCalled();
+
+    editor.onPageSelectionChange('available', false);
+    await editor.save();
+    expect([...committedIds]).toEqual(['new-draft']);
+    expect(saveDog).toHaveBeenCalledTimes(2);
+    expect(saveDog.calls.allArgs().map((args) => args[1])).toEqual([
+      new Map([
+        ['boys', true],
+        ['available', true],
+      ]),
+      new Map([
+        ['boys', true],
+        ['available', false],
+      ]),
+    ]);
+    expect(editor.hasUnsavedChanges).toBeFalse();
+    expect(navigate).toHaveBeenCalledWith(['/admin/editdog', 'new-draft'], {
+      replaceUrl: true,
+    });
+  });
+
+  it('keeps Save available when a page change is undone after a failed confirmation', async () => {
+    saveDog.and.rejectWith(new Error('Save not confirmed.'));
+    editor.onPageSelectionChange('boys', true);
+    await editor.save();
+    editor.onPageSelectionChange('boys', false);
+    expect(editor.hasUnsavedChanges).toBeTrue();
+
+    saveDog.and.resolveTo();
+    await editor.save();
+    expect(saveDog.calls.mostRecent().args[1]).toEqual(
+      new Map([['boys', false]]),
+    );
+    expect(editor.hasUnsavedChanges).toBeFalse();
   });
 
   it('rejects unrelated links and saves a copied OFA dog record', async () => {
@@ -84,15 +154,16 @@ describe('EditdogComponent', () => {
       'https://ofa.org/advanced-search/?appnum=unknown',
     ]) {
       enter(invalid);
-      expect(updateDog).not.toHaveBeenCalled();
+      expect(saveDog).not.toHaveBeenCalled();
       expect(editor.formStatusMessage).toContain('individual dog record');
     }
     enter('https://www.ofa.org/advanced-search?f=sr&appnum=2');
     expect(editor.hasUnsavedChanges).toBeTrue();
-    expect(updateDog).toHaveBeenCalledWith(
+    expect(saveDog).toHaveBeenCalledWith(
       jasmine.objectContaining({
         ofaUrl: 'https://ofa.org/advanced-search/?appnum=2',
       }),
+      new Map(),
     );
   });
 
@@ -100,12 +171,13 @@ describe('EditdogComponent', () => {
     editor.dog.gender = null;
     editor.dog.comments = 'Updated profile';
     editor.save();
-    expect(updateDog).not.toHaveBeenCalled();
+    expect(saveDog).not.toHaveBeenCalled();
     expect(editor.formStatusMessage).toContain('Gender is required');
     editor.updateGender(false);
     editor.save();
-    expect(updateDog).toHaveBeenCalledWith(
+    expect(saveDog).toHaveBeenCalledWith(
       jasmine.objectContaining({ gender: false, comments: 'Updated profile' }),
+      new Map(),
     );
   });
 
@@ -114,8 +186,9 @@ describe('EditdogComponent', () => {
     editor.markUnsavedChanges();
     expect(editor.hasUnsavedChanges).toBeTrue();
     editor.save();
-    expect(updateDog).toHaveBeenCalledWith(
+    expect(saveDog).toHaveBeenCalledWith(
       jasmine.objectContaining({ ofaUrl: '' }),
+      new Map(),
     );
   });
 
@@ -141,7 +214,7 @@ describe('EditdogComponent', () => {
     expect(setDefaultPhoto).toHaveBeenCalledWith('example', 'next');
     expect(editor.dog.photos).toEqual([next, captioned]);
     expect(editor.hasUnsavedChanges).toBeTrue();
-    expect(updateDog).not.toHaveBeenCalled();
+    expect(saveDog).not.toHaveBeenCalled();
   });
 
   it('removes a confirmed photo and its comment draft while preserving unsaved record edits', async () => {
@@ -159,7 +232,7 @@ describe('EditdogComponent', () => {
     expect(editor.dog.photos).toEqual([]);
     expect(editor.commentDrafts[photo.id]).toBeUndefined();
     expect(editor.hasUnsavedChanges).toBeTrue();
-    expect(updateDog).not.toHaveBeenCalled();
+    expect(saveDog).not.toHaveBeenCalled();
   });
 
   it('rejects an empty title and tracks removal of an unsaved entry', () => {
@@ -167,7 +240,7 @@ describe('EditdogComponent', () => {
     expect(editor.hasUnsavedChanges).toBeTrue();
     editor.dog.accomplishments[0].title = '   ';
     editor.save();
-    expect(updateDog).not.toHaveBeenCalled();
+    expect(saveDog).not.toHaveBeenCalled();
     editor.removeAccomplishment(0);
     expect(editor.hasUnsavedChanges).toBeFalse();
   });
@@ -178,7 +251,7 @@ describe('EditdogComponent', () => {
     editor.addAccomplishment();
     editor.dog.accomplishments[0].title = 'Championship';
     editor.save();
-    expect(updateDog).toHaveBeenCalledWith(
+    expect(saveDog).toHaveBeenCalledWith(
       jasmine.objectContaining({
         sireId: 'father',
         damId: 'mother',
@@ -187,6 +260,7 @@ describe('EditdogComponent', () => {
           { title: 'First win', date: '', note: '' },
         ],
       }),
+      new Map(),
     );
   });
 
@@ -197,13 +271,14 @@ describe('EditdogComponent', () => {
     await editor.previewPedigree();
     expect(parse).toHaveBeenCalledWith('<table>fixture</table>');
     expect(editor.hasUnsavedChanges).toBeTrue();
-    expect(updateDog).not.toHaveBeenCalled();
+    expect(saveDog).not.toHaveBeenCalled();
     expect(editor.pedigreeHtml).toBe('');
     editor.save();
-    expect(updateDog).toHaveBeenCalledWith(
+    expect(saveDog).toHaveBeenCalledWith(
       jasmine.objectContaining({ pedigree }),
+      new Map(),
     );
-    expect(updateDog.calls.mostRecent().args[0].pedigreeHtml).toBeUndefined();
+    expect(saveDog.calls.mostRecent().args[0].pedigreeHtml).toBeUndefined();
   });
 
   it('retains the existing pedigree when a replacement fails to parse', async () => {
@@ -215,14 +290,15 @@ describe('EditdogComponent', () => {
     expect(editor.pedigreeError).toBe('Missing rows');
     expect(editor.dog.pedigree).toEqual(original);
     editor.save();
-    expect(updateDog).not.toHaveBeenCalled();
+    expect(saveDog).not.toHaveBeenCalled();
   });
 
   it('clears only the link for a renamed parent', () => {
     editor.dog.sireName = 'Another sire';
     editor.save();
-    expect(updateDog).toHaveBeenCalledWith(
+    expect(saveDog).toHaveBeenCalledWith(
       jasmine.objectContaining({ sireId: null, damId: 'mother' }),
+      new Map(),
     );
   });
 });

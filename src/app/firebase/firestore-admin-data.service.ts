@@ -1,5 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   deleteField,
   deleteDoc,
@@ -44,12 +46,57 @@ export class FirestoreAdminDataService {
     FirebaseAdminClientService,
   );
 
-  addDog(dog: Dog): Observable<Dog> {
-    return from(this.createDog(dog));
+  newDogId(): string {
+    return doc(collection(this.requireFirestore(), 'dogs')).id;
   }
 
-  updateDog(dog: Dog): Observable<Dog> {
-    return from(this.saveDog(dog));
+  async saveDog(
+    dog: Dog,
+    pageChanges: ReadonlyMap<string, boolean>,
+  ): Promise<void> {
+    this.validateDogForSave(dog);
+    const db = this.requireFirestore();
+    const dogRef = doc(db, 'dogs', dog.id);
+
+    const pagesToCheck = Array.from(pageChanges.keys(), (slug) =>
+      doc(db, 'pages', slug),
+    );
+    await runTransaction(db, async (tx) => {
+      const [profile, ...pages] = await Promise.all(
+        [dogRef, ...pagesToCheck].map((ref) => tx.get(ref)),
+      );
+      tx.set(
+        dogRef,
+        this.toDogPayload(dog, {
+          includeCreatedAt: !profile.exists(),
+          removeMissingFields: profile.exists(),
+        }),
+        { merge: true },
+      );
+
+      for (const page of pages) {
+        const data = page.data();
+        const ids: string[] = data?.['dogIds'] ?? [];
+        const selected = pageChanges.get(page.id) === true;
+        if (selected === ids.includes(dog.id)) continue;
+
+        tx.set(
+          page.ref,
+          {
+            ...(data
+              ? {}
+              : {
+                  slug: page.id,
+                  displayName: page.id,
+                  legacyPageName: page.id,
+                }),
+            dogIds: selected ? arrayUnion(dog.id) : arrayRemove(dog.id),
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true },
+        );
+      }
+    });
   }
 
   async uploadDogImage(
@@ -167,38 +214,6 @@ export class FirestoreAdminDataService {
 
   deleteDog(id: string): Observable<void> {
     return from(this.removeDog(id));
-  }
-
-  private async createDog(dog: Dog): Promise<Dog> {
-    const firestore = this.requireFirestore();
-    const dogRef = doc(collection(firestore, 'dogs'));
-    const nextDog: Dog = {
-      ...dog,
-      id: dogRef.id,
-    };
-
-    this.validateDogForSave(nextDog);
-    await setDoc(
-      dogRef,
-      this.toDogPayload(nextDog, {
-        includeCreatedAt: true,
-        removeMissingFields: false,
-      }),
-    );
-    return nextDog;
-  }
-
-  private async saveDog(dog: Dog): Promise<Dog> {
-    const firestore = this.requireFirestore();
-    this.validateDogForSave(dog);
-    await setDoc(
-      doc(firestore, 'dogs', dog.id),
-      this.toDogPayload(dog, { removeMissingFields: true }),
-      {
-        merge: true,
-      },
-    );
-    return dog;
   }
 
   private async updatePhotos(
