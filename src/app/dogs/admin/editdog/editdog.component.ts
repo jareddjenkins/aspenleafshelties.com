@@ -72,7 +72,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
   readonly pageOptions = DOG_PAGES;
   private formBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private imageBannerTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private savedSnapshot = '';
+  private savedSnapshot: string | null = null;
   // Keep explicit checkbox changes until Firestore confirms the whole save.
   private readonly pageChanges = new Map<string, boolean>();
   private savedSireName = '';
@@ -243,6 +243,9 @@ export class EditdogComponent implements OnInit, OnDestroy {
         'success',
       );
     } catch (error) {
+      // A lost acknowledgement can leave even the original form values needing a retry.
+      this.savedSnapshot = null;
+      this.hasUnsavedChanges = true;
       this.formStatusMessage =
         error instanceof Error
           ? error.message

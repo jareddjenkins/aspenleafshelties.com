@@ -124,6 +124,21 @@ describe('EditdogComponent', () => {
     });
   });
 
+  it('keeps Save available when a page change is undone after a failed confirmation', async () => {
+    saveDog.and.rejectWith(new Error('Save not confirmed.'));
+    editor.onPageSelectionChange('boys', true);
+    await editor.save();
+    editor.onPageSelectionChange('boys', false);
+    expect(editor.hasUnsavedChanges).toBeTrue();
+
+    saveDog.and.resolveTo();
+    await editor.save();
+    expect(saveDog.calls.mostRecent().args[1]).toEqual(
+      new Map([['boys', false]]),
+    );
+    expect(editor.hasUnsavedChanges).toBeFalse();
+  });
+
   it('rejects unrelated links and saves a copied OFA dog record', async () => {
     await fixture.whenStable();
     const view: HTMLElement = fixture.nativeElement;
