@@ -76,6 +76,19 @@
             />
           </mat-form-field>
 
+          <div class="dog-form__field-full stack">
+            <p id="ofa-directions">
+              <a class="text-link" href="https://ofa.org/advanced-search/" target="_blank" rel="noopener">Search OFA</a>
+              by registration number or registered name. Open the dog's record and check the name and birth date.
+              Copy the address from your browser, paste it below and save. Clear the field and save to remove the link.
+            </p>
+            <mat-form-field appearance="outline">
+              <mat-label>OFA health record URL (optional)</mat-label>
+              <input matInput type="url" name="ofaUrl" aria-describedby="ofa-directions"
+                [(ngModel)]="dog.ofaUrl" (ngModelChange)="markUnsavedChanges()" />
+            </mat-form-field>
+          </div>
+
           <details class="dog-form__field-full panel">
             <summary>Pedigree import</summary>
             <ol>

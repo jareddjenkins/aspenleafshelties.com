@@ -46,6 +46,9 @@
       }
 
       @if (imageVariant === 'detail') {
+        @if (dog.ofaUrl) {
+          <p><a class="text-link standalone-link" [href]="dog.ofaUrl">View OFA health record</a></p>
+        }
         @for (entry of dog.accomplishments; track entry) {
           @if (entry.title.trim()) {
             <div class="achievement">

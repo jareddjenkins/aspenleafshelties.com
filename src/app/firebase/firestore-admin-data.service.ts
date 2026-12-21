@@ -360,6 +360,12 @@ export class FirestoreAdminDataService {
       dog.comments,
       removeMissingFields,
     );
+    this.setOptionalTextField(
+      payload,
+      'ofaUrl',
+      dog.ofaUrl,
+      removeMissingFields,
+    );
     this.setOptionalDateField(payload, 'dob', dog.dob, removeMissingFields);
     this.setOptionalStringField(
       payload,
