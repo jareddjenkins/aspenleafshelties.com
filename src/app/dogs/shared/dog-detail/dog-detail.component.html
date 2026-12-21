@@ -11,8 +11,5 @@
       }
     </app-detail-share>
     <app-dogs [dog]="dog" [initialPhotoId]="route.snapshot.queryParamMap.get('photo')" imageVariant="detail" clickTarget="none"></app-dogs>
-    @if (dog.pedigree?.length) {
-      <app-pedigree [ancestors]="dog.pedigree!"></app-pedigree>
-    }
   </div>
 }
