@@ -1,61 +1,53 @@
 import { Injectable, inject } from '@angular/core';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore/lite';
-import { from, Observable, throwError } from 'rxjs';
-
-import { FirebasePublicClientService } from './firebase-public-client.service';
-
-export type InquiryInterest = 'puppy' | 'adult' | 'either';
+import {
+  connectFunctionsEmulator,
+  getFunctions,
+  httpsCallable,
+} from 'firebase/functions';
+import { environment } from '../../environments/environment';
+import { FirebaseAppService } from './firebase-app.service';
+import { resolveFirebaseEmulatorHost } from './firebase-web-config';
 
 export interface InquirySubmissionInput {
-  fullName: string;
+  primaryName: string;
   email: string;
-  phone?: string;
+  phone: string;
   location: string;
-  interest: InquiryInterest;
-  message: string;
-  source?: 'available-page' | 'questionnaire-page';
-  questionnaire?: {
-    primaryName: string;
-    sexPreference: string;
-    colorPreference: string;
-    previousSheltieOwnership: string;
-    homeSummary: string;
-    returnToBreederAgreement: boolean;
-    breedingContractAcknowledgement: boolean;
-  };
+  interest: string;
+  sexPreference: string;
+  colorPreference: string;
+  previousSheltieOwnership: string;
+  homeSummary: string;
+  returnToBreederAgreement: boolean;
+  breedingContractAcknowledgement: boolean;
+  website: string;
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class InquirySubmissionService {
-  private readonly firebasePublicClientService = inject(
-    FirebasePublicClientService,
-  );
+  private readonly app = inject(FirebaseAppService);
+  private send?: (
+    data: InquirySubmissionInput & { id: string },
+  ) => Promise<unknown>;
 
-  private firestore = this.firebasePublicClientService.getFirestore();
-
-  submitInquiry(input: InquirySubmissionInput): Observable<void> {
-    if (!this.firestore) {
-      return throwError(
-        () => new Error('Firebase Firestore is not configured.'),
-      );
+  async submitInquiry(
+    input: InquirySubmissionInput,
+    id: string,
+  ): Promise<void> {
+    if (!this.send) {
+      const app = this.app.getApp();
+      if (!app) throw new Error('Firebase is unavailable.');
+      const functions = getFunctions(app, 'us-central1');
+      const emulator = environment.firebaseEmulators?.functions;
+      if (emulator) {
+        connectFunctionsEmulator(
+          functions,
+          resolveFirebaseEmulatorHost(emulator.host),
+          emulator.port,
+        );
+      }
+      this.send = httpsCallable(functions, 'submitInquiry');
     }
-
-    return from(
-      addDoc(collection(this.firestore, 'inquiries'), {
-        fullName: input.fullName.trim(),
-        email: input.email.trim().toLowerCase(),
-        phone: input.phone?.trim() ?? '',
-        location: input.location.trim(),
-        interest: input.interest,
-        message: input.message.trim(),
-        source: input.source ?? 'available-page',
-        status: 'new',
-        questionnaire: input.questionnaire ?? null,
-        website: '',
-        submittedAt: serverTimestamp(),
-      }).then(() => undefined),
-    );
+    await this.send({ ...input, id });
   }
 }
