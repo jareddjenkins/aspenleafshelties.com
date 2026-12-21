@@ -307,8 +307,15 @@
       </details>
     </div>
     <details class="panel" open>
-      <summary>Profile preview</summary>
-      <app-dogs [dog]="dog" clickTarget="none"></app-dogs>
+      <summary>Preview</summary>
+      <div class="stack">
+        <mat-button-toggle-group aria-label="Preview view" [value]="previewVariant"
+          (change)="previewVariant = $event.value">
+          <mat-button-toggle value="detail">Detail page</mat-button-toggle>
+          <mat-button-toggle value="card">Profile</mat-button-toggle>
+        </mat-button-toggle-group>
+        <app-dogs [dog]="dog" [imageVariant]="previewVariant" clickTarget="none"></app-dogs>
+      </div>
     </details>
     @if (!isDraft) {
       <details class="panel danger">

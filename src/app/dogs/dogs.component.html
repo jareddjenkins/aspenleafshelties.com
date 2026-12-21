@@ -46,8 +46,8 @@
       }
 
       @if (imageVariant === 'detail') {
-        @if (dog.ofaUrl) {
-          <p><a class="text-link standalone-link" [href]="dog.ofaUrl">View OFA health record</a></p>
+        @if (ofaRecordUrl(dog.ofaUrl); as url) {
+          <p><a class="text-link standalone-link" [href]="url">View OFA health record</a></p>
         }
         @for (entry of dog.accomplishments; track entry) {
           @if (entry.title.trim()) {
@@ -88,4 +88,7 @@
       }
     </div>
   </article>
+  @if (imageVariant === 'detail' && dog.pedigree?.length) {
+    <app-pedigree [ancestors]="dog.pedigree!"></app-pedigree>
+  }
 }

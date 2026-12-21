@@ -9,6 +9,7 @@ import {
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -47,6 +48,7 @@ import { DogsComponent } from '../../dogs.component';
     FormsModule,
     ImageCropperComponent,
     MatButtonModule,
+    MatButtonToggleModule,
     MatCheckboxModule,
     MatFormFieldModule,
     MatInputModule,
@@ -82,19 +84,20 @@ export class EditdogComponent implements OnInit, OnDestroy {
   isEditingPhoto = false;
   readonly fallbackImage = DEFAULT_DOG_IMAGE_URL;
   dog: Dog;
+  previewVariant: 'detail' | 'card' = 'detail';
   isDraft = false;
   pedigreeHtml = '';
   pedigreeError = '';
   importingPedigree = false;
 
   async previewPedigree(): Promise<void> {
-    const dog = this.dog;
+    const dogId = this.dog.id;
     this.importingPedigree = true;
     this.pedigreeError = '';
     try {
       const pedigree = await this.pedigreeImport.parse(this.pedigreeHtml);
-      if (this.dog === dog) {
-        dog.pedigree = pedigree;
+      if (this.dog.id === dogId) {
+        this.dog.pedigree = pedigree;
         this.pedigreeHtml = '';
         this.markUnsavedChanges();
       }
@@ -321,10 +324,11 @@ export class EditdogComponent implements OnInit, OnDestroy {
           EditdogComponent.DETAIL_IMAGE_SIZE,
         ),
       ]);
-      this.dog.photos = await this.firestoreAdminDataService.uploadDogImage(
+      const photos = await this.firestoreAdminDataService.uploadDogImage(
         this.dog.id,
         { card, detail },
       );
+      this.dog = { ...this.dog, photos };
       this.imageChangedEvent = null;
       this.croppedImage = null;
       this.croppedImageBlob = null;
@@ -362,7 +366,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
           this.dog.id,
           photo,
         );
-        this.dog.photos = result.photos;
+        this.dog = { ...this.dog, photos: result.photos };
         delete this.commentDrafts[photo.id];
         this.showTemporaryImageStatus(
           result.cleanupIncomplete
@@ -372,19 +376,21 @@ export class EditdogComponent implements OnInit, OnDestroy {
         );
         return;
       }
+      let photos: DogPhoto[];
       if (action === 'default') {
-        this.dog.photos = await this.firestoreAdminDataService.setDefaultPhoto(
+        photos = await this.firestoreAdminDataService.setDefaultPhoto(
           this.dog.id,
           photo.id,
         );
       } else {
-        this.dog.photos = await this.firestoreAdminDataService.savePhotoComment(
+        photos = await this.firestoreAdminDataService.savePhotoComment(
           this.dog.id,
           photo.id,
           this.commentDrafts[photo.id],
         );
         delete this.commentDrafts[photo.id];
       }
+      this.dog = { ...this.dog, photos };
       this.showTemporaryImageStatus('Photo changes saved.', 'success');
     } catch (error) {
       console.error(error);

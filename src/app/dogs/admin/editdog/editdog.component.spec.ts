@@ -75,6 +75,48 @@ describe('EditdogComponent', () => {
     fixture.detectChanges();
   });
 
+  it('opens in detail view and switches the same draft between detail and profile', async () => {
+    await fixture.whenStable();
+    const view: HTMLElement = fixture.nativeElement;
+    const preview = Array.from(view.querySelectorAll('details')).find(
+      (panel) =>
+        panel.querySelector('summary')?.textContent.trim() === 'Preview',
+    );
+    const toggle = (label: string) => {
+      Array.from(preview.querySelectorAll('button'))
+        .find((button) => button.textContent.trim() === label)
+        .click();
+      fixture.detectChanges();
+    };
+
+    expect(preview.innerText).toContain('View OFA health record');
+    toggle('Profile');
+    expect(editor.hasUnsavedChanges).toBeFalse();
+    expect(preview.innerText).not.toContain('View OFA health record');
+
+    const name = view.querySelector<HTMLInputElement>('input[name="cname"]');
+    name.value = 'Unsaved call name';
+    name.dispatchEvent(new Event('input'));
+    editor.addAccomplishment();
+    editor.dog.accomplishments[0].title = 'Best of Breed';
+    editor.dog.pedigree = [
+      { position: 2, name: 'Sire', url: '', photo: '' },
+      { position: 3, name: 'Dam', url: '', photo: '' },
+    ];
+    fixture.detectChanges();
+    expect(preview.querySelector('h2')?.textContent.trim()).toBe(name.value);
+    expect(preview.innerText).not.toContain('Best of Breed');
+    expect(preview.innerText).not.toContain('Show pedigree');
+
+    toggle('Detail page');
+    expect(preview.querySelectorAll('h1, h2').length).toBe(1);
+    expect(preview.querySelector('h1')?.textContent.trim()).toBe(name.value);
+    expect(preview.innerText).toContain('Best of Breed');
+    expect(preview.innerText).toContain('Show pedigree');
+    expect(editor.hasUnsavedChanges).toBeTrue();
+    expect(saveDog).not.toHaveBeenCalled();
+  });
+
   it('retries the same new profile and its selected pages after an unconfirmed save', async () => {
     spyOn(
       TestBed.inject(ActivatedRoute).snapshot.paramMap,
@@ -209,6 +251,11 @@ describe('EditdogComponent', () => {
       'First show',
     );
     expect(editor.dog.photos[0].comment).toBe('First show');
+    fixture.detectChanges();
+    const view: HTMLElement = fixture.nativeElement;
+    expect(view.querySelector('figcaption')?.textContent).toContain(
+      'First show',
+    );
     setDefaultPhoto.and.resolveTo([next, captioned]);
     await editor.savePhoto(next, 'default');
     expect(setDefaultPhoto).toHaveBeenCalledWith('example', 'next');

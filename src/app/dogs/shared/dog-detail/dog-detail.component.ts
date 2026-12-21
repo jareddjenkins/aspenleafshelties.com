@@ -7,7 +7,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Location } from '@angular/common';
 
 import { Dog } from '../../model/dog';
-import { PedigreeComponent } from '../pedigree.component';
 import { DogsComponent } from '../../dogs.component';
 
 @Component({
@@ -15,7 +14,7 @@ import { DogsComponent } from '../../dogs.component';
   templateUrl: './dog-detail.component.html',
   styleUrls: ['./dog-detail.component.css'],
   providers: [PhotoSelection],
-  imports: [DetailShareComponent, DogsComponent, PedigreeComponent, RouterLink],
+  imports: [DetailShareComponent, DogsComponent, RouterLink],
   standalone: true,
 })
 export class DogDetailComponent implements OnInit {

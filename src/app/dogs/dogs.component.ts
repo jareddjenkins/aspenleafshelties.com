@@ -1,4 +1,6 @@
 import { Component, Input, OnChanges } from '@angular/core';
+import { PedigreeComponent } from './shared/pedigree.component';
+import { ofaRecordUrl } from './shared/ofa-record';
 import { PhotoGalleryComponent } from '../photo-gallery/photo-gallery.component';
 import { RouterLink } from '@angular/router';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -15,7 +17,13 @@ import {
   selector: 'app-dogs',
   templateUrl: './dogs.component.html',
   styleUrls: ['./shared/profile.css', './dogs.component.css'],
-  imports: [DatePipe, CurrencyPipe, RouterLink, PhotoGalleryComponent],
+  imports: [
+    DatePipe,
+    CurrencyPipe,
+    RouterLink,
+    PhotoGalleryComponent,
+    PedigreeComponent,
+  ],
   standalone: true,
 })
 export class DogsComponent implements OnChanges {
@@ -35,6 +43,7 @@ export class DogsComponent implements OnChanges {
   @Input() initialPhotoId: string | null = null;
 
   galleryPhotos: DogPhoto[] = [];
+  readonly ofaRecordUrl = ofaRecordUrl;
   readonly fallback = DEFAULT_DOG_IMAGE_URL;
   private imageLoadFailed = false;
 
