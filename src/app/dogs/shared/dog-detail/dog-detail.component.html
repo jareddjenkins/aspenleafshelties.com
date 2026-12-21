@@ -5,7 +5,8 @@
         <a class="text-link standalone-link" routerLink="/available">← Available Shelties</a>
       } @else {
         <a class="text-link standalone-link" routerLink="/our-shelties" [queryParams]="dog.gender === false ? { tab: 'girls' } : null">
-          ← Our Shelties / {{ dog.gender ? "Boys" : "Girls" }}
+          ← Our Shelties
+          @if (dog.gender === true) { / Boys } @else if (dog.gender === false) { / Girls }
         </a>
       }
     </app-detail-share>

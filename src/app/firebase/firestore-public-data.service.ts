@@ -28,7 +28,7 @@ type FirestoreDogDocument = {
   accomplishments?: Dog['accomplishments'];
   dob?: DogDate;
   createdAt?: DogDate;
-  gender?: number | null;
+  gender?: unknown;
   sireId?: string | null;
   sireName?: string | null;
   damId?: string | null;
@@ -41,6 +41,22 @@ type FirestoreDogDocument = {
   profileDetailImagePath?: string | null;
   status?: string | null;
 };
+
+// Earlier clients also accepted boolean and string representations of 0 and 1.
+export function readDogGender(value: unknown): Dog['gender'] {
+  switch (value) {
+    case 1:
+    case '1':
+    case true:
+      return true;
+    case 0:
+    case '0':
+    case false:
+      return false;
+    default:
+      return null;
+  }
+}
 
 @Injectable({
   providedIn: 'root',
@@ -214,7 +230,7 @@ export class FirestorePublicDataService {
       damName: this.normalizeText(data.damName),
       sireId: data.sireId ?? null,
       sireName: this.normalizeText(data.sireName),
-      gender: Number(data.gender ?? 0) === 1,
+      gender: readDogGender(data.gender),
       price:
         typeof data.price === 'number' && Number.isFinite(data.price)
           ? data.price

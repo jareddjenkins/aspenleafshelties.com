@@ -1,0 +1,28 @@
+{
+  "dogs": {
+    "fixture-scout": {
+      "rname": "Example Scout", "cname": "Scout", "gender": 1,
+      "photos": [
+        { "id": "portrait", "cardUrl": "/assets/images/conway.webp", "detailUrl": "/assets/images/conway.webp", "cardPath": null, "detailPath": null, "comment": "Portrait" },
+        { "id": "show", "cardUrl": "/assets/images/ConwayBestinBreed2022.webp", "detailUrl": "/assets/images/ConwayBestinBreed2022.webp", "cardPath": null, "detailPath": null, "comment": "At a show" }
+      ]
+    },
+    "fixture-legacy": {
+      "rname": "Example Legacy", "cname": "Legacy", "gender": null,
+      "profileImageUrl": "/assets/images/ace.webp"
+    }
+  },
+  "pages": {
+    "boys": { "slug": "boys", "displayName": "Boys", "dogIds": ["fixture-scout"] },
+    "girls": { "slug": "girls", "displayName": "Girls", "dogIds": [] },
+    "available": { "slug": "available", "displayName": "Available", "dogIds": ["fixture-legacy"] }
+  },
+  "litters": {
+    "fixture-litter": {
+      "title": "Example litter", "stage": "Current", "revision": 1,
+      "expected": "", "born": "2026-01-01", "description": "Local preview litter.",
+      "sire": { "id": "fixture-scout", "name": "Example Scout" }, "dam": { "id": null, "name": "Example Dam" },
+      "updates": [{ "date": "2026-01-02", "note": "First photo", "photo": "/assets/images/ace.webp", "photoPath": "", "isCover": true, "caption": "Puppy portrait" }]
+    }
+  }
+}
