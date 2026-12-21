@@ -1,5 +1,5 @@
 const { initializeApp } = require('firebase-admin/app');
-const { FieldValue } = require('firebase-admin/firestore');
+const { FieldValue, getFirestore } = require('firebase-admin/firestore');
 const logger = require('firebase-functions/logger');
 const { onDocumentCreated } = require('firebase-functions/v2/firestore');
 const { defineSecret } = require('firebase-functions/params');
@@ -299,7 +299,7 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { parsePedigree } = require('./pedigree');
 
 exports.previewPedigree = onCall({ region: 'us-central1' }, (request) => {
@@ -313,3 +313,13 @@ exports.previewPedigree = onCall({ region: 'us-central1' }, (request) => {
     throw new HttpsError('invalid-argument', error.message);
   }
 });
+
+const { profilePage } = require('./profile-page');
+
+exports.profilePage = onRequest(
+  { region: 'us-central1' },
+  profilePage(async (collection, id) => {
+    const snapshot = await getFirestore().collection(collection).doc(id).get();
+    return snapshot.data();
+  }),
+);
