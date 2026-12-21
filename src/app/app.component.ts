@@ -9,6 +9,12 @@ import {
 import { Meta, Title } from '@angular/platform-browser';
 import { filter } from 'rxjs/operators';
 
+import {
+  dogPreview,
+  litterPreview,
+  siteOrigin,
+  socialMetadata,
+} from '../../functions/shared/profile-preview';
 import { FooterComponent } from './footer/footer.component';
 import { TopnavComponent } from './topnav/topnav.component';
 
@@ -27,7 +33,7 @@ export class AppComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
 
   private readonly siteName = 'Aspenleaf Shelties';
-  private readonly siteUrl = 'https://aspenleafshelties.com';
+  private readonly siteUrl = siteOrigin;
   private readonly defaultSocialImage = `${this.siteUrl}/assets/images/aspenleafshelties.png`;
   isAdminRoute = false;
 
@@ -43,7 +49,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.updateSeoTags();
+    if (this.router.navigated) this.updateSeoTags();
   }
 
   private updateSeoTags() {
@@ -59,46 +65,43 @@ export class AppComponent implements OnInit {
       }),
       {},
     );
-    const litter = this.isAdminRoute ? null : data['litter'];
-    const title = litter
-      ? `${litter.title} | ${this.siteName}`
-      : data['title'] || this.siteName;
+    const snapshot = route.snapshot;
+    const id = snapshot.paramMap.get('id');
+    const photo = snapshot.queryParamMap.get('photo');
+    const profile =
+      !this.isAdminRoute && id && data['dog']
+        ? dogPreview(id, data['dog'], photo)
+        : !this.isAdminRoute && id && data['litter']
+          ? litterPreview(id, data['litter'], photo)
+          : null;
+    const title = profile?.title || data['title'] || this.siteName;
     const description =
-      litter?.description ||
+      profile?.description ||
       data['description'] ||
       'Aspenleaf Shelties is a small Shetland Sheepdog breeder in Dewy Rose, Georgia.';
     const robots = data['robots'] || 'index, follow';
     const rawUrl = new URL(this.router.url, this.siteUrl);
     rawUrl.search = '';
     rawUrl.hash = '';
-    const url = rawUrl.toString();
+    const url = profile?.canonical || rawUrl.toString();
     const socialImage = new URL(
-      data['socialImage'] || this.defaultSocialImage,
+      profile?.image || data['socialImage'] || this.defaultSocialImage,
       this.siteUrl,
     ).toString();
 
     this.titleService.setTitle(title);
-    this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ name: 'robots', content: robots });
-    this.meta.updateTag({ property: 'og:title', content: title });
-    this.meta.updateTag({ property: 'og:description', content: description });
-    this.meta.updateTag({ property: 'og:url', content: url });
-    this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ property: 'og:site_name', content: this.siteName });
-    this.meta.updateTag({
-      property: 'og:image',
-      content: socialImage,
+    const metadata = socialMetadata({
+      title,
+      description,
+      image: socialImage,
+      type: profile?.type || 'website',
+      shareUrl: profile?.shareUrl || url,
     });
-    this.meta.updateTag({
-      name: 'twitter:card',
-      content: 'summary_large_image',
-    });
-    this.meta.updateTag({ name: 'twitter:title', content: title });
-    this.meta.updateTag({ name: 'twitter:description', content: description });
-    this.meta.updateTag({
-      name: 'twitter:image',
-      content: socialImage,
-    });
+    for (const [key, content] of Object.entries(metadata)) {
+      const attribute = key.startsWith('og:') ? 'property' : 'name';
+      this.meta.updateTag({ [attribute]: key, content });
+    }
     this.upsertCanonical(url);
   }
 

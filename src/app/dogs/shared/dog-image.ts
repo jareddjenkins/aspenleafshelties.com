@@ -1,7 +1,10 @@
 import { Dog, DogPhoto } from '../model/dog';
 
-export const DEFAULT_DOG_IMAGE_URL =
-  'assets/images/dog-photo-unavailable-square.png';
+import { getPreferredDogImage } from '../../../../functions/shared/profile-preview';
+export {
+  DEFAULT_DOG_IMAGE_URL,
+  getPreferredDogImage,
+} from '../../../../functions/shared/profile-preview';
 
 export function isUsableDogImageUrl(
   imageUrl: string | null | undefined,
@@ -31,34 +34,4 @@ export function getDogPhotos(dog: Partial<Dog>): DogPhoto[] {
       comment: '',
     },
   ];
-}
-
-export function getPreferredDogImage(
-  dog: Partial<Dog> | undefined,
-  variant: 'card' | 'detail' = 'card',
-): string {
-  if (!dog) {
-    return '';
-  }
-
-  // An explicitly empty gallery also clears the admin preview's legacy image.
-  if (dog.photos?.length === 0) return '';
-
-  const photo = dog.photos?.[0];
-  if (variant === 'detail') {
-    return (
-      photo?.detailUrl ||
-      dog.profileDetailImageUrl ||
-      dog.profileCardImageUrl ||
-      dog.profileImageUrl ||
-      ''
-    );
-  }
-  return (
-    photo?.cardUrl ||
-    dog.profileCardImageUrl ||
-    dog.profileDetailImageUrl ||
-    dog.profileImageUrl ||
-    ''
-  );
 }

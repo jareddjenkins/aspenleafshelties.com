@@ -68,6 +68,10 @@
     ],
     "rewrites": [
       {
+        "regex": "^/(detail|litters)/[^/]+/?$",
+        "function": { "functionId": "profilePage", "region": "us-central1" }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

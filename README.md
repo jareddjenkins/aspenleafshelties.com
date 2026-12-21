@@ -73,6 +73,10 @@ Hosting now deploys the prerendered Angular output from `dist/aspenleafshelties/
 
 Firebase Storage rules now live in [storage.rules](/Users/jaredjenkins/repos/aspenleafshelties.com/storage.rules). The current rule set is intentionally open as a temporary migration step so image uploads work while the site moves to the new bucket. `./scripts/firebase-deploy.sh` deploys Hosting, Storage rules, and Firestore rules.
 
+Direct dog and litter links use the `profilePage` HTTPS function. It reads the requested public Firestore record and uses the current Hosting release’s `index.original.html` for the Angular scripts and styles. Each new request sees saved profile changes. Social platforms control their own preview caches.
+
+For the initial rollout, the owner deploys `profilePage` from the reviewed revision before merging its Hosting rewrite. With the locked root and Functions dependencies installed, run `node_modules/.bin/firebase deploy --only functions:profilePage --project aspenleafshelties`. The existing Actions function picker currently covers the two targets listed below.
+
 ## Firebase Functions releases
 
 After merging, the repository owner opens **Actions → Deploy Firebase function → Run workflow**, selects `main`, and chooses one function. Start a fresh run to retry. Every release runs the Functions tests, deploys the selected export, and verifies its active state and runtime.
