@@ -27,6 +27,7 @@ export interface Dog {
   id: string;
   cname: string;
   comments: string;
+  ofaUrl?: string;
   accomplishments: Accomplishment[];
   createdAt?: Date | null;
   dob: Date | null;

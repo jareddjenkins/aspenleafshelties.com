@@ -180,6 +180,30 @@ describe('DogsComponent', () => {
     }
   });
 
+  it('links to the saved OFA record on the detail page only', () => {
+    TestBed.configureTestingModule({
+      imports: [DogsComponent],
+      providers: [provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(DogsComponent);
+    const view: HTMLElement = fixture.nativeElement;
+    const ofaUrl = 'https://ofa.org/advanced-search/?appnum=2';
+    const dog = { id: 'scout', cname: 'Scout' };
+    fixture.componentRef.setInput('dog', { ...dog, ofaUrl });
+    fixture.detectChanges();
+    expect(view.textContent).not.toContain('View OFA health record');
+
+    fixture.componentRef.setInput('imageVariant', 'detail');
+    fixture.detectChanges();
+    const link = view.querySelector('a');
+    expect(link?.textContent.trim()).toBe('View OFA health record');
+    expect(link?.getAttribute('href')).toBe(ofaUrl);
+
+    fixture.componentRef.setInput('dog', dog);
+    fixture.detectChanges();
+    expect(view.textContent).not.toContain('View OFA health record');
+  });
+
   it('shows accomplishments only in the detail view', () => {
     TestBed.configureTestingModule({
       imports: [DogsComponent],

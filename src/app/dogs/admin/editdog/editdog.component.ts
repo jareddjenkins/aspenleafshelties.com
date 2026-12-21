@@ -22,6 +22,7 @@ import {
   AdminHeaderBanner,
   AdminHeaderService,
 } from '../admin-header.service';
+import { ofaRecordUrl } from '../../shared/ofa-record';
 import { DEFAULT_DOG_IMAGE_URL, getDogPhotos } from '../../shared/dog-image';
 import { PedigreeComponent } from '../../shared/pedigree.component';
 import { PedigreeImportService } from '../../../firebase/pedigree-import.service';
@@ -189,6 +190,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
     this.syncAdminHeader();
     const dog = {
       ...this.dog,
+      ofaUrl: ofaRecordUrl(this.dog.ofaUrl),
       sireId:
         this.dog.sireName.trim() === this.savedSireName
           ? this.dog.sireId
@@ -744,6 +746,7 @@ export class EditdogComponent implements OnInit, OnDestroy {
       damName: this.dog?.damName ?? '',
       pedigree: this.dog?.pedigree ?? [],
       comments: this.dog?.comments ?? '',
+      ofaUrl: this.dog?.ofaUrl ?? '',
       accomplishments: this.dog?.accomplishments,
       pageNames: this.selectedPageNames,
     });
@@ -789,6 +792,10 @@ export class EditdogComponent implements OnInit, OnDestroy {
 
     if (this.dog?.gender !== true && this.dog?.gender !== false) {
       return 'Gender is required.';
+    }
+
+    if (this.dog.ofaUrl?.trim() && !ofaRecordUrl(this.dog.ofaUrl)) {
+      return 'Open the individual dog record on OFA and paste its address, including the appnum number.';
     }
 
     if (this.dog.accomplishments.some((entry) => !entry.title.trim())) {

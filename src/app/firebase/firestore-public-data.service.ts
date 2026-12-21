@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore/lite';
 import { from, Observable, of } from 'rxjs';
 
+import { ofaRecordUrl } from '../dogs/shared/ofa-record';
 import { Dog } from '../dogs/model/dog';
 import { DogPageDocument, PageAssignment } from '../pages';
 import { FirebasePublicClientService } from './firebase-public-client.service';
@@ -23,6 +24,7 @@ type FirestoreDogDocument = {
   rname?: string | null;
   cname?: string | null;
   comments?: string | null;
+  ofaUrl?: string;
   accomplishments?: Dog['accomplishments'];
   dob?: DogDate;
   createdAt?: DogDate;
@@ -196,6 +198,7 @@ export class FirestorePublicDataService {
       rname: this.normalizeText(data.rname),
       cname: this.normalizeText(data.cname),
       comments: this.normalizeText(data.comments),
+      ofaUrl: ofaRecordUrl(this.normalizeText(data.ofaUrl)),
       accomplishments: Array.isArray(data.accomplishments)
         ? data.accomplishments
             .map((entry) => ({

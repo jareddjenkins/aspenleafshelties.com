@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   ActivatedRoute,
   convertToParamMap,
@@ -14,6 +14,7 @@ import { EditdogComponent } from './editdog.component';
 
 describe('EditdogComponent', () => {
   let editor: EditdogComponent;
+  let fixture: ComponentFixture<EditdogComponent>;
   let parse: jasmine.Spy;
   let updateDog: jasmine.Spy;
   let savePhotoComment: jasmine.Spy;
@@ -27,6 +28,7 @@ describe('EditdogComponent', () => {
       cname: 'Example',
       rname: 'Registered name',
       gender: true,
+      ofaUrl: 'https://ofa.org/advanced-search/?appnum=1',
       sireName: 'Sire',
       sireId: 'father',
       damName: 'Dam',
@@ -62,9 +64,46 @@ describe('EditdogComponent', () => {
         },
       ],
     });
-    const fixture = TestBed.createComponent(EditdogComponent);
+    fixture = TestBed.createComponent(EditdogComponent);
     editor = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('rejects unrelated links and saves a copied OFA dog record', async () => {
+    await fixture.whenStable();
+    const view: HTMLElement = fixture.nativeElement;
+    const input = view.querySelector<HTMLInputElement>('input[name="ofaUrl"]');
+    const enter = (value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      editor.save();
+    };
+    for (const invalid of [
+      'https://ofa.org/advanced-search/?quicksearch=Scout',
+      'https://example.org/advanced-search/?appnum=2',
+      'https://ofa.org/advanced-search/?appnum=unknown',
+    ]) {
+      enter(invalid);
+      expect(updateDog).not.toHaveBeenCalled();
+      expect(editor.formStatusMessage).toContain('individual dog record');
+    }
+    enter('https://www.ofa.org/advanced-search?f=sr&appnum=2');
+    expect(editor.hasUnsavedChanges).toBeTrue();
+    expect(updateDog).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        ofaUrl: 'https://ofa.org/advanced-search/?appnum=2',
+      }),
+    );
+  });
+
+  it('can clear the saved OFA record', () => {
+    editor.dog.ofaUrl = '';
+    editor.markUnsavedChanges();
+    expect(editor.hasUnsavedChanges).toBeTrue();
+    editor.save();
+    expect(updateDog).toHaveBeenCalledWith(
+      jasmine.objectContaining({ ofaUrl: '' }),
+    );
   });
 
   it('edits a legacy photo and makes another photo the default without saving pending dog edits', async () => {
