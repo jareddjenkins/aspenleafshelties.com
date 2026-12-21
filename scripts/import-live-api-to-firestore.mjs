@@ -98,6 +98,17 @@ async function fetchJson(path) {
 }
 
 async function main() {
+  // This importer creates the original numeric IDs. Replaying it after the
+  // document ID migration would disconnect listings from their current dogs.
+  if (!dryRun) {
+    for (const name of ['dogs', 'pages', 'litters', 'migrationMetadata']) {
+      const existing = await db.collection(name).limit(1).get();
+      if (!existing.empty) {
+        throw new Error(`Original REST import requires an empty target: ${name} already contains records.`);
+      }
+    }
+  }
+
   const [dogs, dogPages] = await Promise.all([
     fetchJson('/dogs'),
     fetchJson('/dogpages'),

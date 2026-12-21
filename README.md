@@ -37,13 +37,20 @@ If you do have npm installed, the equivalent shortcuts in `package.json` still w
 
 `environment.ts` is now intentionally pointed at a local-only demo Firebase project and connects to the Firestore and Storage emulators. `environment.prod.ts` remains pointed at the live `aspenleafshelties` project.
 
-To seed the local emulators from production data:
+With the development emulators running and frontend dependencies installed, this command loads repeatable local data.
+
+`./scripts/seed-prod-to-emulators.sh --fixtures`
+
+This replaces local dogs, pages, and litters with a two-photo dog, an imported dog with unknown gender, an empty listing, and a litter with a photo update. The fixtures use bundled images and require no credentials. Add `--dry-run` to preview record counts. With Node 24, installed dependencies, and emulators listening on localhost, the standalone equivalent is `SEED_EMULATOR_HOST=127.0.0.1 node scripts/seed-prod-to-emulators.mjs --fixtures`.
+
+To copy public production records into the same three local collections, pass a service account file.
+
 `./scripts/seed-prod-to-emulators.sh /absolute/path/to/prod-service-account.json`
 
 Preview the seed without writing:
 `./scripts/seed-prod-to-emulators.sh /absolute/path/to/prod-service-account.json --dry-run`
 
-The seed copies `dogs` and `pages` from production Firestore into the local emulator, mirrors bucket-backed profile images into the local Storage emulator, and rewrites those local image URLs to `127.0.0.1:9199`. Local uploads remain emulator-only and do not write back to production.
+The production-copy option mirrors Aspenleaf bucket images referenced by profile fields, gallery photos, pedigree photos, and litter updates. It preserves photo order, captions, object paths, and external image URLs. Both seed modes leave inquiries alone. Run the media mapping tests with `node --test scripts/seed-prod-to-emulators.test.mjs`.
 
 ## Firebase Hosting
 
@@ -98,32 +105,9 @@ assertion.run_attempt == '1'
 
 See [GitHub environment protections](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) and [Google Cloud's guidance on deployment federation](https://cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines).
 
-## Firestore Import
+## Firestore data
 
-The live API Swagger has been saved to [docs/api/aspenleafapi.swagger.v1.json](/Users/jaredjenkins/repos/aspenleafshelties.com/docs/api/aspenleafapi.swagger.v1.json).
-
-The target Firestore model is documented in [docs/firestore-model.md](/Users/jaredjenkins/repos/aspenleafshelties.com/docs/firestore-model.md).
-
-Reset import flow:
-
-1. Pick the target Firebase project ID you actually want to use.
-2. Create Firestore in Native mode in that project.
-3. Create a service account JSON for that same project.
-4. Dry-run the importer.
-5. Run the real import.
-
-Preview the import without writing to Firestore:
-`./scripts/import-live-api-to-firestore.sh /absolute/path/to/service-account.json your-project-id --dry-run`
-
-Run the import:
-`./scripts/import-live-api-to-firestore.sh /absolute/path/to/service-account.json your-project-id`
-
-## Public Firestore Reads
-
-The public read paths now use Firestore only. There is no runtime fallback to the legacy API.
-
-[src/environments/environment.ts](/Users/jaredjenkins/repos/aspenleafshelties.com/src/environments/environment.ts) is for local emulator-backed development.
-[src/environments/environment.prod.ts](/Users/jaredjenkins/repos/aspenleafshelties.com/src/environments/environment.prod.ts) is for the live `aspenleafshelties` project.
+The site reads public profiles and listings from Firestore. See the [current data model](docs/firestore-model.md) for stored fields, ordered listings, and compatibility with older profiles. The [migration history](docs/migrations/README.md) records the original REST import and the later document ID conversion.
 
 ## Repeatable Lighthouse checks
 

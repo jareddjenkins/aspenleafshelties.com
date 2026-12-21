@@ -96,6 +96,19 @@ describe('EditdogComponent', () => {
     );
   });
 
+  it('requires an explicit gender before saving an imported dog with unknown gender', () => {
+    editor.dog.gender = null;
+    editor.dog.comments = 'Updated profile';
+    editor.save();
+    expect(updateDog).not.toHaveBeenCalled();
+    expect(editor.formStatusMessage).toContain('Gender is required');
+    editor.updateGender(false);
+    editor.save();
+    expect(updateDog).toHaveBeenCalledWith(
+      jasmine.objectContaining({ gender: false, comments: 'Updated profile' }),
+    );
+  });
+
   it('can clear the saved OFA record', () => {
     editor.dog.ofaUrl = '';
     editor.markUnsavedChanges();

@@ -21,6 +21,21 @@ describe('DogDetailComponent', () => {
     );
   });
 
+  it('links a dog of unknown gender back to Our Shelties', () => {
+    TestBed.configureTestingModule({
+      imports: [DogDetailComponent],
+      providers: [provideRouter([])],
+    });
+    TestBed.inject(ActivatedRoute).snapshot.data = {
+      dog: { gender: null, cname: 'Scout' },
+    };
+    const fixture = TestBed.createComponent(DogDetailComponent);
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('a');
+    expect(link.getAttribute('href')).toBe('/our-shelties');
+    expect(link.textContent.trim()).toBe('← Our Shelties');
+  });
+
   it('shares the current photo from the page header after closing the viewer', async () => {
     TestBed.configureTestingModule({
       imports: [DogDetailComponent],
