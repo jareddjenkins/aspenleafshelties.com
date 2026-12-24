@@ -1,13 +1,15 @@
 # Firestore data model
 
-Firestore stores the public site content and private inquiries in these collections. Treat document IDs as opaque strings. New dogs and litters receive generated IDs. Page documents use stable slugs.
+Firestore stores public site content and email delivery receipts in these collections. Treat document IDs as opaque strings. New dogs and litters receive generated IDs. Page documents use stable slugs.
 
 | Collection | Contents |
 | --- | --- |
 | `dogs/{id}` | A dog profile with registered name (`rname`), call name (`cname`), and gender. Optional fields include comments, birth date, sire and dam IDs and names, price, placement status, OFA record URL, pedigree, accomplishments, and photos. |
 | `pages/{slug}` | An ordered `dogIds` array. The slugs are `boys`, `girls`, `available` (companions), `showavailable`, and `adultavailable`. A missing page or an empty array gives an empty listing. Page documents also carry a display name, slug, and update time. Older records can supply `legacyPageName`. |
 | `litters/{id}` | Title, stage (`Current`, `Upcoming`, or `Past`), description, expected and born dates, sire, dam, updates, and an integer revision for detecting competing edits. Each parent stores a name and an optional linked dog ID. Updates carry a date, note, photo URL, storage path, caption, and optional cover flag. |
-| `inquiries/{id}` | Private questionnaire and contact details, submission time, status, and the notification result written by the email function. The public-data emulator seed only copies the three collections above. |
+| `inquiryReceipts/{id}` | Server-only writes. A random per-submission ID, delivery status, update time, expiry and, for new submissions, attempt count. An unsuccessful send can include a fixed failure category. Only the sending function handles the questionnaire body in memory. Editors can inspect receipts. |
+
+The retired `inquiries` collection is closed to clients. See the [release and cleanup instructions](../README.md#questionnaire-email-and-retention) for historical data.
 
 ## Dog records
 

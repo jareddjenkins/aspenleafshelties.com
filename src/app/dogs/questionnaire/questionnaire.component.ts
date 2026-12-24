@@ -7,10 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { RouterLink } from '@angular/router';
 
-import {
-  InquirySubmissionInput,
-  InquirySubmissionService,
-} from '../../firebase/inquiry-submission.service';
+import { InquirySubmissionService } from '../../firebase/inquiry-submission.service';
 
 @Component({
   selector: 'app-questionnaire',
@@ -33,6 +30,7 @@ export class QuestionnaireComponent {
 
   submissionState: 'idle' | 'submitting' | 'success' | 'error' = 'idle';
   submissionError = '';
+  private submissionId?: string;
   private formStartedAt = Date.now();
   private readonly minimumCompletionMs = 4000;
   private readonly repeatSubmissionDelayMs = 120000;
@@ -64,7 +62,8 @@ export class QuestionnaireComponent {
     website: [''],
   });
 
-  submitQuestionnaire() {
+  async submitQuestionnaire(): Promise<void> {
+    if (this.submissionState === 'submitting') return;
     this.submissionError = '';
 
     if (this.questionnaireForm.invalid) {
@@ -93,52 +92,32 @@ export class QuestionnaireComponent {
       return;
     }
 
-    const submission: InquirySubmissionInput = {
-      fullName: formValue.primaryName,
-      email: formValue.email,
-      phone: formValue.phone,
-      location: formValue.location,
-      interest: formValue.interest as InquirySubmissionInput['interest'],
-      message: this.composeSummary(formValue),
-      source: 'questionnaire-page',
-      questionnaire: {
-        primaryName: formValue.primaryName,
-        sexPreference: formValue.sexPreference,
-        colorPreference: formValue.colorPreference,
-        previousSheltieOwnership: formValue.previousSheltieOwnership,
-        homeSummary: formValue.homeSummary,
-        returnToBreederAgreement: formValue.returnToBreederAgreement,
-        breedingContractAcknowledgement:
-          formValue.breedingContractAcknowledgement,
-      },
-    };
-
     this.submissionState = 'submitting';
-    this.inquirySubmissionService.submitInquiry(submission).subscribe({
-      next: () => this.completeSuccessfulSubmission(),
-      error: () => {
-        this.submissionState = 'error';
-        this.submissionError =
-          'Something went wrong while sending your questionnaire. Please try again or email Aspenleaf directly.';
-      },
-    });
-  }
-
-  private composeSummary(
-    formValue: ReturnType<typeof this.questionnaireForm.getRawValue>,
-  ): string {
-    const summaryLines = [
-      `Interest: ${formValue.interest}`,
-      `Sex preference: ${formValue.sexPreference}`,
-      `Color preference: ${formValue.colorPreference}`,
-      `Owned a Sheltie before: ${formValue.previousSheltieOwnership}`,
-      `Home summary: ${formValue.homeSummary.trim() || 'Not provided'}`,
-    ];
-
-    return summaryLines.join('\n\n');
+    try {
+      this.submissionId ??= Array.from(
+        crypto.getRandomValues(new Uint8Array(16)),
+        (byte) => byte.toString(16).padStart(2, '0'),
+      ).join('');
+      await this.inquirySubmissionService.submitInquiry(
+        formValue,
+        this.submissionId,
+      );
+    } catch (error) {
+      this.submissionState = 'error';
+      this.submissionError =
+        error &&
+        typeof error === 'object' &&
+        'code' in error &&
+        error.code === 'functions/failed-precondition'
+          ? 'We could not confirm delivery. Please contact Aspenleaf directly before sending another questionnaire.'
+          : 'Something went wrong while sending your questionnaire. Please try again or email Aspenleaf directly.';
+      return;
+    }
+    this.completeSuccessfulSubmission();
   }
 
   private completeSuccessfulSubmission() {
+    this.submissionId = undefined;
     this.rememberSubmission();
     this.submissionState = 'success';
     this.submissionError = '';

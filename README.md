@@ -83,12 +83,22 @@ After merging, the repository owner opens **Actions → Deploy Firebase function
 
 | Target | Function-specific release checks |
 | --- | --- |
-| `sendInquiryNotification` | Checks SMTP secret metadata before deploying and verifies the Firestore trigger afterward. |
+| `sendInquiryNotification` | Legacy picker entry. Retired by the questionnaire cutover. Use the scoped `submitInquiry` release described below. |
 | `previewPedigree` | Checks that the deployed callable accepts the production website’s browser preflight. |
 
 To add a function that uses this release process, add its exported name to the workflow’s target choices and job allowlist. Add any function-specific checks under a matching target condition. The existing workflow filename and environment are referenced by the Google trust condition below.
 
-The inquiry notification reads a JSON object with `host`, `port`, `secure`, `user`, `pass`, `from` and `to` from the `INQUIRY_EMAIL_CONFIG` secret in Secret Manager. Keep its value out of source control, pull requests and chat. Each new `inquiries` document triggers an email and receives a `notification` status.
+The inquiry function reads a JSON object with `host`, `port`, `secure`, `user`, `pass`, `from` and `to` from the `INQUIRY_EMAIL_CONFIG` secret in Secret Manager. Keep its value out of source control, pull requests and chat. The questionnaire function uses this configuration to email the owner.
+
+### Questionnaire email and retention
+
+The questionnaire calls `submitInquiry` in `us-central1`. It validates the form, emails the configured mailbox, and stores only operational metadata in `inquiryReceipts`. Nothing in the form body, the Reply-To address, SMTP response, or recipient address is copied into Firestore or logged by application code. The mailbox and mail provider handle the email itself. Platform request logs can separately contain network metadata.
+
+An `accepted` receipt means the SMTP service accepted the message. A repeated submission using the same ID cannot send a second copy after acceptance or an uncertain handoff. A definite rejection permits another attempt. An interrupted function can leave `sending`; treat that as unconfirmed. The form keeps the same random ID for retries while it is open. Enable Firestore TTL for `inquiryReceipts.expiresAt` to expire receipts after their proposed 30-day lifetime. TTL configuration is a separate owner operation and deletion is asynchronous.
+
+**Owner rollout.** Deploy the new callable from the reviewed revision before merging the form and Firestore rules. With locked dependencies installed, run `node_modules/.bin/firebase deploy --only functions:submitInquiry --project aspenleafshelties` using the authorized Functions release identity. Verify the callable is active. Release Hosting and Firestore rules together. Verify clients can no longer write `inquiries` or `inquiryReceipts`. Old open forms will need a refresh. Allow outstanding legacy notification events to settle, then retire the deployed `sendInquiryNotification` trigger. Do not redeploy the legacy writer. Use local synthetic submissions for delivery tests.
+
+**Historical cleanup.** From the repository root, use an authorized owner's Application Default Credentials and run `node scripts/retire-inquiries.mjs --project aspenleafshelties`. It reports aggregate counts only. Review any unconfirmed inquiries privately before deletion. Adding `--apply` permanently removes the old documents and converts recent confirmed sends to receipts. It never sends mail. Each batch commits its receipts and deletes together, and a rerun skips completed documents. Run the dry run again to confirm zero remaining. Existing backups, exports, point-in-time recovery, logs and mailbox copies have separate retention. Review them privately and clean any restored legacy data before making a restore available.
 
 ### Owner setup before enabling releases
 
